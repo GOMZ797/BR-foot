@@ -62,14 +62,14 @@ ck('copa_40_entrants',ev('S.copaBrasil.entrants.length===40') is True,ev('S.copa
 ck('copa_preliminary_bracket',ev('S.copaBrasil.fixtures.length===8 && S.copaBrasil.byeTeams.length===24') is True,{'fixtures':ev('S.copaBrasil.fixtures.length'),'byes':ev('S.copaBrasil.byeTeams.length')})
 # Regional competitions: five macro-regions cover all 40 active Brazilian clubs.
 ev("go('regionais');void 0")
-ck('screen_regionais','CAMPEONATOS REGIONAIS' in body() and 'Copa Regional Sudeste' in body(),body()[:180])
+ck('screen_regionais','Campeonatos regionais' in body() and 'Copa Regional Sudeste' in body(),body()[:180])
 ck('regionais_40_clubs',ev("S.regionais.tournaments.reduce((n,t)=>n+t.teams.length,0)===40") is True,ev("S.regionais.tournaments.map(t=>({id:t.id,teams:t.teams.length,groupGames:t.fixtures.length}))"))
 ck('regionais_194_matches',ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0)===194") is True,ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0)"))
 click('button[onclick="simulateFullRegionais();save();render()"]')
 ck('regionais_champions_defined',ev("S.regionais.status==='finished' && S.regionais.tournaments.every(t=>t.winner&&t.final.played)") is True,ev("S.regionais.tournaments.map(t=>({name:t.name,winner:t.winner,final:t.final}))"))
 # Youth academy: reveal once, then promote.
 ev("go('academy');void 0")
-ck('screen_academy','BASE DE JOVENS' in body(),body()[:140])
+ck('screen_academy','Base de jovens' in body(),body()[:140])
 click('button[onclick="revealYouthProspect()"]')
 ck('youth_prospect_revealed',ev("S.youthAcademy.status==='revealed' && S.youthAcademy.prospect.age>=16 && S.youthAcademy.prospect.age<=18") is True,ev("({status:S.youthAcademy.status,age:S.youthAcademy.prospect?.age,ovr:S.youthAcademy.prospect?.ovr})"))
 ck('youth_single_annual_reveal',ev("revealYouthProspect()===false") is True,ev("S.youthAcademy.status"))
