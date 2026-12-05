@@ -11,14 +11,15 @@ if(userGames===0){
  assert(LV.possessionPlayerId!==null&&LV.possessionPlayerName,'possession carrier missing');
  assert(LV.possessionLabel.includes(LV.possessionPlayerName),'possession label missing carrier');
  assert(LV.ballX>=10&&LV.ballX<=90&&LV.targetY>=10&&LV.targetY<=90,'possession coordinates out of bounds');
- const side=LV.h===A.getS().clubId?'h':'a',xi=LV[side+'Lineup'];
+ const subSide=LV.h===A.getS().clubId?'h':'a',xi=LV[subSide+'Lineup'];
  const keeperIndex=xi.findIndex(x=>x.slot.r==='GK'),keeper=xi[keeperIndex];
  const bench=A.getSubstitutionCandidates(keeper,A.getS().clubs[A.getS().clubId],xi);
  assert(bench.some(p=>p.pos==='GK'),'goalkeeper replacement unavailable');
  A.pickOut(keeperIndex);A.pickIn(bench[0].id);LV=A.getLV();
- assert(LV[side+'Lineup'].length===11,'substitution changed XI size');
- assert(LV[side+'Lineup'][keeperIndex].player.id===bench[0].id,'goalkeeper substitution not applied');
- assert(LV[side+'SubsLeft']===4,'substitution count not updated');
+ assert(LV[subSide+'Lineup'].length===11,'substitution changed XI size');
+ assert(LV[subSide+'Lineup'][keeperIndex].player.id===bench[0].id,'goalkeeper substitution not applied');
+ assert(LV[subSide+'SubsLeft']===4,'substitution count not updated');
+ LV.hPoss=0;
 }
 assert(!!LV,'doMatch did not create live match');const end=90+LV.stoppage;const side=LV.h===S.clubId?'h':'a';const liveHome=A.getLiveSide('h'),liveAway=A.getLiveSide('a');assert([liveHome.atk,liveHome.def,liveAway.atk,liveAway.def].every(Number.isFinite),'live attack/defense NaN');assert([liveHome.atk,liveHome.def,liveAway.atk,liveAway.def].every(v=>v>=25&&v<=99),'live rating out of bounds');
  if(userGames%2===0){const lineup=LV[side+'Lineup'];const idx=lineup.findIndex(x=>x.slot.r!=='GK');const outgoing=lineup[idx];const incoming=S.clubs[S.clubId].squad.find(p=>!lineup.some(x=>x.id===p.id)&&p.pos===outgoing.player.pos);if(incoming){ctx.__api.recordLiveSubstitution(side,outgoing.player,incoming,30);lineup[idx]={slot:outgoing.slot,player:incoming,id:incoming.id};subs++;}}
