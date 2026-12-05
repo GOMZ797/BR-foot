@@ -2779,7 +2779,7 @@ function scrSquad(){
   const order={GK:0,ZAG:1,LAT:2,VOL:3,MEI:4,PON:5,ATA:6};
   const sq=[...me.squad].sort((a,b)=>order[a.pos]-order[b.pos]||b.ovr-a.ovr);
   const requests=sq.filter(p=>p.transferRequest);
-  return `${requests.length?`<div class="card" style="border-color:#9b713a"><h3>⚠️ Insatisfação no elenco (${requests.length})</h3>${requests.map(p=>`<div class="st"><span>${esc(p.name)} · ${p.personality?.label||'Jogador'}</span><b>${esc(p.requestReason||'Quer sair')}</b></div>`).join('')}<p class="hint">Recuperar espaço em campo pode fazer o jogador retirar o pedido.</p></div>`:''}<div class="card">
+  return `<div class="row"><button class="btn ghost sm2" onclick="go('tactics')">🧠 Táticas</button><button class="btn ghost sm2" onclick="go('academy')">🌱 Base de jovens</button></div>${requests.length?`<div class="card" style="border-color:#9b713a"><h3>⚠️ Insatisfação no elenco (${requests.length})</h3>${requests.map(p=>`<div class="st"><span>${esc(p.name)} · ${p.personality?.label||'Jogador'}</span><b>${esc(p.requestReason||'Quer sair')}</b></div>`).join('')}<p class="hint">Recuperar espaço em campo pode fazer o jogador retirar o pedido.</p></div>`:''}<div class="card">
     <h3>Elenco · ${sq.length} jogadores</h3>
     <div style="font-size:11px;color:#7c8aa0;margin-bottom:6px">
       Folha mensal: <b style="color:#e9edf2">${fmtCash(sq.reduce((s,p)=>s+p.wage,0))}</b>
