@@ -81,3 +81,62 @@ Observações:
 - EA SPORTS FC 26 — Career Mode Deep Dive (Pitch Notes): https://www.ea.com/pt-br/games/ea-sports-fc/fc-26/news/pitch-notes-fc26-career-mode-deep-dive
 - EA Help — Career Mode guide: https://help.ea.com/en/articles/ea-sports-fc/career-mode/
 - EA SPORTS FC 26 — Career features: https://careers.ea.com/games/ea-sports-fc/fc-26/features/fc-26-career-mode
+
+
+## 7. Sistema visual BR Foot
+
+**Direção aprovada:** interface de futebol contemporânea, escura, limpa, com blocos visuais fortes e hierarquia clara. Usar uma paleta própria, sem reproduzir logotipos, escudos, mascotes ou componentes proprietários de outras ligas/jogos.
+
+### Paleta de trabalho
+
+| Token | Valor | Aplicação |
+|---|---|---|
+| Fundo principal | `#0B0D12` | Fundo geral |
+| Superfície | `#151923` | Cartões principais |
+| Superfície elevada | `#202635` | Modais, menus e seleção |
+| Roxo de impacto | `#37003C` | Destaque de seção, hero e elementos de marca |
+| Verde-lima BR Foot | `#C7F36B` | Ação primária e estados positivos |
+| Ciano BR Foot | `#55D6E8` | Dados e informação secundária |
+| Texto principal | `#F4F6FA` | Títulos e conteúdo |
+| Texto auxiliar | `#A8B0C0` | Metadados |
+| Divisor | `#2A3140` | Separação discreta entre blocos |
+
+A combinação de roxo profundo e verde-lima é uma referência cromática do futebol moderno. O BR Foot deve construir seus próprios componentes, proporções, ícones, tipografia e identidade. Não usar a marca Premier League nem reproduzir sua identidade gráfica.
+
+### Regras visuais
+
+- Um cartão principal de destaque por tela; os demais apoiam a decisão.
+- Usar espaço e contraste para organizar informação, não bordas e cores em todos os elementos.
+- Números importantes grandes, metadados discretos e rótulos curtos.
+- Ação principal com verde-lima; estado selecionado com roxo; ciano reservado à informação.
+- Cartões em blocos de 8/16/24 px de espaçamento, cantos consistentes e divisores leves.
+- Mobile: cartões em uma coluna e navegação inferior de cinco áreas.
+- Desktop: aproveitar colunas e espaço horizontal sem transformar a tela em um painel de indicadores.
+
+## 8. Automações que precisam ser reais
+
+Uma automação só pode ser chamada de funcional se tiver regra clara, usar estado atual, executar ou sugerir de forma explícita, mostrar resultado e possuir tratamento de erro/teste.
+
+### Automações prioritárias
+
+1. **Escalação sugerida:** melhor equipe possível por posição, condição física, lesão e suspensão; apresentar prévia antes de aplicar.
+2. **Gestão de desgaste:** alerta simples e ação de rotação recomendada, sem substituir decisões manuais silenciosamente.
+3. **Pendências da Central:** cada alerta abre a tela correta e desaparece quando resolvido.
+4. **Mercado orientado por necessidade:** sugerir posições carentes, faixa de preço e impacto na folha.
+5. **Avanço de temporada:** processar o próximo compromisso válido e nunca simular torneios escondidos.
+6. **Pós-jogo:** explicar em poucas linhas resultado, pontos fortes/fracos e efeitos para o próximo compromisso.
+
+### Contrato de aceite de automação
+
+- Dados de entrada e regra verificáveis.
+- Ação ou recomendação claramente identificada.
+- Feedback de sucesso, indisponibilidade ou erro.
+- Sem sobrescrever ajustes do jogador sem confirmação.
+- Testes funcionais e E2E para o fluxo acessível pela interface.
+- Estados vazios e elenco incompleto tratados sem quebrar a carreira.
+
+## 9. Estado de implementação após a reorganização
+
+- A navegação principal em cinco áreas foi integrada no PR #7: Início, Elenco, Competições, Mercado e Clube.
+- O hub foi simplificado, e as rotas internas continuam funcionando.
+- Os presets táticos nomeados e a tela de pênaltis da Libertadores estão em correção no PR #9; não marcar como concluídos até o Quality Gate.

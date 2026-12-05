@@ -1690,6 +1690,20 @@ function copaPenaltyShootout(){
   }
   return {home,away};
 }
+function resolveLibertadoresMatchWinner(match){
+  if(!match||!match.played||!Number.isInteger(match.gh)||!Number.isInteger(match.ga))return null;
+  // Saves antigos podem conter partidas empatadas sem decisão registrada.
+  if(match.winner===match.h||match.winner===match.a)return match.winner;
+  if(match.gh===match.ga){
+    const pens=copaPenaltyShootout();
+    match.pensH=pens.home;
+    match.pensA=pens.away;
+    match.winner=pens.home>pens.away?match.h:match.a;
+  }else{
+    match.winner=match.gh>match.ga?match.h:match.a;
+  }
+  return match.winner;
+}
 function simulateCopaFixture(fixture){
   if(!fixture||fixture.played)return fixture;
   const result=simulateMatch(fixture.h,fixture.a);
@@ -2050,7 +2064,7 @@ function playLibKnockoutRound(){
     if(m.h===S.clubId||m.a===S.clubId) continue;
     const r=simulateMatch(m.h,m.a);m.gh=r.gh;m.ga=r.ga;m.played=true;
   }
-  const winners=S.libertadores.knockout.map(m=>m.gh>=m.ga?m.h:m.a);
+  const winners=S.libertadores.knockout.map(resolveLibertadoresMatchWinner);
   const next={R16:'QF',QF:'SF',SF:'F',F:null}[round];
   if(!next){
     S.libertadores.winner=winners[0];S.libertadores.stage='finished';
@@ -2608,15 +2622,25 @@ function scrTactics(){
   const r=ratings(me);
   const mName=me.mentality<=-0.6?'Muito retranqueiro':me.mentality<=-0.2?'Defensivo':
     me.mentality<0.2?'Equilibrado':me.mentality<0.6?'Ofensivo':'Muito ofensivo';
+  const presets=[{value:-55,label:'🛡 Defensiva',hint:'Mais proteção atrás'},{value:0,label:'⚖ Equilibrada',hint:'Sem priorizar um lado'},{value:55,label:'⚡ Ofensiva',hint:'Mais presença no ataque'}];
   return `<div class="card">
     <h3>Formação padrão</h3>
     <div class="tabs">
       ${FORMACOES.map(f=>`<button class="${me.formation===f?'on':''}" onclick="setForm('${f}')">${f}</button>`).join('')}
     </div>
-    <p class="hint">Também pode mudar durante partidas (aba Táticas ao vivo).</p>
-    <h3 style="margin-top:14px">Postura</h3>
-    <input type="range" min="-100" max="100" value="${me.mentality*100}" oninput="setMent(this.value)">
-    <div style="text-align:center;font-size:13px;font-weight:800;margin-top:6px">${mName}</div>
+    <p class="hint">Escolha a formação. O time também pode mudar durante a partida.</p>
+  </div>
+  <div class="card">
+    <h3>Estilo de jogo</h3>
+    <div class="tabs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+      ${presets.map(p=>`<button class="${Math.abs(me.mentality-p.value/100)<0.12?'on':''}" style="padding:10px 4px;font-size:11px" onclick="setMent(${p.value})">${p.label}<small style="display:block;font-size:9px;opacity:.75;margin-top:3px">${p.hint}</small></button>`).join('')}
+    </div>
+    <div style="text-align:center;font-size:12px;font-weight:800;margin-top:10px">Atual: ${mName}</div>
+    <details style="margin-top:12px">
+      <summary style="cursor:pointer;font-size:11px;color:#9eb0c7;padding:6px 0">Ajuste fino (opcional)</summary>
+      <p class="hint">Ajuste manual para quem quiser personalizar além dos três estilos.</p>
+      <input type="range" min="-100" max="100" value="${me.mentality*100}" onchange="setMent(this.value)">
+    </details>
   </div>
   <div class="card">
     <h3>Força estimada</h3>
@@ -2863,10 +2887,12 @@ function scrLibertadores(){
     </div>
     <div class="card">${lib.knockout.map(m=>{
       const H=S.clubs[m.h],A=S.clubs[m.a];
-      const hWin=m.played&&m.gh>m.ga,aWin=m.played&&m.ga>m.gh;
+      const hWin=m.played&&(m.winner?m.winner===m.h:m.gh>m.ga),aWin=m.played&&(m.winner?m.winner===m.a:m.ga>m.gh);
+      const pensLabel=Number.isInteger(m.pensH)&&Number.isInteger(m.pensA)?'Pênaltis '+m.pensH+' × '+m.pensA:'';
       return `<div style="margin-bottom:6px;padding:6px;background:#1c2330;border-radius:8px;font-size:11px">
         <div style="display:flex;justify-content:space-between"><span class="${hWin?'gl':''}">${esc(H.name)}</span><b>${m.gh??'-'}</b></div>
         <div style="display:flex;justify-content:space-between"><span class="${aWin?'gl':''}">${esc(A.name)}</span><b>${m.ga??'-'}</b></div>
+        ${pensLabel?'<div style="margin-top:5px;text-align:right;color:#c7f36b;font-size:10px;font-weight:800">'+pensLabel+'</div>':''}
       </div>`;
     }).join('')}</div>
     ${nextLibKnockoutMatch()?`<button class="btn" style="background:#c8a000" onclick="playLibUserKnockout()">▶ Jogar</button>`:
