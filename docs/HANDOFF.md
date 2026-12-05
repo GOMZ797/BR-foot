@@ -28,7 +28,7 @@ Carreira brasileira com realismo sistêmico e interface casual, usando padrões 
 - [x] Atalhos para Táticas e Base adicionados ao Elenco.
 - [x] Detalhes de projeto esportivo e treinador movidos para a área Clube.
 - [x] Testes de regressão e E2E atualizados para a nova arquitetura.
-- [ ] PR #7 Quality Gate final ainda em execução no último polling (run 47522595821).
+- [ ] PR #7 Quality Gate da última revisão do PR #7 está em execução (run 47522721998), após ajustar a asserção E2E da tela Clube. Consultar o estado mais recente no GitHub.
 - [ ] Se todos os jobs passarem, integrar PR #7.
 - [ ] Depois da integração, atualizar versão/changelog se a entrega justificar uma nova release.
 
@@ -57,7 +57,7 @@ A central agora prioriza partida e pendências, em vez de mostrar detalhes técn
 - A execução mais recente conhecida é run 47522595821. Consultar seu estado antes de qualquer conclusão. Não assumir que os testes passaram.
 
 ## Próxima tarefa
-1. Consultar PR #7 e run 47522595821.
+1. Consultar PR #7 e run 47522721998 (ou a execução mais recente que o substituir).
 2. Se houver falha, ler logs do job e corrigir na mesma branch; não desativar testes.
 3. Confirmar E2E em 390px e 1440px, suíte funcional e stress.
 4. Integrar PR #7 somente com Quality Gate verde.
@@ -77,4 +77,4 @@ A central agora prioriza partida e pendências, em vez de mostrar detalhes técn
 | Data | Branch/PR | Entrega | Validação |
 |---|---|---|---|
 | 2026-12-05 | PR #6 | Contexto central, roadmap, handoff, README e referência de UX | Integrado; Quality Gate completo verde |
-| 2026-12-05 | PR #7 | Navegação casual em cinco áreas e Central simplificada | Quality Gate em andamento; consultar run 47522595821 |
+| 2026-12-05 | PR #7 | Navegação casual em cinco áreas e Central simplificada | Quality Gate em andamento; consultar run 47522721998 |
