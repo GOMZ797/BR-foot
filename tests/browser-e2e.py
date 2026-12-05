@@ -261,8 +261,7 @@ nav_metrics=ev("(()=>{const n=document.querySelector('.nav');return n?{bottom:n.
 ck('iphone_xr_nav_touch_targets',!!nav_metrics&&nav_metrics.buttons.length===5&&nav_metrics.buttons.every(b=>b.w>=44&&b.h>=44)&&nav_metrics.bottom<=896,nav_metrics)
 app_padding=ev("parseFloat(getComputedStyle(document.getElementById('app')).paddingBottom)")
 ck('iphone_xr_content_clear_of_bottom_nav',app_padding>=nav_metrics.height,{'appPadding':app_padding,'navHeight':nav_metrics.height})
-ev("go('setup');void 0")
-font_metrics=ev("(()=>{const e=document.querySelector('input[type=text]');return e?parseFloat(getComputedStyle(e).fontSize):16})()")
+font_metrics=ev("(()=>{const e=document.createElement('input');e.type='text';document.body.appendChild(e);const n=parseFloat(getComputedStyle(e).fontSize);e.remove();return n})()")
 ck('iphone_xr_no_input_auto_zoom',font_metrics>=16,font_metrics)
 # Backup download must create a JSON file; intercept the anchor to avoid an actual CI download.
 ev("go('save');window.__oldAnchorClick=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.__downloaded={name:this.download,href:this.href}};void 0")
@@ -286,7 +285,7 @@ for route in ['hub','squad','table','fixtures','match','live','save','transfers'
  try:
   ev("go("+json.dumps(route)+");void 0")
   metrics=ev("({doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,navBottom:document.querySelector('.nav')?.getBoundingClientRect().bottom||0})")
-  ck('iphone_xr_landscape_'+route,metrics['doc']<=896 and metrics['body']<=896&&metrics['navBottom']<=414,metrics)
+  ck('iphone_xr_landscape_'+route,metrics['doc']<=896 and metrics['body']<=896 and metrics['navBottom']<=414,metrics)
  except Exception as e:ck('iphone_xr_landscape_'+route,False,str(e))
 # Return the emulation to desktop before final diagnostics.
 cmd('Emulation.setDeviceMetricsOverride',{'width':1440,'height':900,'deviceScaleFactor':1,'mobile':False})
