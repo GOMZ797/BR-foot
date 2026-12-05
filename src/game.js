@@ -979,7 +979,7 @@ function doMatch(){
     h:nm.h,a:nm.a,gh:0,ga:0,log:[],curMin:0,lastSimMin:0,halftime:false,secondHalf:false,finished:false,
     stoppage:2+ri(0,3),
     ballX:50,ballY:50,targetX:50,targetY:50,attackSide:'h',
-    possessionSide:'h',possessionPlayerId:null,possessionPlayerName:'',possessionLabel:'A bola ainda está no meio-campo',attackProgress:8,
+    possessionSide:null,possessionPlayerId:null,possessionPlayerName:'',possessionLabel:'A bola ainda está no meio-campo',attackProgress:8,
     shotActive:false,shotTimer:0,goalFlash:0,trail:[],
     playing:true,speed:0.5,rafId:null,lastTime:0,fixture:nm,
     hFormation:homeClub.formation,aFormation:awayClub.formation,
@@ -1020,7 +1020,8 @@ function chooseLiveCarrier(side,progress){
 function updateLivePossession(minute,homePossessionChance){
   if(!LV)return;
   const previous=LV.possessionSide;
-  const side=!previous?(Math.random()<homePossessionChance?'h':'a'):(Math.random()<0.72?previous:(previous==='h'?'a':'h'));
+  const retainChance=previous?clamp(0.70+(previous==='h'?homePossessionChance-0.5:0.5-homePossessionChance)*0.6,0.58,0.82):0;
+  const side=!previous?(Math.random()<homePossessionChance?'h':'a'):(Math.random()<retainChance?previous:(previous==='h'?'a':'h'));
   LV.possessionSide=side;LV.attackSide=side;LV.hPoss+=side==='h'?1:0;
   LV.attackProgress=previous!==side?ri(5,18):clamp((Number(LV.attackProgress)||8)+ri(2,13),0,100);
   const carrier=chooseLiveCarrier(side,LV.attackProgress);if(!carrier)return;
@@ -1294,7 +1295,7 @@ function renderSubPanel(lineup,subsLeft){
 function renderLiveStats(){
   const H=S.clubs[LV.h],A=S.clubs[LV.a];
   return `<div class="card">
-    <div class="st"><span>Posse</span><b id="liveStatPoss">${Math.round((LV.hPoss/Math.max(1,LV.lastSimMin))*100)||50}% - ${100-(Math.round((LV.hPoss/Math.max(1,LV.lastSimMin))*100)||50)}%</b></div>
+    <div class="st"><span>Posse</span><b id="liveStatPoss">${(LV.lastSimMin?Math.round((LV.hPoss/LV.lastSimMin)*100):50)}% - ${100-(LV.lastSimMin?Math.round((LV.hPoss/LV.lastSimMin)*100):50)}%</b></div>
     <div class="st"><span>Finalizações</span><b id="liveStatShots">${LV.hShots} - ${LV.aShots}</b></div>
     <div class="st"><span>No alvo</span><b id="liveStatOnTarget">${LV.hOnTarget} - ${LV.aOnTarget}</b></div>
     <div class="st"><span>Amarelos</span><b id="liveStatYellow">${LV.hYellow} - ${LV.aYellow}</b></div>
