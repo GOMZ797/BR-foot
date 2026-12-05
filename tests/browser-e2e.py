@@ -68,7 +68,7 @@ for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Séri
  except Exception as e:ck('screen_'+screen,False,str(e))
 # Squad automation: suggested XI is visible, can be applied, and persists.
 ev("go('squad');void 0")
-ck('squad_lineup_suggestion_visible','ESCALAÇÃO SUGERIDA' in body() and 'APLICAR ESCALAÇÃO SUGERIDA' in body(),body()[:260])
+squad_text=body().upper(); ck('squad_lineup_suggestion_visible','ESCALAÇÃO SUGERIDA' in squad_text and 'APLICAR ESCALAÇÃO SUGERIDA' in squad_text,squad_text[:260])
 suggested_ids=ev("S.clubs[S.clubId].startingXI?.ids || []")
 click('button[onclick="applySuggestedLineup()"]')
 ck('squad_lineup_applied',ev("Array.isArray(S.clubs[S.clubId].startingXI?.ids) && S.clubs[S.clubId].startingXI.ids.length===11") is True,ev("S.clubs[S.clubId].startingXI"))
