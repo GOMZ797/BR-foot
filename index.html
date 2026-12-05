@@ -1528,6 +1528,7 @@ function scrLive(){
       <button data-speed="0.5" onclick="setSpeed(0.5)" class="${LV.speed===0.5?'on':''}">0,5x</button>
       <button data-speed="1" onclick="setSpeed(1)" class="${LV.speed===1?'on':''}">1x</button>
       <button data-speed="2" onclick="setSpeed(2)" class="${LV.speed===2?'on':''}">2x</button>
+      <button data-speed="4" onclick="setSpeed(4)" class="${LV.speed===4?'on':''}">4x</button>
       <button onclick="skipLive()">⏭ Fim</button>
     </div>
     ${LV.halftime?`<div class="live-state" id="halfTimePanel"><strong>⏸ INTERVALO</strong><p>45 minutos jogados. Reveja o placar, ajuste a postura ou faça substituições antes do segundo tempo.</p><button class="btn green" style="margin:0" onclick="startSecondHalf()">Começar 2º tempo →</button></div>`:''}
@@ -1661,7 +1662,7 @@ function toggleLive(){
   const b=document.getElementById('btnPlay');if(b)b.textContent=LV.playing?'Ⅱ Pausar':'▶ Continuar';
   if(LV.playing){if(!LV.rafId)startLiveLoop();}else if(LV.rafId){cancelAnimationFrame(LV.rafId);LV.rafId=null;drawField();}
 }
-function setSpeed(v){if(!LV)return;LV.speed=clamp(Number(v)||0.5,0.25,2);
+function setSpeed(v){if(!LV)return;LV.speed=clamp(Number(v)||0.5,0.25,4);
   document.querySelectorAll('.live-ctrl button[data-speed]').forEach(b=>b.classList.toggle('on',Number(b.dataset.speed)===LV.speed));}
 
 function initLiveCanvas(){
