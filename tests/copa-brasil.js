@@ -59,9 +59,10 @@ function checkCareer(division,index){
   assert(A.scrCopaBrasil().includes(S.clubs[finished.winner].name),'tela final não mostra o campeão');
   const legacy=JSON.parse(JSON.stringify(A.getS()));
   delete legacy.copaBrasil;
-  legacy.v=13;
+  legacy.v=14;
   A.migrateSaveData(legacy);
-  assert(A.getS().v===14,'migração não atualizou a versão do save para 14');
+  assert(A.getS().v===15,'migração não atualizou a versão do save para 15');
+  assert(Array.isArray(A.getS().regionalHistory),'migração não inicializou o histórico regional');
   assert(A.getS().copaBrasil===null,'save antigo deveria iniciar sem copa em andamento');
   assert(A.validSaveData(A.getS()),'save migrado ficou inválido');
   return {division,club:S.clubId,entrants:40,stages,totalMatches:39,champion:finished.winner,legacyMigration:true};
