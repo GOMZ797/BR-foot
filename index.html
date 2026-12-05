@@ -2886,9 +2886,15 @@ function scrSquad(){
   const requests=sq.filter(p=>p.transferRequest);
   const formation=FORMATIONS_POS[me.formation]?me.formation:'4-3-3';
   const suggested=pickLineup(me,formation,true);
-  const hasSaved=me.startingXI?.formation===formation&&Array.isArray(me.startingXI.ids);
-  const activeLineup=hasSaved?pickLineup(me,formation):suggested;
-  const savedComplete=hasSaved&&me.startingXI.ids.length===11&&activeLineup.length===11&&activeLineup.every((x,i)=>x.id===me.startingXI.ids[i]);
+  const hasSaved=Array.isArray(me.startingXI?.ids);
+  const savedFormationMatches=hasSaved&&me.startingXI.formation===formation;
+  const activeLineup=savedFormationMatches?pickLineup(me,formation):suggested;
+  const savedComplete=savedFormationMatches&&me.startingXI.ids.length===11&&activeLineup.length===11&&activeLineup.every((x,i)=>x.id===me.startingXI.ids[i]);
+  const lineupWarning=hasSaved&&!savedComplete
+    ?savedFormationMatches
+      ?'Sua escalação salva contém atleta indisponível ou está incompleta. A sugestão acima mostra a seleção segura; aplique para atualizar.'
+      :'A formação mudou desde a última escalação salva. A sugestão acima usa a formação atual; aplique para salvar os onze novamente.'
+    :'';
   const injured=sq.filter(p=>p.injured).length;
   const tired=sq.filter(p=>!p.injured&&Number(p.fatigue||0)>60).length;
   const lineupCard=`<div class="card">
@@ -2912,7 +2918,7 @@ function scrSquad(){
       <button class="btn green sm2" onclick="applySuggestedLineup()" ${suggested.length!==11?'disabled':''}>${savedComplete?'Atualizar escalação':'Aplicar escalação sugerida'}</button>
       ${hasSaved?'<button class="btn ghost sm2" onclick="clearSavedLineup()">Voltar à seleção automática</button>':''}
     </div>
-    ${hasSaved&&!savedComplete?'<p class="hint" style="color:var(--gold)">Sua escalação salva tem atleta indisponível ou a formação mudou. A lista acima mostra os substitutos automáticos; aplique para guardar a versão atualizada.</p>':''}
+    ${lineupWarning?'<p class="hint" style="color:var(--gold)">'+lineupWarning+'</p>':''}
     <p class="hint">Sem escalação salva, o jogo continua escolhendo automaticamente a cada partida. O desgaste influencia a prioridade, mas não bloqueia sozinho um atleta.</p>
   </div>`;
   return `<div class="row"><button class="btn ghost sm2" onclick="go('tactics')">🧠 Táticas</button><button class="btn ghost sm2" onclick="go('academy')">🌱 Base de jovens</button></div>${requests.length?`<div class="card" style="border-color:#9b713a"><h3>⚠️ Insatisfação no elenco (${requests.length})</h3>${requests.map(p=>`<div class="st"><span>${esc(p.name)} · ${p.personality?.label||'Jogador'}</span><b>${esc(p.requestReason||'Quer sair')}</b></div>`).join('')}<p class="hint">Recuperar espaço em campo pode fazer o jogador retirar o pedido.</p></div>`:''}${lineupCard}<div class="card">
