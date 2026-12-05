@@ -81,5 +81,7 @@ jobs:
         run: |
           npm run test:copa
           npm run test:copa
+          npm run test:regionais-base
+          npm run test:regionais-base
           npm run test:finance
           npm run test:regression
