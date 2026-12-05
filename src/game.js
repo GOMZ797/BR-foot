@@ -999,6 +999,8 @@ function doMatch(){
   };
   initLiveParticipation('h');initLiveParticipation('a');
   UI.screen='live';UI.liveTab='events';SUB_STATE=null;
+  const kickoffH=getLiveSide('h'),kickoffA=getLiveSide('a');
+  updateLivePossession(0,clamp(0.5+(kickoffH.atk-kickoffA.atk)*0.004+(LV.hMentality-LV.aMentality)*0.06,0.30,0.70),false);
   pushLog(0,`🔔 Apita o árbitro! ${homeClub.name} x ${awayClub.name} começou.`);
   render();
 }
@@ -1017,12 +1019,12 @@ function chooseLiveCarrier(side,progress){
   for(const x of weights){roll-=x.w;if(roll<=0)return x.item;}
   return weights[0]?.item||null;
 }
-function updateLivePossession(minute,homePossessionChance){
+function updateLivePossession(minute,homePossessionChance,countMinute=true){
   if(!LV)return;
   const previous=LV.possessionSide;
   const retainChance=previous?clamp(0.70+(previous==='h'?homePossessionChance-0.5:0.5-homePossessionChance)*0.6,0.58,0.82):0;
   const side=!previous?(Math.random()<homePossessionChance?'h':'a'):(Math.random()<retainChance?previous:(previous==='h'?'a':'h'));
-  LV.possessionSide=side;LV.attackSide=side;LV.hPoss+=side==='h'?1:0;
+  LV.possessionSide=side;LV.attackSide=side;if(countMinute)LV.hPoss+=side==='h'?1:0;
   LV.attackProgress=previous!==side?ri(5,18):clamp((Number(LV.attackProgress)||8)+ri(2,13),0,100);
   const carrier=chooseLiveCarrier(side,LV.attackProgress);if(!carrier)return;
   LV.possessionPlayerId=carrier.id;LV.possessionPlayerName=carrier.player.name;
