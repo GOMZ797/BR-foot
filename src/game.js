@@ -406,7 +406,7 @@ function migrateSaveData(d){
   pid=max+1;
   return S;
 }
-const save=()=>{try{if(S)localStorage.setItem(KEY,JSON.stringify(S));return true;}catch(e){SAVE_WARNING='O navegador não permitiu salvar automaticamente. Use Exportar Save para proteger sua carreira.';return false;}};
+const save=()=>{try{if(!S)return false;localStorage.setItem(KEY,JSON.stringify(S));SAVE_WARNING='';return true;}catch(e){SAVE_WARNING='O Safari não conseguiu salvar automaticamente esta carreira. Exporte um backup JSON antes de fechar a página.';return false;}};
 const load=()=>{
   let raw=null;
   try{
@@ -416,6 +416,7 @@ const load=()=>{
     migrateSaveData(d);return true;
   }catch(e){
     if(raw){try{localStorage.setItem(KEY+'_recovery',raw);localStorage.removeItem(KEY);SAVE_WARNING='Seu save anterior estava incompleto ou corrompido. Uma cópia de recuperação foi preservada no navegador; inicie uma carreira nova ou importe um backup.';}catch(_){SAVE_WARNING='O save anterior não pôde ser aberto. Não foi possível criar uma cópia local de recuperação.';}}
+    else{SAVE_WARNING='O navegador não permitiu acessar o armazenamento local. Inicie o jogo em uma página HTTPS e exporte backups JSON regularmente.';}
     S=null;return false;
   }
 };
@@ -2484,6 +2485,7 @@ function render(){
       <div class="nm">${esc(me.name)}</div>
       <div class="sb">${dateStr()} · ${me.div==='A'?'Série A':me.div==='B'?'Série B':'Sul-Americano'} · ${esc(S.managerName||'Treinador')}</div>
     </div><div class="money">${fmtM(me.money)}</div></div>
+    ${SAVE_WARNING?'<div class="warn save-warning">'+esc(SAVE_WARNING)+' <button class="btn ghost sm2" style="margin-top:8px" onclick="go(\'save\')">Abrir backups</button></div>':''}
     <main class="screen-content screen-${scr}">${body()}</main>
     ${UI.screen==='fired'?'':nav()}`;
     if(UI.screen==='live'&&LV){
@@ -3034,7 +3036,8 @@ function scrSaveLoad(){
   const me=S.clubs[S.clubId];
   return `<div class="card">
     <h3>💾 Salvar</h3>
-    <button class="btn green" onclick="genSaveJSON()">📄 Gerar JSON</button>
+    <button class="btn green" onclick="downloadSaveJSON()">⬇️ Baixar backup .json</button>
+    <button class="btn ghost" onclick="genSaveJSON()">📄 Gerar JSON para copiar</button>
     <div id="saveOut" style="display:none;margin-top:10px">
       <textarea id="saveTxt" readonly class="jsonbox"></textarea>
       <div class="row" style="margin-top:8px">
@@ -3045,8 +3048,11 @@ function scrSaveLoad(){
   </div>
   <div class="card">
     <h3>📥 Carregar</h3>
+    <label class="btn ghost" for="loadFile" style="display:flex;align-items:center;justify-content:center">📂 Escolher backup .json</label>
+    <input id="loadFile" type="file" accept=".json,application/json" onchange="importSaveFile(this)" style="display:none">
+    <p class="hint">Também é possível colar um backup manualmente:</p>
     <textarea id="loadTxt" class="jsonbox" placeholder="Cole o JSON..."></textarea>
-    <button class="btn" style="margin-top:8px" onclick="doLoad()">📥 Carregar</button>
+    <button class="btn" style="margin-top:8px" onclick="doLoad()">📥 Carregar texto</button>
   </div>
   <div class="card">
     <h3>Save atual</h3>
@@ -3067,6 +3073,32 @@ function genSaveJSON(){
   document.getElementById('saveOut').style.display='block';
   document.getElementById('saveSize').textContent=`${(txt.length/1024).toFixed(1)} KB`;
   const ta=document.getElementById('saveTxt');ta.focus();ta.setSelectionRange(0,txt.length);
+}
+function downloadSaveJSON(){
+  try{
+    if(!S)throw new Error('Nenhuma carreira ativa.');
+    const blob=new Blob([JSON.stringify(S)],{type:'application/json;charset=utf-8'});
+    const url=URL.createObjectURL(blob),link=document.createElement('a');
+    link.href=url;link.download=`BR-Foot-save-${S.season||'carreira'}-${Date.now()}.json`;
+    link.style.display='none';document.body.appendChild(link);link.click();link.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+    return true;
+  }catch(e){alert('Não foi possível gerar o arquivo. Use "Gerar JSON para copiar" como alternativa.');return false;}
+}
+function importSaveFile(input){
+  const file=input&&input.files&&input.files[0];
+  if(!file)return;
+  if(file.size>10*1024*1024){alert('O backup excede o limite de 10 MB.');input.value='';return;}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const field=document.getElementById('loadTxt');
+    if(!field){alert('Abra a tela Carregar Save antes de importar.');input.value='';return;}
+    field.value=String(reader.result||'');
+    doLoad();
+    input.value='';
+  };
+  reader.onerror=()=>{alert('Não foi possível ler o arquivo. Tente selecionar o backup novamente.');input.value='';};
+  reader.readAsText(file);
 }
 function copySave(){
   const ta=document.getElementById('saveTxt');ta.focus();ta.setSelectionRange(0,ta.value.length);
