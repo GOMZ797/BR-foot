@@ -85,6 +85,8 @@ try:
  ev("go('tactics');void 0")
  ck('tactical_presets_visible',all(x in body().upper() for x in ['DEFENSIVA','EQUILIBRADA','OFENSIVA']),body()[:180])
  ck('tactical_advanced_collapsed',ev("!!document.querySelector('details') && !document.querySelector('details').open") is True,body()[:120])
+ click('button[onclick="setMent(-55)"]')
+ ck('tactical_preset_action',abs(ev('S.clubs[S.clubId].mentality')+.55)<.001,ev('S.clubs[S.clubId].mentality'))
  oldform=ev('S.clubs[S.clubId].formation')
  target='4-4-2' if oldform!='4-4-2' else '5-3-2'
  click(f'button[onclick="setForm(\\\'{target}\\\')"]')
