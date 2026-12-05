@@ -4,7 +4,7 @@ const path = require('path');
 
 let source = fs.readFileSync(path.join(__dirname, '../src/game.js'), 'utf8');
 source = source.slice(0, source.indexOf('function bootGame(){'));
-source += "\nglobalThis.__api = { newGame, pickLineup, applySuggestedLineup, clearSavedLineup, getS: () => S, getFormations: () => Object.keys(FORMATIONS_POS) };";
+source += "\nglobalThis.__api = { newGame, pickLineup, applySuggestedLineup, clearSavedLineup, validSaveData, getS: () => S, getFormations: () => Object.keys(FORMATIONS_POS) };";
 
 const seedLabel = process.env.LINEUP_STRESS_SEED || '0xB12F007';
 let seed = Number(seedLabel) >>> 0;
