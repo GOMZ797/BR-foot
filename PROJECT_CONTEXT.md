@@ -1,40 +1,51 @@
-# BR Foot | Contexto do projeto
+# BR Foot | Contexto vigente
 
-Atualizado em 05/12/2026. Este arquivo substitui o estado anterior; não manter registros históricos aqui.
+Atualizado em 05/12/2026. Este arquivo substitui a fotografia anterior do projeto. O histórico completo permanece nos commits e PRs do GitHub.
 
 ## Produto
-BR Foot (Brasil Manager 26) é um simulador de carreira e gestão de futebol brasileiro, executado localmente no navegador. Diretriz: **realismo no motor, simplicidade na mão do jogador**. EA SPORTS FC 26 é referência de organização e experiência, nunca de código, telas, textos, marcas ou assets.
+BR Foot (Brasil Manager 26) é um jogo local de carreira e gestão de futebol brasileiro, executado em um único arquivo HTML. Diretriz: **realismo no motor, simplicidade na mão do jogador**. EA SPORTS FC 26 é referência de categorias e experiência, não de código, telas, textos, marcas ou assets.
 
-## Estado vigente
-- Release estável declarada: v13.0.0.
-- Repositório: https://github.com/GOMZ797/BR-foot
-- Branch estável: `main`, conferida no commit `8d58c668a7a6211d3a91bc9437ec0019905f183d`.
-- Entrega em validação: [PR #12](https://github.com/GOMZ797/BR-foot/pull/12), branch `feature/lineup-suggestion-and-fatigue-alerts`.
-- PR #12 acrescenta XI sugerido/salvo, fallback para lesões e alertas de desgaste. A correção atual também avisa quando a formação muda.
-- Não integrar PR #12 antes do Quality Gate completo no head atual.
+## Estado do projeto
+- Versão estável declarada: v13.0.0 na `main`.
+- Repositório oficial: https://github.com/GOMZ797/BR-foot
+- Branch de trabalho: `feature/lineup-suggestion-and-fatigue-alerts`.
+- PR ativo: https://github.com/GOMZ797/BR-foot/pull/12
+- Entrega ativa: sugestão e persistência de escalação, avisos de desgaste/lesões e experiência mobile para iPhone XR.
+- O HTML da branch é autocontido: CSS e JavaScript embutidos, sem scripts/ativos externos. O espelho `src/game.js` deve permanecer idêntico ao script de `index.html`.
 
-## Sistemas existentes
-Brasileirão A/B (20 clubes por divisão), Copa do Brasil, Libertadores simplificada, cinco copas macro-regionais, mercado, finanças, diretoria, notícias, partidas ao vivo e base anual de jovens com potencial estimado.
+## Sistemas atuais
+Brasileirão A/B, Copa do Brasil, Libertadores simplificada, cinco copas macro-regionais, base anual de jovens, mercado, finanças, diretoria, notícias, partidas ao vivo, calendário e saves locais.
 
-## Decisões aprovadas e permanentes
-1. Não aposentar jogadores automaticamente.
-2. Não reduzir atributos técnicos por idade.
+## Decisões permanentes
+1. Não aposentar atletas automaticamente.
+2. Não regredir atributos técnicos por idade.
 3. Preservar saves, histórico e compatibilidade nas migrações.
 4. Navegação principal em cinco áreas: Início, Elenco, Competições, Mercado e Clube.
 5. Mobile com navegação inferior; desktop com barra lateral.
-6. Mostrar opções avançadas progressivamente. Ações visíveis devem funcionar e dar feedback.
-7. Não fazer reescrita grande. Evoluir a lógica incrementalmente e manter `src/game.js` idêntico ao JavaScript incorporado em `index.html`.
-8. Trabalhar em branches e integrar por PR. Nunca gravar diretamente em `main`.
+6. Detalhes avançados progressivos. Toda ação visível deve funcionar e dar feedback.
+7. Alterações incrementais, sem reescrita ampla.
+8. Trabalhar em branches e PRs. Não gravar diretamente na `main`.
+
+## Compatibilidade mobile
+- Alvo de teste iPhone XR: 414×896 CSS px retrato e 896×414 paisagem, DPR 2.
+- Viewport com `viewport-fit=cover`, áreas seguras do iOS e layout responsivo.
+- Inputs com fonte de 16px para evitar zoom automático do Safari.
+- Botões e controles secundários com alvo mínimo de toque de 44px.
+- Navegação inferior considera safe-area e conteúdo reserva espaço para não ficar encoberto.
+- O E2E usa Chromium emulado. Safari real em iPhone ainda precisa de validação manual.
+
+## Saves e privacidade
+Os saves são locais no navegador via `localStorage`, com exportação/importação JSON e tratamento de falha de armazenamento. Para uso contínuo no iPhone, preferir abrir em uma origem HTTPS estável e usar Safari normal, não aba privada. Fazer backup JSON antes de limpar dados do navegador ou trocar a origem. Arquivo aberto via `file://` pode ter persistência diferente conforme o navegador.
 
 ## Arquitetura e qualidade
-- `index.html`: versão jogável e distribuível.
-- `src/game.js`: fonte legível da lógica, espelhada no HTML.
-- `tests/`: testes de regressão, simulação, stress e Chromium E2E.
-- `.github/workflows/quality.yml`: três jobs obrigatórios: funcional/simulação, Chromium E2E e stress.
-- Requer Node.js 22 para testes locais. O jogo abre diretamente no navegador, sem servidor.
+- `index.html`: jogo distribuível e executável.
+- `src/game.js`: espelho legível do JavaScript.
+- `tests/`: regressão, partidas ao vivo, carreira longa, cenários, finanças, migrações, matriz combinatória, stress e Chromium E2E.
+- `.github/workflows/quality.yml`: Quality Gate em três jobs: funcional/simulação, Chromium E2E e stress.
+- Node.js 22 para testes locais; o jogo não requer servidor nem dependência de runtime.
 
 ## Limites conhecidos
-Não há Série C/D, suspensão acumulada ou estaduais completos. Os cinco regionais são macro-regionais; Libertadores e elencos são simplificados/procedurais. O calendário ainda não integra todos os torneios em uma cronologia única. Não anunciar sistemas que ainda não existem.
+Série C/D, estaduais completos e suspensão acumulada não estão implementados. Os regionais são cinco competições macro-regionais. Libertadores e outros sistemas ainda usam simplificações documentadas no código. O calendário ainda não é uma cronologia unificada de todos os torneios.
 
-## Continuidade
-O GitHub é a fonte de verdade. Em cada sessão, substituir o estado vigente deste arquivo e de `docs/HANDOFF.md` / `docs/ROADMAP.md`; não acrescentar diários cumulativos. O histórico de código já fica nos commits e PRs. Consultar PRs, branches e Actions antes de agir. Nunca registrar tokens, credenciais ou saves pessoais.
+## Regra de continuidade
+Ao terminar cada sessão, substituir o estado vigente em `PROJECT_CONTEXT.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` e `README.md`; manter documentos concisos. Não anexar diários repetitivos. Não registrar tokens, credenciais ou saves pessoais.
