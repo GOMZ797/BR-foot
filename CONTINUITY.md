@@ -1,110 +1,124 @@
 # BR Foot | Continuidade do projeto
 
-> **Leia este arquivo antes de qualquer trabalho em qualquer chat ou agente.** Ele é o ponto de entrada para retomar o projeto sem depender do histórico de uma conversa.
+> **Ponto único de retomada para qualquer chat ou agente. Leia este arquivo antes de trabalhar.** O GitHub é a fonte de verdade; resumos de conversas são auxiliares.
 
-## Estado confirmado
+## Identificação
 
 - Projeto: **Brasil Manager 26 (BR Foot)**.
-- Repositório oficial do código: https://github.com/GOMZ797/BR-foot
+- Repositório oficial: https://github.com/GOMZ797/BR-foot
 - Branch estável: `main`.
-- Última versão confirmada em `main`: **v13.0.0**.
-- Último commit confirmado em `main`: `1fbe71b77e17a8f1e4f2a94ae2548c7b7551ec25`.
-- Último Quality Gate confirmado: execução `47519624809`, concluída com sucesso em 05/12/2026.
-- Arquivo de código legível: `src/game.js`.
-- Jogo executável: `index.html`, cujo JavaScript incorporado deve ser idêntico a `src/game.js`.
-- Testes: diretório `tests/`; automação: `.github/workflows/quality.yml`.
+- Arquivo executável: `index.html`.
+- Código-fonte legível: `src/game.js`; o script incorporado em `index.html` precisa permanecer idêntico.
+- Testes: `tests/`.
+- Workflow: `.github/workflows/quality.yml`.
 
-**Atenção:** esses dados são o último estado registrado neste documento, não uma garantia de que nada mudou depois. Antes de trabalhar, confira o head atual de `main`, branches, PRs e Actions no GitHub.
+## Último estado confirmado nesta sessão
 
-## Visão do produto
+- Último `main` consultado: v13.0.0, commit `1fbe71b77e17a8f1e4f2a94ae2548c7b7551ec25`.
+- Branch de trabalho: `feature/continuity-ea-fc26-foundation`.
+- PR: https://github.com/GOMZ797/BR-foot/pull/5
+- Head consultado antes da atualização documental: `cf93548a6b1a22e4e353a7d41342b40f37115987`.
+- Quality Gate desse head: execução `47521835431`, concluída com sucesso; os três jobs (funcional/simulação, estresse e Chromium E2E) passaram.
+- O PR #5 segue em desenvolvimento até que o estado atual do GitHub confirme merge. Uma alteração documental posterior exige nova execução de CI.
 
-Construir um jogo de carreira/gestão de futebol brasileiro com simulação esportiva convincente e experiência casual. O jogador deve sentir que está gerindo um clube, não operando um painel técnico cheio de controles.
+**Não confiar nesses SHAs e IDs após esta sessão sem conferir o GitHub novamente.** Antes de trabalhar, consultar o head atual de `main`, branches, PRs e Actions.
 
-O EA SPORTS FC 26 é referência de direção de produto e categorias de mecânicas: hub de carreira, partidas, elenco, mercado, tática, desenvolvimento, scouting, estatísticas, eventos e decisões de longo prazo. A implementação precisa ter identidade própria. Não copiar código, assets, marcas gráficas, textos ou telas proprietárias.
+## Visão confirmada do produto
 
-### Regras confirmadas de experiência
+BR Foot é um jogo de carreira/gestão de futebol brasileiro. O objetivo é combinar simulação esportiva realista com uso casual.
 
-1. **Realismo no motor, simplicidade na interface.** A complexidade fica no simulador; o usuário vê decisões claras e poucas opções de cada vez.
-2. Uma ação principal por contexto: jogar/avançar, escalar, contratar, decidir ou acompanhar.
-3. Preferir opções nomeadas e presets compreensíveis a sliders e parâmetros técnicos expostos.
-4. Detalhes avançados podem existir, mas ficam recolhidos e são opcionais.
-5. As telas devem explicar o impacto das decisões em linguagem simples.
-6. A interface deve funcionar bem em celular e desktop.
+**Realismo no motor. Simplicidade na mão do jogador.**
 
-### Regras de carreira já estabelecidas
+O usuário deve sentir profundidade de carreira sem administrar dezenas de parâmetros. A interface deve ser limpa, visualmente forte, construída por blocos, com menus hierárquicos e automações reais. A inspiração no EA SPORTS FC 26 é de categorias de sistemas, fluxo e experiência. O BR Foot deve ter identidade própria, sem copiar código, textos, logotipos, artes ou telas proprietárias.
 
-- Jogadores **não se aposentam automaticamente**.
-- Atributos técnicos **não caem por idade**.
-- Essas duas regras só podem mudar com autorização explícita do responsável pelo produto.
-- Saves existentes precisam continuar carregando por meio de migrações testadas.
-- Não remover funcionalidades existentes sem avaliar impacto nos saves e nos testes.
+## Regras que não podem ser alteradas sem aprovação explícita
+
+- Jogadores não se aposentam automaticamente.
+- Atributos técnicos dos jogadores não regridem por idade.
+- Saves existentes devem continuar carregando; mudanças de dados exigem migrações testadas.
+- Não remover funcionalidades existentes sem avaliar impacto e atualizar testes.
+- Realismo de simulação não é justificativa para colocar controles técnicos demais na tela.
+
+## Princípios de interface confirmados
+
+1. Uma ação principal clara por contexto.
+2. Interface organizada em blocos, com hierarquia visual.
+3. Profundidade em menus e telas internas; não despejar tudo num painel.
+4. Opções avançadas recolhidas por padrão.
+5. Presets e escolhas simples na superfície; complexidade no motor.
+6. Automação só conta como pronta quando realmente funciona e tem teste.
+7. Celular como prioridade, desktop também suportado.
+8. Cada controle visível deve ter ação real ou explicar por que está indisponível.
+
+A arquitetura de UX está especificada em `docs/UX_ARCHITECTURE.md`. As adaptações de mecânicas de referência estão em `docs/EA_FC26_REFERENCE.md`.
 
 ## Estado funcional conhecido em v13.0.0
 
-- Brasileirão Série A e Série B, com 20 clubes em cada divisão.
-- Copa do Brasil com 40 clubes das Séries A/B, seis fases e 39 partidas.
+- Brasileirão Série A e Série B, 20 clubes por divisão.
+- Copa do Brasil com 40 clubes das Séries A/B.
 - Libertadores simplificada com clubes brasileiros e sul-americanos.
-- Cinco copas macro-regionais, cobrindo os 40 clubes ativos das Séries A/B.
-- Uma promessa de base por temporada, com idade, posição, potencial individual estimado e decisão de promover ou dispensar.
-- Mercado, contratos, finanças, diretoria, personalidade dos clubes/treinadores, cenários e partidas ao vivo.
-- Elencos de jogadores são gerados pelo jogo; não devem ser tratados como elencos reais/licenciados.
+- Cinco copas macro-regionais.
+- Uma promessa de base por temporada, com potencial estimado e evolução individual.
+- Mercado, contratos, finanças, diretoria, cenários, partidas ao vivo e sistema de notícias.
+- Elencos gerados pelo simulador, não elencos reais/licenciados.
 
-## Trabalho em andamento registrado
+## Trabalho desta linha de desenvolvimento
 
-- Branch: `feature/continuity-ea-fc26-foundation`.
-- PR: https://github.com/GOMZ797/BR-foot/pull/5
-- Head registrado nesta atualização: `df15ac4581a296bc6a91a21fca42f415cfca74a4`.
-- Quality Gate: execução `47521788365` para esse head, em andamento no momento desta atualização.
-- O último `main` continua em v13.0.0 até o PR ser mesclado.
+PR #5 contém:
+- Documentação de continuidade e instruções para qualquer chat/agente.
+- Visão do produto e roadmap.
+- Referência de categorias de mecânicas do EA SPORTS FC 26.
+- Correção de desempates no mata-mata da Libertadores por pênaltis, com placar e vencedor persistidos.
+- Presets táticos nomeados; ajuste manual recolhido como opção avançada.
+- Testes funcionais e de navegador para essas mudanças.
 
-Entregas deste lote:
-- Documentação de continuidade e instruções para agentes/chats.
-- Correção do desempate no mata-mata da Libertadores, agora com pênaltis e placar persistido.
-- Três estilos táticos nomeados; ajuste manual recolhido em opção avançada.
-- Testes funcionais e E2E adicionados.
-- `src/game.js` e `index.html` sincronizados.
+O Quality Gate do head `cf93548a6b1a22e4e353a7d41342b40f37115987` passou nos três jobs. Se forem adicionados commits, revalidar.
 
-**Status:** PR aberto, validação automatizada pendente. Não considerar integrado em `main` até o merge e um Quality Gate bem-sucedido no commit integrado.
+## Lacunas de produto conhecidas
 
-### Próxima ação exata
+- A navegação atual ainda distribui áreas em atalhos diretos; precisa de agrupamento e hierarquia.
+- A Central atual mistura próximo jogo, identidade/comissão técnica, finanças e vários atalhos numa página longa.
+- O calendário ainda não integra todos os torneios numa cronologia única.
+- Os formatos de Libertadores, Copa do Brasil e macro-regionais são simplificados.
+- O sistema de base é anual e não uma academia contínua.
+- O motor precisa de validação estatística de temporadas, além de testes funcionais.
+- O código principal está concentrado em `src/game.js`; modularizar com cuidado.
 
-Consultar a execução do Quality Gate do PR #5. Se algum job falhar, abrir os logs, corrigir no mesmo branch e atualizar este arquivo. Se todos passarem, integrar o PR e registrar aqui o SHA de merge e a execução pós-merge. Depois iniciar a Fase 1 do roadmap: calendário único, começando pela especificação das datas e regras sem alterar ainda os formatos das competições.
+## Roadmap prioritário
 
-## Próximas prioridades propostas
+1. **Continuidade e correções:** concluir PR #5 e registrar o estado integrado.
+2. **Experiência e navegação:** agrupar telas por seção, renovar a Central e implantar o sistema visual original BR Foot.
+3. **Calendário único:** conectar Brasileirão, Copa do Brasil, Libertadores e regionais em uma mesma sequência temporal.
+4. **Competições:** rever vagas, formatos, pirâmide e estaduais. Decisões sobre Séries C/D e estaduais seguem pendentes.
+5. **Realismo:** calibrar gols, força, mando, forma, lesões, fadiga, rotação e IA com muitas temporadas.
+6. **Elenco e carreira:** melhorar mercado, base, eventos, estatísticas e histórico.
+7. **Arquitetura:** modularizar o monólito sem quebrar saves e execução local.
 
-1. Calendário único e coerente: Brasileirão, Copa do Brasil, torneios continentais e competições regionais com datas, descanso e sequência de jogos no mesmo fluxo.
-2. Corrigir os formatos e critérios de classificação das competições, especialmente vagas da Libertadores e entrada na Copa do Brasil.
-3. Definir a pirâmide nacional (avaliar Séries C/D) e o escopo dos campeonatos estaduais.
-4. Aprofundar realismo de partidas, escalações da IA, rotação, desgaste, lesões e estatísticas.
-5. Evoluir a base para um sistema contínuo de formação e observação.
-6. Melhorar a experiência de carreira: hub mais limpo, notícias/eventos, mercado de treinadores e histórico.
-7. Modularizar o código sem interromper a compatibilidade dos saves.
+A ordem detalhada e critérios estão em `docs/ROADMAP.md`. Organização da interface está em `docs/UX_ARCHITECTURE.md`.
 
-Esses itens são **propostas de roadmap**, não decisões de formato aprovadas. Não implementar mudanças estruturais como campeonatos estaduais, Séries C/D ou nova distribuição de vagas sem registrar a decisão e seus impactos.
+## Protocolo obrigatório de cada sessão
 
-## Protocolo obrigatório de continuidade
+1. Ler este arquivo, `AGENTS.md`, `docs/PRODUCT_VISION.md`, `docs/ROADMAP.md`, `docs/UX_ARCHITECTURE.md` e `docs/EA_FC26_REFERENCE.md`.
+2. Conferir no GitHub o head atual de `main`, branches, PRs abertos, commits recentes e Actions.
+3. Ler o código e os testes relacionados à tarefa. Não confiar só em resumos de chat.
+4. Distinguir claramente **confirmado**, **em andamento**, **proposta** e **pendente**.
+5. Trabalhar em branch `feature/*` ou `fix/*`; não fazer commit direto em `main`.
+6. Entregar mudanças pequenas, testáveis e sem apagar histórico ou saves.
+7. Manter `src/game.js` e o JavaScript incorporado no `index.html` sincronizados.
+8. Rodar `npm test` e E2E para alterações relevantes de interface/navegação.
+9. Atualizar `CONTINUITY.md`, `CHANGELOG.md` e `docs/ROADMAP.md` no mesmo PR.
+10. Antes de encerrar, registrar branch, PR, SHA, arquivos, testes, resultado real, riscos e próxima ação.
 
-Ao iniciar uma nova conversa ou sessão:
-
-1. Ler `CONTINUITY.md`, `AGENTS.md`, `docs/PRODUCT_VISION.md`, `docs/ROADMAP.md` e `docs/EA_FC26_REFERENCE.md`.
-2. Consultar o GitHub: head atual de `main`, branches, PRs abertos, últimos commits e Actions. O estado do GitHub prevalece sobre qualquer resumo de chat.
-3. Ler os arquivos de código/teste relacionados à tarefa. Não confiar apenas em descrições antigas.
-4. Separar claramente **confirmado**, **em andamento**, **proposta** e **pendente de decisão**.
-5. Trabalhar em branch `feature/*` ou `fix/*`. Não fazer commit direto em `main`.
-6. Antes de encerrar, executar ou solicitar o Quality Gate, registrar o que mudou, arquivos afetados, testes, resultado, limitações e próximo passo.
-7. Atualizar este arquivo e o roadmap no mesmo PR, para que o próximo chat encontre o estado real.
-8. Depois do merge, atualizar o status para integrado e registrar o commit final e a execução do Quality Gate.
-
-### Formato de handoff a cada sessão
+## Modelo obrigatório de handoff
 
 - **Estado:** concluído / em andamento / bloqueado.
-- **Branch e PR:** links e estado atual.
-- **Commit de referência:** SHA.
-- **Mudanças:** arquivos e comportamento alterado.
-- **Testes:** comandos executados e resultado real.
-- **Riscos/pendências:** o que ainda não foi validado.
-- **Próxima ação exata:** tarefa pequena que o próximo chat deve executar.
+- **Branch / PR:** link e situação.
+- **Commit de referência:** SHA conferido no GitHub.
+- **O que mudou:** arquivos e comportamento.
+- **Testes:** comandos e resultado real.
+- **Riscos / pendências:** o que ainda falta.
+- **Próxima ação exata:** uma tarefa pequena e executável.
 
-## Prompt curto para abrir qualquer novo chat
+## Prompt para abrir qualquer novo chat
 
-> Continue o projeto BR Foot. Antes de sugerir ou alterar qualquer coisa, leia o arquivo `CONTINUITY.md` do repositório https://github.com/GOMZ797/BR-foot e siga o protocolo descrito nele. Confira o estado atual do GitHub, não confie cegamente no histórico de outros chats, preserve as regras aprovadas, trabalhe em branch, teste as mudanças e atualize a continuidade antes de encerrar.
+> Continue o BR Foot. Leia primeiro o arquivo CONTINUITY.md do repositório https://github.com/GOMZ797/BR-foot, depois os documentos indicados nele. Confira o estado real do GitHub antes de alterar qualquer arquivo. Siga as decisões confirmadas, trabalhe em branch, execute os testes e atualize o CONTINUITY.md com um handoff claro antes de encerrar. Não dependa do histórico de outros chats.

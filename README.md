@@ -8,6 +8,14 @@ Abra `index.html` em um navegador moderno. O jogo é executado localmente, sem s
 
 ## Continuidade entre chats
 
+Comece por [CONTINUITY.md](CONTINUITY.md). Ele é a fonte de retomada do estado, decisões, testes e próxima tarefa. Siga [AGENTS.md](AGENTS.md) e consulte:
+- [Visão do produto](docs/PRODUCT_VISION.md)
+- [Arquitetura de experiência](docs/UX_ARCHITECTURE.md)
+- [Roadmap](docs/ROADMAP.md)
+- [Referência de sistemas do FC 26](docs/EA_FC26_REFERENCE.md)
+
+**Prompt para qualquer novo chat:** "Leia o CONTINUITY.md do BR Foot, confira o estado atual do GitHub e continue da próxima ação registrada. Preserve as decisões aprovadas, teste as alterações e atualize a continuidade ao encerrar."
+
 Para retomar o desenvolvimento em qualquer conversa, comece por [CONTINUITY.md](CONTINUITY.md). Ele reúne o estado confirmado, decisões, regras do produto, trabalho em andamento e a próxima tarefa. As instruções gerais estão em [AGENTS.md](AGENTS.md), com a visão em [docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md) e o roadmap em [docs/ROADMAP.md](docs/ROADMAP.md).
 
 **Prompt de retomada:** "Leia o CONTINUITY.md deste repositório, confira o estado atual do GitHub e continue da próxima ação registrada. Atualize a continuidade ao encerrar."

@@ -2,6 +2,13 @@
 
 ## Em desenvolvimento
 
+- Cria arquitetura de experiência com navegação em cinco áreas, menus em profundidade, blocos visuais, regras de automação e critérios de aceite.
+- Consolida a direção: simulação realista, controles casuais, interface organizada em blocos e opções avançadas recolhidas.
+- Expande o mapa de sistemas do EA SPORTS FC 26 como referência funcional, sem copiar ativos ou telas proprietárias.
+- Registra uma direção de paleta original BR Foot inspirada no contraste do futebol moderno.
+
+## Em desenvolvimento
+
 - Corrige o mata-mata da Libertadores: empates agora são decididos nos pênaltis, com placar e vencedor persistidos no save.
 - Simplifica a postura tática com três escolhas nomeadas (defensiva, equilibrada e ofensiva); o ajuste manual fica recolhido como opção avançada.
 - Adiciona testes de regressão para os pênaltis da Libertadores e para os controles táticos.
