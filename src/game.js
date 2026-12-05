@@ -468,14 +468,12 @@ function initializeFinancialWorld(){
   Object.values(S.clubs).forEach(initClubFinance);
   S.financeLastMonth=serialMonth(monthSerial(monthKey(S.day))-1);
   processMonthlyFinances(S.day);
-  S.v=12;
 }
 function ensureFinancialSystem(){
   if(!S||!S.clubs)return;
   Object.values(S.clubs).forEach(initClubFinance);
   // Saves antigos começam no mês atual, sem cobrança retroativa.
   if(!S.financeLastMonth) S.financeLastMonth=monthKey(S.day||Date.now());
-  S.v=12;
 }
 function annualFinanceIncome(club){
   const f=club.finance,df=divisionFactor(club),level=Math.max(8,club.s-50);
