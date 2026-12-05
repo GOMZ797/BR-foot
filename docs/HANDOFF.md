@@ -20,11 +20,13 @@ A revisão mobile considerou:
 - Botões, abas e controles secundários com altura mínima de 44px.
 - Espaço inferior para a navegação fixa não encobrir conteúdo.
 
-A última versão jogável da branch é:
+A última versão jogável da branch pode ser aberta em navegador:
+https://htmlpreview.github.io/?https://github.com/GOMZ797/BR-foot/blob/feature/lineup-suggestion-and-fatigue-alerts/index.html
+
+Código-fonte e opção Raw/baixar:
 https://github.com/GOMZ797/BR-foot/blob/feature/lineup-suggestion-and-fatigue-alerts/index.html
 
-Link direto para o HTML bruto:
-https://raw.githubusercontent.com/GOMZ797/BR-foot/feature/lineup-suggestion-and-fatigue-alerts/index.html
+A prévia usa um serviço externo. Não inserir dados pessoais nela; exportar backups JSON. Para persistência de longo prazo, publicar o HTML em uma origem HTTPS própria e estável.
 
 ## Correções encontradas durante a auditoria
 - A tela Elenco agora identifica um XI salvo mesmo quando o treinador muda a formação; mostra mensagem explícita e seleção segura.
