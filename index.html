@@ -517,13 +517,13 @@ function newGame(clubIdx,division='A',managerName=''){
   DB.B.forEach((c,i)=>{const cl=mkClub(c,i,'B');clubs[cl.id]=cl;bIds.push(cl.id);});
   SA_CLUBS.forEach((c,i)=>{const cl=mkClub(c,i,'SA');clubs[cl.id]=cl;});
   for(const id in clubs){ensureClubIdentity(clubs[id]);clubs[id].squad=genSquad(clubs[id]);clubs[id].squad.forEach(p=>{ensurePlayerContract(p);ensurePlayerPersonality(p);ensurePlayerBehavior(p);});}
-  S={v:14,clubId:division+clubIdx,managerName:String(managerName||'Treinador').trim().slice(0,28)||'Treinador',season:2026,roundA:0,roundB:0,clubs,
+  S={v:15,clubId:division+clubIdx,managerName:String(managerName||'Treinador').trim().slice(0,28)||'Treinador',season:2026,roundA:0,roundB:0,clubs,
     fixturesA:makeFixtures(aIds),fixturesB:makeFixtures(bIds),
     news:[{t:'Bem-vindo!',m:'Objetivo: terminar entre os 6 primeiros.'}],
     day:new Date(2026,3,5).getTime(),lastMatch:null,
     boardConfidence:65,objPosition:6,
     transferWindow:null,transferTargets:[],incomingOffers:[],aiTransferHistory:[],marketLastWindow:null,freeAgents:[],playerRequests:[],
-    copaBrasil:null,libertadores:null,regionais:null,youthAcademy:null,fired:false,scenarioState:{seed:((Date.now()>>>0)^((division+clubIdx).length*2654435761))>>>0,history:[],lastById:{},processedMonths:[]}};
+    copaBrasil:null,libertadores:null,regionais:null,regionalHistory:[],youthAcademy:null,fired:false,scenarioState:{seed:((Date.now()>>>0)^((division+clubIdx).length*2654435761))>>>0,history:[],lastById:{},processedMonths:[]}};
   Object.values(S.clubs).forEach(ensureClubIdentity);
   S.manager={name:S.managerName,personality:makePersonality(COACH_ARCHETYPES),reputation:55,careerYears:0};
   S.clubs[S.clubId].coach={name:S.managerName,personality:{...S.manager.personality},contractYears:2,reputation:55,philosophy:S.manager.personality.philosophy,preferredFormation:S.manager.personality.preferredFormation,adaptability:S.manager.personality.adaptability,seasonRecords:[],lastEvaluatedSeason:0};
@@ -591,9 +591,10 @@ function migrateSaveData(d){
   if(S.clubs[S.clubId]){const active=S.clubs[S.clubId].coach||{};S.clubs[S.clubId].coach={...active,name:S.managerName,personality:{...S.manager.personality},contractYears:Number(active.contractYears)||2,reputation:Number(S.manager.reputation)||55,seasonsAtClub:Number(active.seasonsAtClub)||0};ensureClubIdentity(S.clubs[S.clubId]);}
   ensureFinancialSystem();
   if(!S.regionais||S.regionais.season!==S.season)S.regionais=null;
+  S.regionalHistory=Array.isArray(S.regionalHistory)?S.regionalHistory.slice(-12):[];
   startRegionais();
   ensureYouthAcademy();
-  S.v=14;
+  S.v=15;
   let max=0;for(const c of Object.values(S.clubs))for(const pl of c.squad)max=Math.max(max,Number(pl.id)||0);
   for(const pl of S.freeAgents)max=Math.max(max,Number(pl.id)||0);
   if(S.youthAcademy?.prospect)max=Math.max(max,Number(S.youthAcademy.prospect.id)||0);
@@ -2014,8 +2015,21 @@ function startRegionais(){
  if(assigned.size!==active.length)throw new Error("Nem todos os clubes ativos foram alocados nos regionais ("+assigned.size+"/"+active.length+").");
  S.regionais={version:1,season:S.season,status:"scheduled",tournaments};return S.regionais;
 }
+function archiveRegionalSeason(regional){
+ if(!S||!regional||regional.status!=="finished"||!Array.isArray(regional.tournaments)||regional.tournaments.length!==5||regional.tournaments.some(t=>!t.winner))return false;
+ if(!Array.isArray(S.regionalHistory))S.regionalHistory=[];
+ const record={season:Number(regional.season)||Number(S.season)||2026,tournaments:regional.tournaments.map(t=>({
+  id:t.id,name:t.name,winnerId:t.winner,winnerName:S.clubs[t.winner]?.name||String(t.winner),
+  final:t.final?{homeName:S.clubs[t.final.h]?.name||"",awayName:S.clubs[t.final.a]?.name||"",homeGoals:Number(t.final.gh)||0,awayGoals:Number(t.final.ga)||0,penalties:t.final.pensH===null?null:[Number(t.final.pensH)||0,Number(t.final.pensA)||0]}:null
+ }))};
+ const existing=S.regionalHistory.findIndex(x=>Number(x.season)===record.season);
+ if(existing>=0)S.regionalHistory[existing]=record;else S.regionalHistory.push(record);
+ S.regionalHistory=S.regionalHistory.slice(-12);
+ return true;
+}
 function simulateFullRegionais(){
- const regional=startRegionais();if(!regional||regional.status==="finished")return regional;
+ const regional=startRegionais();if(!regional)return null;
+ if(regional.status==="finished"){archiveRegionalSeason(regional);return regional;}
  for(const tournament of regional.tournaments){
   for(const match of tournament.fixtures){if(match.played)continue;const result=simulateMatch(match.h,match.a);match.gh=result.gh;match.ga=result.ga;match.played=true;}
   tournament.table=regionalStandings(tournament);
@@ -2025,25 +2039,61 @@ function simulateFullRegionais(){
   tournament.winner=final.winner;tournament.stage="finished";
   if(tournament.winner===S.clubId)addNews({t:"Campeão regional!",m:S.clubs[S.clubId].name+" conquistou "+tournament.name+"."});
  }
- regional.status="finished";return regional;
+ regional.status="finished";archiveRegionalSeason(regional);return regional;
 }
 /* ================= BASE E REGIONAIS UI ================= */
+function chooseYouthPosition(club){
+ const counts={};(club?.squad||[]).forEach(p=>{counts[p.pos]=(counts[p.pos]||0)+1;});
+ const gaps=POSPLAN.map(([pos,target])=>({pos,weight:Math.max(0,target-(counts[pos]||0))}));
+ const needs=gaps.filter(x=>x.weight>0);
+ if(!needs.length)return pick(POSPLAN.map(x=>x[0]));
+ const total=needs.reduce((n,x)=>n+x.weight,0);let roll=Math.random()*total;
+ for(const item of needs){roll-=item.weight;if(roll<0)return item.pos;}
+ return needs[needs.length-1].pos;
+}
+function normalizeYouthProspect(prospect){
+ if(!prospect||typeof prospect!=="object")return null;
+ const current=clamp(Number(prospect.ovr)||45,40,93);
+ const rawPotential=Number(prospect.potential);
+ prospect.potential=Number.isFinite(rawPotential)?clamp(rawPotential,current,93):clamp(current+ri(4,14),current,93);
+ const range=Array.isArray(prospect.potentialRange)?prospect.potentialRange:[];
+ const lowRaw=Number(range[0]),highRaw=Number(range[1]),hasRange=Number.isFinite(lowRaw)&&Number.isFinite(highRaw);
+ const low=clamp(hasRange?Math.min(lowRaw,highRaw):prospect.potential-ri(3,5),current,prospect.potential);
+ const high=clamp(hasRange?Math.max(lowRaw,highRaw):prospect.potential+ri(3,5),prospect.potential,93);
+ prospect.potentialRange=[low,high];
+ const rate=Number(prospect.developmentRate);
+ prospect.developmentRate=Number.isFinite(rate)?clamp(rate,0.7,1.35):1;
+ const confidence=Number(prospect.scoutingConfidence);
+ prospect.scoutingConfidence=Number.isFinite(confidence)?clamp(Math.round(confidence),35,95):60;
+ return prospect;
+}
 function ensureYouthAcademy(){
  if(!S)return null;
  const existing=S.youthAcademy&&typeof S.youthAcademy==="object"?S.youthAcademy:{};
  const history=Array.isArray(existing.history)?existing.history.slice(-12):[];
  if(existing.season!==S.season)S.youthAcademy={season:S.season,status:"available",prospect:null,history};
- else {const prospect=existing.prospect&&typeof existing.prospect==="object"?existing.prospect:null;const status=["available","revealed","promoted","dismissed"].includes(existing.status)?existing.status:"available";S.youthAcademy={season:S.season,status:status==="revealed"&&!prospect?"available":status,prospect:status==="revealed"?prospect:null,history};}
+ else {
+  const prospect=existing.prospect&&typeof existing.prospect==="object"?normalizeYouthProspect(existing.prospect):null;
+  const status=["available","revealed","promoted","dismissed"].includes(existing.status)?existing.status:"available";
+  S.youthAcademy={season:S.season,status:status==="revealed"&&!prospect?"available":status,prospect:status==="revealed"?prospect:null,history};
+ }
  return S.youthAcademy;
 }
 function revealYouthProspect(){
  const academy=ensureYouthAcademy(),club=S?.clubs?.[S.clubId];
  if(!academy||!club||academy.status!=="available")return false;
- const pos=pick(["GK","ZAG","LAT","VOL","MEI","PON","ATA"]),prospect=genPlayer(club,pos);
- const youthLevel=Number(club.personality?.youth)||60;
+ const pos=chooseYouthPosition(club),prospect=genPlayer(club,pos);
+ const youthLevel=clamp(Number(club.personality?.youth)||50,30,95);
+ const coachLevel=clamp(Number(club.coach?.personality?.development)||50,30,95);
  const target=clamp(Math.round(club.s-18+(youthLevel-60)*0.12+ri(-5,4)),40,72),delta=target-prospect.ovr;
  prospect.age=ri(16,18);prospect.ovr=target;
  for(const key of ["fin","pas","def","fis","vel","tec"])prospect[key]=clamp(prospect[key]+delta,30,99);
+ const potentialBonus=Math.round((youthLevel-50)*0.16+(coachLevel-50)*0.12);
+ prospect.potential=clamp(target+ri(4,15)+potentialBonus,target,93);
+ const uncertainty=clamp(Math.round(6-(youthLevel-50)*0.035),2,8);
+ prospect.potentialRange=[Math.max(target,prospect.potential-uncertainty),Math.min(93,prospect.potential+uncertainty)];
+ prospect.developmentRate=clamp(0.82+(youthLevel-50)*0.004+(coachLevel-50)*0.003+rnd(-0.07,0.07),0.7,1.35);
+ prospect.scoutingConfidence=clamp(Math.round(58+(youthLevel-50)*0.45+ri(-6,6)),35,95);
  prospect.contractYears=0;prospect.youthProspect=true;
  prospect.wage=Math.max(900,Math.round(Math.pow(Math.max(target-40,3),2)*90));
  prospect.value=Math.round(Math.pow(Math.max(target-40,3),2.35)*850);
@@ -2055,7 +2105,7 @@ function promoteYouthProspect(){
  if(club.squad.length>=30){alert("Elenco cheio. Libere espaço antes de promover.");return false;}
  p.contractYears=3;p.youthProspect=false;p.morale=70;p.fatigue=0;p.injured=false;
  club.squad.push(p);
- academy.history.push({season:S.season,name:p.name,age:p.age,pos:p.pos,ovr:p.ovr,id:p.id,result:"promoted",clubId:club.id});
+ academy.history.push({season:S.season,name:p.name,age:p.age,pos:p.pos,ovr:p.ovr,potential:p.potential,id:p.id,result:"promoted",clubId:club.id});
  academy.history=academy.history.slice(-12);academy.prospect=null;academy.status="promoted";
  addNews({t:"Jovem promovido",m:p.name+", "+p.age+" anos, subiu da base para o elenco principal."});
  save();render();return true;
@@ -2063,7 +2113,7 @@ function promoteYouthProspect(){
 function dismissYouthProspect(){
  const academy=ensureYouthAcademy(),p=academy?.prospect;
  if(!p||academy.status!=="revealed")return false;
- academy.history.push({season:S.season,name:p.name,age:p.age,pos:p.pos,ovr:p.ovr,id:p.id,result:"dismissed",clubId:S.clubId});
+ academy.history.push({season:S.season,name:p.name,age:p.age,pos:p.pos,ovr:p.ovr,potential:p.potential,id:p.id,result:"dismissed",clubId:S.clubId});
  academy.history=academy.history.slice(-12);academy.prospect=null;academy.status="dismissed";
  save();render();return true;
 }
@@ -2077,6 +2127,8 @@ function scrAcademy(){
     <div class="pos ${p.pos}">${p.pos}</div><div class="inf">
       <div class="pn">${esc(p.name)}</div><div class="ps">${p.age} anos · ${esc(club.name)}</div>
       <div class="ps">Nível inicial: ${p.ovr} · Valor: ${fmtM(p.value)}</div>
+      <div class="ps">Potencial estimado: ${p.potentialRange?.[0]??p.ovr}–${p.potentialRange?.[1]??p.potential} OVR · Confiança ${p.scoutingConfidence??60}%</div>
+      <div class="ps">Posição priorizada conforme as necessidades do elenco</div>
       <div class="ps">Finalização ${p.fin} · Passe ${p.pas} · Defesa ${p.def}</div>
       <div class="ps">Físico ${p.fis} · Velocidade ${p.vel} · Técnica ${p.tec}</div>
     </div><div class="ovr ${ovrCls(p.ovr)}">${p.ovr}</div>
@@ -2111,6 +2163,7 @@ function scrRegionais(){
     </div>`;
   }).join("")}
   ${regional.status==="finished"?'<p class="hint">Todos os campeões regionais estão definidos nesta temporada.</p>':'<button class="btn green" onclick="simulateFullRegionais();save();render()">⏩ Simular todos os regionais</button>'}
+  ${(S.regionalHistory||[]).length?`<div class="card"><h3>Histórico de campeões regionais</h3>${S.regionalHistory.slice().reverse().map(r=>`<div style="padding:8px 0;border-bottom:1px solid #202d3d"><b>Temporada ${r.season}</b>${r.tournaments.map(t=>`<div class="st"><span>${esc(t.name)}</span><b>🏆 ${esc(t.winnerName)}</b></div>`).join("")}</div>`).join("")}</div>`:""}
   <button class="btn ghost" onclick="go('hub')">Voltar ao clube</button>`;
 }
 /* ================= LIBERTADORES ================= */
@@ -2503,7 +2556,18 @@ function rolloverYouthAcademy(nextSeason){
   };
   return S.youthAcademy;
 }
+function finishSeasonCompetitionsForRollover(){
+ if(!S)return false;
+ const regional=startRegionais();
+ if(regional.status!=="finished")simulateFullRegionais();else archiveRegionalSeason(regional);
+ if(!S.copaBrasil||S.copaBrasil.season!==S.season)startCopaBrasil();
+ if(S.copaBrasil&&S.copaBrasil.stage!=="finished")simulateFullCopaBrasil();
+ if(S.libertadores&&S.libertadores.stage!=="finished")simulateFullLibertadores();
+ return true;
+}
 function newSeason(){
+  if(!S)return;
+  finishSeasonCompetitionsForRollover();
   // Recesso entre temporadas: salários, operação e empréstimos continuam correndo.
   S.day+=100*86400000;
   processMonthlyFinances(S.day);
@@ -2512,8 +2576,14 @@ function newSeason(){
   // Idade + evolução positiva; veteranos nunca perdem atributos.
   for(const k in S.clubs){
     for(const p of S.clubs[k].squad){
-      if(p.age<23){const youthBonus=(S.clubs[k].personality?.youth||50)>=80?1:0;p.ovr=clamp(p.ovr+ri(1,3)+youthBonus,45,93);}
-      else if(p.age<28) p.ovr=clamp(p.ovr+ri(0,1),45,93);
+      const potential=Number(p.potential),ceiling=Number.isFinite(potential)?clamp(potential,p.ovr,93):93;
+      if(p.age<23){
+        const youthBonus=(S.clubs[k].personality?.youth||50)>=80?1:0;
+        const baseGrowth=ri(1,3)+youthBonus,rate=Number(p.developmentRate);
+        const growth=Number.isFinite(rate)?Math.max(0,Math.round(baseGrowth*clamp(rate,0.7,1.35))):baseGrowth;
+        p.ovr=clamp(Math.min(ceiling,p.ovr+growth),45,93);
+      }
+      else if(p.age<28)p.ovr=clamp(Math.min(ceiling,p.ovr+ri(0,1)),45,93);
       p.age++;p.fatigue=0;p.morale=ri(55,90);p.injured=false;
       ensurePlayerBehavior(p);p.seasonAppearances=0;p.seasonStarts=0;p.seasonMinutes=0;p.unhappyMonths=Math.max(0,p.unhappyMonths-1);p.requestRecoveryMonths=0;
       p.value=Math.round(Math.pow(Math.max(p.ovr-45,3),2.35)*1300*(p.age<24?1.5:p.age<29?1:0.35));

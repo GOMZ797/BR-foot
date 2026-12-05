@@ -1,8 +1,8 @@
 {
   "name": "brasil-manager-26",
-  "version": "12.0.0",
+  "version": "13.0.0",
   "private": true,
-  "description": "Simulador de gestão de futebol brasileiro. Release v12 com Brasileirão A/B, Copa do Brasil, cinco copas regionais, base de jovens, Libertadores, mercado e finanças.",
+  "description": "Simulador de gestão de futebol brasileiro. Release v13 com Brasileirão A/B, Copa do Brasil, cinco copas regionais, base de jovens, Libertadores, mercado e finanças.",
   "scripts": {
     "check": "node --check src/game.js && node tests/check_embedded.js",
     "test:regression": "node tests/regression.js",

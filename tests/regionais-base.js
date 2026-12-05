@@ -4,7 +4,7 @@ let src=fs.readFileSync(path.join(__dirname,'../src/game.js'),'utf8');
 src=src.slice(0,src.indexOf('function bootGame(){'));
 src+=`
 globalThis.__api={
- newGame,startRegionais,simulateFullRegionais,regionalStandings,ensureYouthAcademy,rolloverYouthAcademy,
+ newGame,startRegionais,simulateFullRegionais,archiveRegionalSeason,finishSeasonCompetitionsForRollover,regionalStandings,ensureYouthAcademy,rolloverYouthAcademy,chooseYouthPosition,
  revealYouthProspect,promoteYouthProspect,dismissYouthProspect,newSeason,simulateSeason,
  validSaveData,migrateSaveData,getS:()=>S,scrRegionais,scrAcademy
 };`;
@@ -45,6 +45,7 @@ function checkRegionals(division,index){
  assert(markup.includes('218'),'tela não informou as 218 partidas');
  A.simulateFullRegionais();
  assert(regional.status==='finished','regionais não foram concluídos');
+ assert(S.regionalHistory?.length===1&&S.regionalHistory[0].season===S.season&&S.regionalHistory[0].tournaments.length===5,'campeões regionais não foram arquivados no save');
  assert(regional.tournaments.every(t=>t.stage==='finished'&&t.winner&&t.final?.played),'alguma regional não definiu campeão');
  assert(regional.tournaments.every(t=>t.fixtures.every(m=>m.played)),'alguma partida de grupos ficou pendente');
  const total=regional.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0);
@@ -57,25 +58,38 @@ function checkRegionals(division,index){
  const snapshot=JSON.stringify(regional);
  A.simulateFullRegionais();
  assert(JSON.stringify(A.getS().regionais)===snapshot,'simulação regional repetida alterou competição concluída');
+ assert(A.getS().regionalHistory.length===1,'simulação repetida duplicou o histórico regional');
  assert(A.validSaveData(JSON.parse(JSON.stringify(A.getS()))),'save regional inválido');
  return {division,teams:teamIds.length,tournaments:5,groupMatches,totalMatches:total,winners:regional.tournaments.map(t=>t.winner)};
 }
 const regionA=checkRegionals('A',0),regionB=checkRegionals('B',7);
 A.newGame(0,'A','Base QA');
-let S=A.getS(),club=S.clubs[S.clubId],before=club.squad.length;
-const prospect=A.revealYouthProspect();
+let S=A.getS(),club=S.clubs[S.clubId];
+club.squad=club.squad.filter(p=>p.pos!=='ATA');
+const before=club.squad.length,prospect=A.revealYouthProspect();
 assert(prospect&&prospect.age>=16&&prospect.age<=18,'promessa deve ter de 16 a 18 anos');
 assert(prospect.ovr>=40&&prospect.ovr<=72,'nível inicial fora da faixa');
+assert(prospect.pos==='ATA','a base não priorizou a posição mais carente do elenco');
+assert(prospect.potential>=prospect.ovr&&prospect.potential<=93,'potencial individual inválido');
+assert(Array.isArray(prospect.potentialRange)&&prospect.potentialRange[0]<=prospect.potential&&prospect.potentialRange[1]>=prospect.potential,'faixa de potencial não contém o potencial real');
+assert(prospect.developmentRate>=0.7&&prospect.developmentRate<=1.35,'taxa de desenvolvimento fora da faixa');
+assert(A.scrAcademy().includes('Potencial estimado'),'relatório da base não mostra potencial estimado');
 assert(A.getS().youthAcademy.status==='revealed','estado revealed não foi gravado');
 assert(A.revealYouthProspect()===false,'mais de uma promessa foi revelada na temporada');
 assert(A.scrAcademy().includes(prospect.name),'tela da base não mostra a promessa');
 assert(A.promoteYouthProspect()===true,'promoção falhou');
 S=A.getS();club=S.clubs[S.clubId];
 assert(club.squad.length===before+1,'promoção não adicionou um jogador ao elenco');
-assert(club.squad.some(p=>p.id===prospect.id&&p.contractYears===3),'jovem promovido sem vínculo');
+const promotedPlayer=club.squad.find(p=>p.id===prospect.id);
+assert(promotedPlayer&&promotedPlayer.contractYears===3&&promotedPlayer.potential===prospect.potential,'jovem promovido sem vínculo ou potencial');
 assert(S.youthAcademy.status==='promoted'&&S.youthAcademy.history.at(-1).result==='promoted','histórico de promoção incorreto');
 assert(A.promoteYouthProspect()===false,'jovem foi promovido duas vezes');
+promotedPlayer.age=20;promotedPlayer.potential=Math.max(promotedPlayer.potential,promotedPlayer.ovr+1);promotedPlayer.potentialRange=[promotedPlayer.ovr,promotedPlayer.potential];promotedPlayer.ovr=promotedPlayer.potential-1;promotedPlayer.developmentRate=1.35;
+const beforeGrowth=promotedPlayer.ovr,developmentCeiling=promotedPlayer.potential;
 A.newSeason();S=A.getS();
+assert(promotedPlayer.ovr>=beforeGrowth&&promotedPlayer.ovr<=developmentCeiling,'desenvolvimento ultrapassou o potencial ou regrediu');
+assert(S.regionalHistory.some(r=>r.season===2026&&r.tournaments.length===5&&r.tournaments.every(t=>t.winnerId&&t.winnerName)),'a virada apagou regionais pendentes em vez de concluir e arquivar os campeões');
+assert(S.copaBrasil===null,'Copa do Brasil deveria ser finalizada antes do reset de temporada');
 assert(S.season===2027,'virada não avançou a temporada');
 assert(S.youthAcademy.status==='available'&&S.youthAcademy.prospect===null,'nova oportunidade de base não foi liberada');
 assert(S.regionais.season===S.season&&S.regionais.status==='scheduled','regionais não foram reiniciados na nova temporada');
@@ -94,9 +108,10 @@ S=A.getS();
 assert(S.youthAcademy.status==='promoted'&&S.youthAcademy.history.at(-1).id===pendingId,'promessa preservada não foi promovida corretamente');
 
 const legacy=JSON.parse(JSON.stringify(S));
-delete legacy.regionais;delete legacy.youthAcademy;legacy.v=13;
+delete legacy.regionais;delete legacy.youthAcademy;legacy.v=14;
 A.migrateSaveData(legacy);S=A.getS();
-assert(S.v===14,'migração não atualizou save para v14');
+assert(S.v===15,'migração não atualizou save para v15');
+assert(Array.isArray(S.regionalHistory)&&S.regionalHistory.length===1&&S.regionalHistory[0].season===2026,'migração não preservou o histórico regional existente');
 assert(S.regionais&&S.regionais.season===S.season&&S.regionais.tournaments.length===5,'migração não criou regionais');
 assert(S.youthAcademy&&S.youthAcademy.season===S.season&&S.youthAcademy.status==='available','migração não criou base anual');
 assert(A.validSaveData(S),'save migrado inválido');
@@ -112,6 +127,6 @@ assert(integratedRegionalMatches===218,'simulação integrada não concluiu as 2
 assert(S.copaBrasil&&S.copaBrasil.stage==='finished','Copa do Brasil não concluiu na simulação integrada');
 const integratedCupMatches=S.copaBrasil.rounds.reduce((n,r)=>n+r.fixtures.length,0);
 assert(integratedCupMatches===39,'Copa do Brasil não concluiu os 39 jogos');
-console.log(JSON.stringify({ok:true,regionalCareers:[regionA,regionB],youth:{ageRange:[16,18],promoted:true,dismissed:true,annualReset:true,history:S.youthAcademy.history.length},migration:{from:13,to:S.v,regionals:true,academy:true}},null,2));
+console.log(JSON.stringify({ok:true,regionalCareers:[regionA,regionB],youth:{ageRange:[16,18],promoted:true,dismissed:true,annualReset:true,history:S.youthAcademy.history.length},migration:{from:14,to:S.v,regionals:true,academy:true,regionalHistory:S.regionalHistory.length}},null,2));
 }
 testFile();

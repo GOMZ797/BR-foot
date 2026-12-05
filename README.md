@@ -1,6 +1,6 @@
 # Brasil Manager 26
 
-Simulador de gestão de futebol brasileiro em HTML/JavaScript, atualmente na release **v12.0.0**.
+Simulador de gestão de futebol brasileiro em HTML/JavaScript, atualmente na release **v13.0.0**.
 
 ## Abrir o jogo
 
@@ -11,8 +11,8 @@ Abra `index.html` em um navegador moderno. O jogo é executado localmente, sem s
 - `index.html`: versão jogável e distribuível, com o código incorporado.
 - `src/game.js`: espelho legível do JavaScript da versão jogável.
 - `tests/`: testes de regressão, partidas ao vivo, longevidade, clubes, cenários, finanças e migração de saves.
-- Competições: Brasileirão A/B, Copa do Brasil, Libertadores e cinco copas macro-regionais com os 40 clubes das duas divisões.
-- Base: uma promessa de 16 a 18 anos por temporada, com decisão simples de promover ou dispensar.
+- Competições: Brasileirão A/B, Copa do Brasil, Libertadores e cinco copas macro-regionais com os 40 clubes das duas divisões. O histórico de campeões regionais permanece no save.
+- Base: revelação anual orientada pela carência do elenco, com potencial estimado, confiança de observação e evolução limitada pelo teto individual.
 - Regra de carreira: jogadores não se aposentam e seus atributos técnicos não sofrem regressão por idade.
 - `archive/`: versões anteriores preservadas para histórico e testes de compatibilidade.
 - `.github/workflows/quality.yml`: executa automaticamente `npm test` em pushes e pull requests para `main`.
