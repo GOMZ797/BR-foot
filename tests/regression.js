@@ -93,6 +93,8 @@ function run() {
  const fallbackXI=A.pickLineup(club,club.formation);
  assert(fallbackXI.length===11&&!fallbackXI.some(x=>x.player.injured),'saved lineup did not replace an injured player');
  club.formation=club.formation==='4-4-2'?'4-3-3':'4-4-2';
+  const formationMismatchMarkup=A.scrSquad();
+  assert(formationMismatchMarkup.includes('A formação mudou desde a última escalação salva'),'formation mismatch was not explained in the squad screen');
  const changedFormationXI=A.pickLineup(club,club.formation);
  assert(changedFormationXI.length===11,'formation change left a partial lineup');
  A.doMatch();const lineupMatch=A.getLV();const userMatchLineup=lineupMatch.h===S.clubId?lineupMatch.hLineup:lineupMatch.aLineup;
