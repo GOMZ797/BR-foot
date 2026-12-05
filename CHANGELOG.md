@@ -1,6 +1,6 @@
 # Changelog
 
-## Próxima correção em validação
+## Regra permanente de longevidade
 
 - Remove aposentadoria automática: jogadores permanecem ativos mesmo após os 38 anos, inclusive no mercado livre.
 - Remove queda de overall por idade; atributos técnicos não diminuem na virada da temporada.
