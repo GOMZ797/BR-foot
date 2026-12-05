@@ -2631,7 +2631,7 @@ function scrSquad(){
   const lineupCard=`<div class="card">
     <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <div><div class="kicker">PRÓXIMO JOGO</div><h3 style="margin:4px 0 0">Escalação sugerida</h3></div>
-      <span class="badge ${savedComplete?'good':'info'}">${savedComplete?'Escalação aplicada':'Sugestão automática'}</span>
+      <span class="st" style="padding:7px 10px;border-radius:10px">Escalação e sugestão</span>
     </div>
     <p class="hint">Formação ${esc(formation)}. A sugestão considera posição, overall, moral, forma, desgaste e lesões. Jogadores lesionados não entram.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">

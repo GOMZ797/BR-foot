@@ -92,9 +92,12 @@ function run() {
  savedPlayer.injured=true;
  const fallbackXI=A.pickLineup(club,club.formation);
  assert(fallbackXI.length===11&&!fallbackXI.some(x=>x.player.injured),'saved lineup did not replace an injured player');
- club.formation='4-4-2';
+ club.formation=club.formation==='4-4-2'?'4-3-3':'4-4-2';
  const changedFormationXI=A.pickLineup(club,club.formation);
  assert(changedFormationXI.length===11,'formation change left a partial lineup');
+ A.doMatch();const lineupMatch=A.getLV();const userMatchLineup=lineupMatch.h===S.clubId?lineupMatch.hLineup:lineupMatch.aLineup;
+ assert(userMatchLineup.map(x=>x.id).join(',')===changedFormationXI.map(x=>x.id).join(','),'match did not use the saved/safe lineup');
+ vm.runInContext('LV=null;',ctx);
  assert(A.clearSavedLineup()===true&&!club.startingXI,'clearing the saved lineup failed');
  const lineupScreen=A.scrSquad();
  assert(lineupScreen.includes('Escalação sugerida')&&lineupScreen.includes('Aplicar escalação sugerida'),'squad screen does not expose the lineup action');
