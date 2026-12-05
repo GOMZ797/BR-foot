@@ -286,6 +286,25 @@ input[type=text],input[type=number],input[type=search],select,textarea{font-size
   .btn.sm2,.tabs button,.live-ctrl button{min-height:44px}
   .log{-webkit-overflow-scrolling:touch}
 }
+
+/* Gameplay legibility and touch targets */
+.live-possession{display:flex;flex-direction:column;gap:3px;padding:10px 12px;margin:0 0 9px;border:1px solid #4c5c3b;border-radius:12px;background:linear-gradient(100deg,rgba(199,243,107,.13),rgba(85,214,232,.07))}
+.live-possession-kicker{font-size:9px;font-weight:900;letter-spacing:.12em;color:#c7f36b}
+.live-possession strong{font-size:13px;line-height:1.35;color:#f4f6fa}
+.live-ctrl button{min-height:48px;min-width:56px;font-size:13px}
+.formation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.formation-grid button{min-height:50px;padding:10px 6px;font-size:13px;touch-action:manipulation}
+.sub-section-title{margin:12px 0 7px;font-size:10px;font-weight:900;letter-spacing:.09em;color:#c7f36b}
+.sub-player-list{display:flex;flex-direction:column;gap:7px;max-height:42vh;overflow-y:auto;padding:2px 1px 5px}
+.sub-player{display:flex;align-items:center;gap:10px;width:100%;min-height:60px;padding:9px 10px;border:1px solid #35475d;border-radius:12px;background:#1a2230;color:#f4f6fa;text-align:left;font:inherit;touch-action:manipulation}
+.sub-player:active{transform:scale(.99);background:#26354a}
+.sub-player .inf{display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
+.sub-player .pn{font-size:13px;font-weight:850;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub-player .ps{font-size:10px;color:#a8b0c0;line-height:1.3}
+.sub-status{flex:0 0 auto;font-size:9px;font-weight:900;letter-spacing:.06em;color:#c7f36b}
+.sub-cancel{min-height:46px;margin:8px 0}
+@media(max-width:380px){.formation-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.live-ctrl button{min-width:52px}.sub-player{gap:7px;padding:8px}}
+
 </style>
 </head>
 <body>
@@ -1280,8 +1299,9 @@ function doMatch(){
     h:nm.h,a:nm.a,gh:0,ga:0,log:[],curMin:0,lastSimMin:0,halftime:false,secondHalf:false,finished:false,
     stoppage:2+ri(0,3),
     ballX:50,ballY:50,targetX:50,targetY:50,attackSide:'h',
+    possessionSide:'h',possessionPlayerId:null,possessionPlayerName:'',possessionLabel:'A bola ainda está no meio-campo',attackProgress:8,
     shotActive:false,shotTimer:0,goalFlash:0,trail:[],
-    playing:true,speed:1,rafId:null,lastTime:0,fixture:nm,
+    playing:true,speed:0.5,rafId:null,lastTime:0,fixture:nm,
     hFormation:homeClub.formation,aFormation:awayClub.formation,
     hMentality:homeClub.mentality,aMentality:awayClub.mentality,
     hLineup:pickLineup(homeClub,homeClub.formation),
@@ -1303,15 +1323,46 @@ function doMatch(){
   render();
 }
 
+function chooseLiveCarrier(side,progress){
+  const lineup=side==='h'?LV.hLineup:LV.aLineup;
+  const weights=lineup.map(item=>{
+    const pos=item.player.pos;let w=1;
+    if(progress<22)w=({GK:1.8,ZAG:4,LAT:3,VOL:2.5,MEI:1.5,PON:0.7,ATA:0.5}[pos]||1);
+    else if(progress<62)w=({GK:0.1,ZAG:1.3,LAT:2.4,VOL:3.5,MEI:4,PON:2.5,ATA:1.5}[pos]||1);
+    else w=({GK:0.05,ZAG:0.4,LAT:1.3,VOL:1.8,MEI:2.8,PON:4,ATA:4.5}[pos]||1);
+    w*=1-Math.max(0,Number(item.player.fatigue)||0)/220;
+    return {item,w:Math.max(0.05,w)};
+  });
+  const total=weights.reduce((sum,x)=>sum+x.w,0);let roll=Math.random()*total;
+  for(const x of weights){roll-=x.w;if(roll<=0)return x.item;}
+  return weights[0]?.item||null;
+}
+function updateLivePossession(minute,homePossessionChance){
+  if(!LV)return;
+  const previous=LV.possessionSide;
+  const side=!previous?(Math.random()<homePossessionChance?'h':'a'):(Math.random()<0.72?previous:(previous==='h'?'a':'h'));
+  LV.possessionSide=side;LV.attackSide=side;LV.hPoss+=side==='h'?1:0;
+  LV.attackProgress=previous!==side?ri(5,18):clamp((Number(LV.attackProgress)||8)+ri(2,13),0,100);
+  const carrier=chooseLiveCarrier(side,LV.attackProgress);if(!carrier)return;
+  LV.possessionPlayerId=carrier.id;LV.possessionPlayerName=carrier.player.name;
+  const club=S.clubs[side==='h'?LV.h:LV.a];
+  const phase=LV.attackProgress<22?'saída de bola':LV.attackProgress<62?'construção no meio-campo':'chegada ao ataque';
+  LV.possessionLabel=`${club.abbr} · ${carrier.player.name} · ${phase}`;
+  LV.targetX=clamp(carrier.slot.x+rnd(-8,8),10,90);
+  LV.targetY=side==='h'?clamp(84-LV.attackProgress*0.72,10,90):clamp(16+LV.attackProgress*0.72,10,90);
+  if(previous!==side)pushLog(minute,`🔄 ${club.abbr} recupera a bola com ${carrier.player.name}.`);
+  else if(minute%5===0){
+    const action=LV.attackProgress>68?'acelera a jogada no último terço':LV.attackProgress>30?'troca passes e procura espaço':'organiza a saída de bola';
+    pushLog(minute,`⚽ ${carrier.player.name} ${action}.`);
+  }
+}
+
 function simulateMinute(m){
   if(!LV||m<1||m>90+LV.stoppage) return;
   const h=getLiveSide('h'),a=getLiveSide('a');
   if(m===60||m===70||m===80) aiReact(m);
-  const pH=h.atk/(h.atk+a.atk);
-  LV.hPoss+=pH;
-  LV.attackSide=Math.random()<pH?'h':'a';
-  LV.targetX=clamp(LV.ballX+rnd(-24,24),14,86);
-  LV.targetY=LV.attackSide==='h'?rnd(19,43):rnd(57,81);
+  const pH=clamp(0.5+(h.atk-a.atk)*0.004+(LV.hMentality-LV.aMentality)*0.06,0.30,0.70);
+  updateLivePossession(m,pH);
   const SC=0.07;
   const fatM=m>60?0.90:1.0;
   if(Math.random()<SC*Math.pow(h.atk/a.def,1.30)*fatM) resolveShot('h',h,a,m);
@@ -1452,7 +1503,7 @@ function processVisualEvent(ev){
 function scrLive(){
   if(!LV) return `<div class="card"><h3>Sem partida</h3><button class="btn" onclick="go('hub')">Voltar</button></div>`;
   const H=S.clubs[LV.h],A=S.clubs[LV.a];
-  const posH=Math.round((LV.hPoss/Math.max(1,LV.lastSimMin))*100)||50;
+  const posH=LV.lastSimMin?Math.round((LV.hPoss/LV.lastSimMin)*100):50;
   const minText=LV.curMin>90?`90+${Math.floor(LV.curMin-90)}`:`${Math.floor(LV.curMin)}`;
   const wx={sunny:'☀️',rain:'🌧️',heat:'🔥'}[LV.weather]||'☀️';
   return `
@@ -1466,15 +1517,16 @@ function scrLive(){
       </div>
       ${badge(LV.a,true)}
     </div>
+    <div class="live-possession" aria-live="polite"><span class="live-possession-kicker">POSSE DA BOLA</span><strong id="livePossession">${esc(LV.possessionLabel||'Disputa pela posse no meio-campo')}</strong></div>
     <canvas id="field" aria-label="Campo tático animado da partida"></canvas>
     <div class="mini-pitch-legend"><span>🔵 ${esc(H.abbr)}</span><span>⚽ Bola</span><span>🔴 ${esc(A.abbr)}</span></div>
     <div class="possession-bar"><div class="h" id="livePossHBar" style="width:${posH}%"></div><div class="a" id="livePossABar" style="width:${100-posH}%"></div></div>
     <div style="display:flex;justify-content:space-between;font-size:10px;color:#91a4ba;margin-top:5px"><span id="livePossHText">Posse ${esc(H.abbr)} ${posH}%</span><span id="livePossAText">${100-posH}% ${esc(A.abbr)}</span></div>
     <div class="live-ctrl">
       <button id="btnPlay" onclick="toggleLive()">${LV.playing?'Ⅱ Pausar':'▶ Continuar'}</button>
-      <button onclick="setSpeed(1)" class="${LV.speed===1?'on':''}">1x</button>
-      <button onclick="setSpeed(2)" class="${LV.speed===2?'on':''}">2x</button>
-      <button onclick="setSpeed(4)" class="${LV.speed===4?'on':''}">4x</button>
+      <button data-speed="0.5" onclick="setSpeed(0.5)" class="${LV.speed===0.5?'on':''}">0,5x</button>
+      <button data-speed="1" onclick="setSpeed(1)" class="${LV.speed===1?'on':''}">1x</button>
+      <button data-speed="2" onclick="setSpeed(2)" class="${LV.speed===2?'on':''}">2x</button>
       <button onclick="skipLive()">⏭ Fim</button>
     </div>
     ${LV.halftime?`<div class="live-state" id="halfTimePanel"><strong>⏸ INTERVALO</strong><p>45 minutos jogados. Reveja o placar, ajuste a postura ou faça substituições antes do segundo tempo.</p><button class="btn green" style="margin:0" onclick="startSecondHalf()">Começar 2º tempo →</button></div>`:''}
@@ -1497,6 +1549,16 @@ function startSecondHalf(){
   render();
 }
 
+function playerRoleGroup(pos){
+  return ({GK:'GK',ZAG:'DEF',LAT:'DEF',VOL:'MID',MEI:'MID',PON:'ATT',ATA:'ATT'})[pos]||'OTHER';
+}
+function getSubstitutionCandidates(outSlot,club,lineup){
+  if(!outSlot||!club||!Array.isArray(club.squad))return [];
+  const onField=new Set((lineup||[]).map(x=>x.id));
+  const role=outSlot.slot?.r||playerRoleGroup(outSlot.player?.pos);
+  return club.squad.filter(p=>!onField.has(p.id)&&!p.injured&&playerRoleGroup(p.pos)===role)
+    .sort((a,b)=>(b.ovr-a.ovr)||(a.fatigue-b.fatigue));
+}
 function renderLiveTactics(){
   const userSide=LV.h===S.clubId?'h':'a';
   const formation=LV[userSide+'Formation'];
@@ -1507,11 +1569,11 @@ function renderLiveTactics(){
     mentality<0.2?'Equilibrado':mentality<0.6?'Ofensivo':'Muito ofensivo';
   return `
   <div class="card">
-    <h3>Formação · ${subsLeft} subs restantes</h3>
-    <div class="tabs">
+    <h3>Formação · ${subsLeft} substituições restantes</h3>
+    <div class="tabs formation-grid live-formation-grid">
       ${FORMACOES.map(f=>`<button class="${formation===f?'on':''}" onclick="setLiveFormation('${f}')">${f}</button>`).join('')}
     </div>
-    <h3 style="margin-top:14px">Postura</h3>
+    <h3 style="margin-top:14px">Postura tática</h3>
     <input id="liveMentalityRange" type="range" min="-100" max="100" value="${mentality*100}" oninput="setLiveMentality(this.value)">
     <div id="liveMentality" style="text-align:center;font-size:12px;font-weight:800;margin-top:6px">${mName}</div>
   </div>
@@ -1521,37 +1583,33 @@ function renderLiveTactics(){
   </div>`;
 }
 function renderSubPanel(lineup,subsLeft){
-  if(subsLeft<=0) return `<p class="hint">Sem substituições disponíveis.</p>`;
+  const userSide=LV.h===S.clubId?'h':'a';
+  const club=S.clubs[LV[userSide]];
+  if(subsLeft<=0)return `<p class="hint">Limite de substituições atingido.</p>`;
   if(!SUB_STATE||SUB_STATE.outIdx===null){
-    return `<p class="hint">Selecione quem sai:</p>
-    <div style="max-height:25vh;overflow-y:auto">
-    ${lineup.map((x,i)=>x.slot.r==='GK'?'':`
-      <div class="p" onclick="pickOut(${i})">
-        <div class="pos ${x.player.pos}">${x.player.pos}</div>
-        <div class="inf">
-          <div class="pn">${esc(x.player.name)}</div>
-          <div class="ps">fatiga ${Math.round(x.player.fatigue)} · ${x.player.ovr} OVR</div>
-        </div>
-        <div style="color:#4d8dff;font-size:18px">›</div>
-      </div>`).join('')}
-    </div>`;
+    return `<p class="hint">Toque em um titular para escolher quem sai.</p>
+      <div class="sub-section-title">TITULARES EM CAMPO</div>
+      <div class="sub-player-list">
+      ${lineup.map((x,i)=>`<button type="button" class="sub-player" onclick="pickOut(${i})" aria-label="Substituir titular ${esc(x.player.name)}">
+        <span class="pos ${x.player.pos}">${x.player.pos}</span>
+        <span class="inf"><span class="pn">${esc(x.player.name)}</span><span class="ps">Titular · OVR ${x.player.ovr} · desgaste ${Math.round(x.player.fatigue)}%</span></span>
+        <span class="sub-status">SAIR</span>
+      </button>`).join('')}
+      </div>`;
   }
   const outSlot=lineup[SUB_STATE.outIdx];
-  const club=S.clubs[LV.h===S.clubId?LV.h:LV.a];
-  const inLine=new Set(lineup.map(x=>x.id));
-  const bench=club.squad.filter(p=>!inLine.has(p.id)&&!p.injured);
-  return `<p class="hint">${outSlot.player.name} sai. Quem entra?</p>
-  <button class="btn ghost sm2" onclick="cancelSub()">← Cancelar</button>
-  <div style="max-height:25vh;overflow-y:auto">
-  ${bench.map(p=>`
-    <div class="p" onclick="pickIn(${p.id})">
-      <div class="pos ${p.pos}">${p.pos}</div>
-      <div class="inf">
-        <div class="pn">${esc(p.name)}</div>
-        <div class="ps">fatiga ${Math.round(p.fatigue)} · ${p.ovr} OVR</div>
-      </div>
-    </div>`).join('')}
-  </div>`;
+  if(!outSlot)return `<p class="hint">Seleção inválida. Escolha o titular novamente.</p>`;
+  const bench=getSubstitutionCandidates(outSlot,club,lineup);
+  return `<p class="hint">Sai: <b>${esc(outSlot.player.name)}</b> · ${outSlot.player.pos}. Escolha um reserva da mesma faixa de posição.</p>
+    <button class="btn ghost sub-cancel" onclick="cancelSub()">Cancelar troca</button>
+    <div class="sub-section-title">RESERVAS DISPONÍVEIS · ${bench.length}</div>
+    <div class="sub-player-list">
+    ${bench.length?bench.map(p=>`<button type="button" class="sub-player" onclick="pickIn(${p.id})" aria-label="Colocar ${esc(p.name)} em campo">
+      <span class="pos ${p.pos}">${p.pos}</span>
+      <span class="inf"><span class="pn">${esc(p.name)}</span><span class="ps">Reserva · OVR ${p.ovr} · desgaste ${Math.round(p.fatigue)}%</span></span>
+      <span class="sub-status">ENTRAR</span>
+    </button>`).join(''):`<p class="hint">Não há reserva apta para esta posição. Escolha outro titular ou mantenha a escalação.</p>`}
+    </div>`;
 }
 function renderLiveStats(){
   const H=S.clubs[LV.h],A=S.clubs[LV.a];
@@ -1581,23 +1639,20 @@ function setLiveMentality(v){
   const label=m<=-0.6?'Muito defensivo':m<=-0.2?'Defensivo':m<0.2?'Equilibrado':m<0.6?'Ofensivo':'Muito ofensivo';
   const el=document.getElementById('liveMentality');if(el)el.textContent=label;
 }
-function pickOut(i){SUB_STATE={outIdx:i};render();}
+function pickOut(i){if(!LV)return;const side=LV.h===S.clubId?'h':'a';const lineup=LV[side+'Lineup']||[];if(!Number.isInteger(i)||!lineup[i])return;SUB_STATE={outIdx:i};render();}
 function cancelSub(){SUB_STATE=null;render();}
 function pickIn(playerId){
-  if(!SUB_STATE||SUB_STATE.outIdx===null) return;
+  if(!LV||!SUB_STATE||SUB_STATE.outIdx===null)return;
   const side=LV.h===S.clubId?'h':'a';
-  if(LV[side+'SubsLeft']<=0) return;
-  const lineup=LV[side+'Lineup'];
-  const outSlot=lineup[SUB_STATE.outIdx];
-  const club=S.clubs[LV[side==='h'?'h':'a']];
-  const player=club.squad.find(p=>p.id===playerId);
-  if(!player) return;
+  if(LV[side+'SubsLeft']<=0)return;
+  const lineup=LV[side+'Lineup'],outSlot=lineup[SUB_STATE.outIdx],club=S.clubs[LV[side]];
+  const player=club?.squad.find(p=>p.id===playerId);
+  if(!outSlot||!player||!getSubstitutionCandidates(outSlot,club,lineup).some(p=>p.id===player.id))return;
   recordLiveSubstitution(side,outSlot.player,player,Math.ceil(LV.curMin)||0);
   lineup[SUB_STATE.outIdx]={slot:outSlot.slot,player,id:player.id};
   LV[side+'SubsLeft']--;
   pushLog(Math.ceil(LV.curMin),`🔄 ${player.name} entra, ${outSlot.player.name} sai.`,'');
-  SUB_STATE=null;
-  render();
+  SUB_STATE=null;render();
 }
 function toggleLive(){
   if(!LV||LV.halftime)return;
@@ -1605,8 +1660,8 @@ function toggleLive(){
   const b=document.getElementById('btnPlay');if(b)b.textContent=LV.playing?'Ⅱ Pausar':'▶ Continuar';
   if(LV.playing){if(!LV.rafId)startLiveLoop();}else if(LV.rafId){cancelAnimationFrame(LV.rafId);LV.rafId=null;drawField();}
 }
-function setSpeed(v){if(!LV)return;LV.speed=v;
-  document.querySelectorAll('.live-ctrl button').forEach((b,i)=>{if(i>=1&&i<=3)b.classList.toggle('on',[1,2,4][i-1]===v);});}
+function setSpeed(v){if(!LV)return;LV.speed=clamp(Number(v)||0.5,0.25,2);
+  document.querySelectorAll('.live-ctrl button[data-speed]').forEach(b=>b.classList.toggle('on',Number(b.dataset.speed)===LV.speed));}
 
 function initLiveCanvas(){
   const c=document.getElementById('field');if(!c)return;
@@ -1617,8 +1672,9 @@ function initLiveCanvas(){
 function refreshLiveData(){
   if(!LV||!S)return;
   const H=S.clubs[LV.h],A=S.clubs[LV.a];
-  const poss=clamp(Math.round((LV.hPoss/Math.max(1,LV.lastSimMin))*100)||50,0,100);
+  const poss=clamp(LV.lastSimMin?Math.round((LV.hPoss/LV.lastSimMin)*100):50,0,100);
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
+  set('livePossession',LV.possessionLabel||'Disputa pela posse no meio-campo');
   const width=(id,value)=>{const el=document.getElementById(id);if(el)el.style.width=`${value}%`;};
   width('livePossHBar',poss);width('livePossABar',100-poss);
   set('livePossHText',`Posse ${H.abbr} ${poss}%`);set('livePossAText',`${100-poss}% ${A.abbr}`);
@@ -1694,8 +1750,9 @@ function drawField(){
     ctx.beginPath();ctx.arc(p.x/100*W,p.y/100*H,4,0,Math.PI*2);ctx.fill();}}
   drawTeamCircles(ctx,'h',W,H);drawTeamCircles(ctx,'a',W,H);
   const bx=LV.ballX/100*W,by=LV.ballY/100*H;
-  ctx.fillStyle='#000';ctx.beginPath();ctx.arc(bx,by,7,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,5.5,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='rgba(0,0,0,.45)';ctx.beginPath();ctx.arc(bx,by,10,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#ffe36e';ctx.beginPath();ctx.arc(bx,by,7,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(bx,by,3.5,0,Math.PI*2);ctx.fill();
   if(LV.goalFlash>0){
     ctx.fillStyle=`rgba(255,240,80,${LV.goalFlash*0.35})`;ctx.fillRect(0,0,W,H);
     ctx.font='bold 26px -apple-system,sans-serif';
@@ -1716,6 +1773,7 @@ function drawTeamCircles(ctx,side,W,H){
     const r=p.r==='GK'?7:6;
     ctx.fillStyle='rgba(0,0,0,0.35)';
     ctx.beginPath();ctx.arc(px+1,py+1,r+1,0,Math.PI*2);ctx.fill();
+    if(item.id===LV.possessionPlayerId){ctx.strokeStyle='#ffe36e';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,r+5,0,Math.PI*2);ctx.stroke();}
     ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle=border;ctx.lineWidth=1.5;ctx.stroke();
     ctx.fillStyle='#fff';ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),px,py);
@@ -1743,7 +1801,7 @@ function finishLive(){
   nm.gh=LV.gh;nm.ga=LV.ga;nm.played=true;
   finishLiveParticipation('h',90+LV.stoppage);finishLiveParticipation('a',90+LV.stoppage);
   S.lastMatch={h:LV.h,a:LV.a,gh:LV.gh,ga:LV.ga,log:LV.log,
-    stats:{posH:Math.round((LV.hPoss/Math.max(1,LV.lastSimMin))*100)||50,
+    stats:{posH:LV.lastSimMin?Math.round((LV.hPoss/LV.lastSimMin)*100):50,
       shH:LV.hShots,shA:LV.aShots,soH:LV.hOnTarget,soA:LV.aOnTarget,
       ycH:LV.hYellow,ycA:LV.aYellow}};
   const R=nm.r;
@@ -2986,7 +3044,7 @@ function scrTactics(){
   const presets=[{value:-55,label:'🛡 Defensiva',hint:'Mais proteção atrás'},{value:0,label:'⚖ Equilibrada',hint:'Sem priorizar um lado'},{value:55,label:'⚡ Ofensiva',hint:'Mais presença no ataque'}];
   return `<div class="card">
     <h3>Formação padrão</h3>
-    <div class="tabs">
+    <div class="tabs formation-grid">
       ${FORMACOES.map(f=>`<button class="${me.formation===f?'on':''}" onclick="setForm('${f}')">${f}</button>`).join('')}
     </div>
     <p class="hint">Escolha a formação. O time também pode mudar durante a partida.</p>
