@@ -8,7 +8,9 @@
 - Adiciona base de jovens com uma promessa por temporada, entre 16 e 18 anos, e apenas duas decisões: promover ou dispensar.
 - Migra saves da versão interna 13 para 14, preservando carreira e criando os novos sistemas quando ausentes.
 - Mantém a regra permanente de não aposentadoria e não regressão de atributos por idade.
-- E2E Chromium: 73/73 verificações aprovadas; suíte funcional e stress repetido concluídos com sucesso no Quality Gate `47516330126`.
+- Preserva uma promessa já revelada e ainda não decidida durante a virada da temporada.
+- Testa a simulação integral das Séries A/B, regionais e Copa do Brasil em conjunto.
+- E2E Chromium: 73/73 verificações aprovadas; suíte funcional e stress repetido concluídos com sucesso no Quality Gate `47516525513`.
 
 
 ## Regra permanente de longevidade
