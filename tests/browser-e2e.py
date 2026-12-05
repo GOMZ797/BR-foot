@@ -243,6 +243,55 @@ ss=cmd('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})
 shot=ROOT/'tests'/'artifacts'/'dashboard-desktop.png'
 shot.parent.mkdir(parents=True,exist_ok=True)
 shot.write_bytes(__import__('base64').b64decode(ss['data']))
+
+# iPhone XR target: 414 x 896 CSS pixels, DPR 2. Test all major routes in portrait.
+cmd('Emulation.setDeviceMetricsOverride',{'width':414,'height':896,'deviceScaleFactor':2,'mobile':True})
+ev("go('hub');void 0")
+xr=ev('({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,app:document.getElementById("app").getBoundingClientRect().width})')
+ck('iphone_xr_portrait_viewport',xr['w']==414 and xr['h']==896 and xr['dpr']==2,xr)
+xr_routes=['hub','squad','competitions','club','tactics','table','fixtures','match','finance','news','save','transfers','copa','regionais','academy','libertadores','board','fired']
+for route in xr_routes:
+ try:
+  ev("go("+json.dumps(route)+");void 0")
+  metrics=ev('''(()=>{const offenders=[...document.querySelectorAll('#app *')].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&s.position!=='fixed'&&(r.left < -1 || r.right > innerWidth+1)}).slice(0,4).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,50),left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right}));return {doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,offenders}})()''')
+  ck('iphone_xr_portrait_'+route,metrics['doc']<=414 and metrics['body']<=414 and len(metrics['offenders'])==0,metrics)
+  ck('iphone_xr_no_error_'+route,noerr(),body()[:120])
+ except Exception as e:ck('iphone_xr_portrait_'+route,False,str(e))
+nav_metrics=ev("(()=>{const n=document.querySelector('.nav');return n?{bottom:n.getBoundingClientRect().bottom,height:n.getBoundingClientRect().height,buttons:[...n.querySelectorAll('button')].map(b=>({w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height}))}:null})()")
+ck('iphone_xr_nav_touch_targets',!!nav_metrics&&nav_metrics.buttons.length===5&&nav_metrics.buttons.every(b=>b.w>=44&&b.h>=44)&&nav_metrics.bottom<=896,nav_metrics)
+app_padding=ev("parseFloat(getComputedStyle(document.getElementById('app')).paddingBottom)")
+ck('iphone_xr_content_clear_of_bottom_nav',app_padding>=nav_metrics.height,{'appPadding':app_padding,'navHeight':nav_metrics.height})
+ev("go('setup');void 0")
+font_metrics=ev("(()=>{const e=document.querySelector('input[type=text]');return e?parseFloat(getComputedStyle(e).fontSize):16})()")
+ck('iphone_xr_no_input_auto_zoom',font_metrics>=16,font_metrics)
+# Backup download must create a JSON file; intercept the anchor to avoid an actual CI download.
+ev("go('save');window.__oldAnchorClick=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.__downloaded={name:this.download,href:this.href}};void 0")
+download_ok=ev("downloadSaveJSON()")
+ck('iphone_xr_backup_file_generated',download_ok is True and ev("!!window.__downloaded&&window.__downloaded.name.endsWith('.json')") is True,ev("window.__downloaded"))
+ev("HTMLAnchorElement.prototype.click=window.__oldAnchorClick;void 0")
+# FileReader import roundtrip with the current save must preserve schema and career identity.
+import_result=ev("(async()=>{const before=S.managerName,backup=JSON.stringify(S),input={files:[new File([backup],'br-foot-backup.json',{type:'application/json'})],value:'br-foot-backup.json'};importSaveFile(input);await new Promise(r=>setTimeout(r,180));return {sameManager:S.managerName===before,valid:validSaveData(S),version:S.v,alert:window.__alerts.slice(-1)[0]||''}})()",10)
+ck('iphone_xr_backup_file_import',import_result['sameManager'] and import_result['valid'] and import_result['version']==15,import_result)
+# Storage quota/security failure must be visible during the career and clear after recovery.
+ev("window.__oldStorageSet=localStorage.setItem;localStorage.setItem=function(){throw new Error('QuotaExceededError')};save();render();void 0")
+ck('iphone_xr_storage_failure_warning',ev("SAVE_WARNING.includes('Safari') && document.body.innerText.includes('Abrir backups')") is True,body()[-260:])
+ev("localStorage.setItem=window.__oldStorageSet;save();render();void 0")
+ck('iphone_xr_storage_recovery',ev("SAVE_WARNING==='' && !document.body.innerText.includes('Abrir backups')") is True,body()[-180:])
+# Landscape viewport for one-handed navigation and short screen height.
+cmd('Emulation.setDeviceMetricsOverride',{'width':896,'height':414,'deviceScaleFactor':2,'mobile':True})
+ev("go('hub');void 0")
+xr_land=ev('({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth})')
+ck('iphone_xr_landscape_viewport',xr_land['w']==896 and xr_land['h']==414 and xr_land['dpr']==2 and xr_land['doc']<=896 and xr_land['body']<=896,xr_land)
+for route in ['hub','squad','table','fixtures','match','live','save','transfers','copa','regionais','academy','libertadores','finance','board']:
+ try:
+  ev("go("+json.dumps(route)+");void 0")
+  metrics=ev("({doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,navBottom:document.querySelector('.nav')?.getBoundingClientRect().bottom||0})")
+  ck('iphone_xr_landscape_'+route,metrics['doc']<=896 and metrics['body']<=896&&metrics['navBottom']<=414,metrics)
+ except Exception as e:ck('iphone_xr_landscape_'+route,False,str(e))
+# Return the emulation to desktop before final diagnostics.
+cmd('Emulation.setDeviceMetricsOverride',{'width':1440,'height':900,'deviceScaleFactor':1,'mobile':False})
+ev("go('hub');void 0")
+
 # runtime errors
 exc=[e for e in events if e['method']=='Runtime.exceptionThrown']
 console_errors=[e for e in events if e['method']=='Runtime.consoleAPICalled' and e.get('params',{}).get('type')=='error']
