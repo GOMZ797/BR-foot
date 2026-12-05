@@ -280,6 +280,12 @@ input[type=text],input[type=number],input[type=search],select,textarea{font-size
   .setup-top{padding-top:8px}
   .boot-screen{margin-top:2vh;padding-top:2vh}
 }
+/* iPhone XR: keep secondary controls comfortably tappable on the 414px viewport. */
+@media(max-width:480px){
+  .btn{min-height:44px}
+  .btn.sm2,.tabs button,.live-ctrl button{min-height:44px}
+  .log{-webkit-overflow-scrolling:touch}
+}
 </style>
 </head>
 <body>
