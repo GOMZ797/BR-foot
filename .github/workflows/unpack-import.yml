@@ -1,0 +1,39 @@
+name: Importar Brasil Manager 26
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Brasil-Manager-26-v10-import.zip'
+      - '.github/workflows/unpack-import.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  unpack:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Extrair pacote na raiz do repositório
+        run: |
+          test -f Brasil-Manager-26-v10-import.zip
+          mkdir -p /tmp/br-foot-import
+          unzip -q Brasil-Manager-26-v10-import.zip -d /tmp/br-foot-import
+          test -d /tmp/br-foot-import/Brasil-Manager-26
+          cp -a /tmp/br-foot-import/Brasil-Manager-26/. .
+          rm -f Brasil-Manager-26-v10-import.zip
+          rm -f UPLOAD-TO-GITHUB.md
+      - name: Publicar arquivos extraídos
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Nenhuma alteração para publicar"
+            exit 0
+          fi
+          git commit -m "feat: importa arquivos do Brasil Manager 26 v10"
+          git push
