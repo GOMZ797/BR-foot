@@ -7,7 +7,7 @@
 
 ## Resultado executivo
 
-A bateria automatizada de domínio da v10 foi mantida e a v11 adiciona uma Copa do Brasil simplificada para os 40 clubes das Séries A e B. O Quality Gate da branch de desenvolvimento precisa concluir a nova bateria antes da integração. O teste de navegador descrito abaixo foi executado na v10; o roteiro foi atualizado para cobrir a Copa do Brasil na v11, mas ainda precisa ser reexecutado em Chromium.
+A bateria completa `npm test` da v11.0.0 foi executada no GitHub Actions e terminou com sucesso. Além das regressões existentes, os testes novos concluíram a Copa do Brasil em carreiras de Série A e Série B e validaram a integração com a ação de simular uma temporada inteira. O teste visual de navegador descrito abaixo foi executado na v10; o roteiro foi atualizado para cobrir a Copa do Brasil na v11, mas ainda precisa ser reexecutado em Chromium.
 
 ## Cobertura executada
 
@@ -19,7 +19,7 @@ A bateria automatizada de domínio da v10 foi mantida e a v11 adiciona uma Copa 
 | Personalidade de jogador | 1.000.000 avaliações de comportamento |
 | Compatibilidade treinador-clube | 1.000.000 avaliações |
 | Matriz de clubes | 40 pontos de partida (20 Série A + 20 Série B) |
-| Copa do Brasil | 40 clubes, 39 partidas, 6 fases; preliminar com 8 jogos e 24 byes |
+| Copa do Brasil | 3 execuções: duas copas completas (Série A e B) e uma integração com simulação de temporada; 39 partidas por copa |
 | Migração de saves | 9 snapshots históricos, v2 a v9 |
 | Motor de cenários | 120 meses; 40 eventos; 11 tipos distintos; determinismo e cooldown verificados |
 | Sistema financeiro | 36 meses para 60 clubes; amortização, inadimplência e Transfer Ban verificados |
@@ -31,6 +31,7 @@ A bateria automatizada de domínio da v10 foi mantida e a v11 adiciona uma Copa 
 - A bateria de partidas ao vivo validou placar, minutos de atletas, finalizações, gols e substituições.
 - A matriz de 40 clubes verificou criação de carreira, elenco, IDs de jogadores, personalidades, contratos, treinador, projeto, finanças e calendário.
 - A Copa do Brasil usa uma regra interna simplificada: 16 equipes na preliminar, 24 com entrada direta na fase de 32, mata-mata em jogo único e pênaltis em caso de empate. O teste da competição verifica os 40 inscritos, chaveamento completo, campeão, histórico e migração de saves.
+- O teste de integração simulou os 760 jogos das duas ligas e concluiu automaticamente os 39 confrontos da Copa do Brasil em uma carreira da Série B.
 - Os nove arquivos históricos migraram para o modelo atual com projetos, perfil do treinador, gestor e sistema financeiro inicializados.
 - O motor de cenários foi verificado quanto à idempotência mensal, determinismo, cooldown, limite de histórico e limites de atributos.
 - O sistema financeiro foi verificado com amortização de empréstimo, 2 meses de inadimplência aplicando Transfer Ban e bloqueio de contratação durante a sanção.
