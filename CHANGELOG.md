@@ -8,6 +8,7 @@
 - Registra histórico das seis fases e o clube campeão no save.
 - Migra saves anteriores para a versão interna 13 sem apagar carreiras existentes.
 - Adiciona testes automatizados da competição para carreiras iniciadas na Série A e na Série B.
+- Corrige a inicialização financeira que rebaixava a versão do save de 13 para 12; exportação e migração agora preservam a versão atual.
 
 
 ## v10
