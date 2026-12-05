@@ -257,6 +257,7 @@ for route in xr_routes:
   ck('iphone_xr_portrait_'+route,metrics['doc']<=414 and metrics['body']<=414 and len(metrics['offenders'])==0,metrics)
   ck('iphone_xr_no_error_'+route,noerr(),body()[:120])
  except Exception as e:ck('iphone_xr_portrait_'+route,False,str(e))
+ev("go('hub');void 0")
 nav_metrics=ev("(()=>{const n=document.querySelector('.nav');return n?{bottom:n.getBoundingClientRect().bottom,height:n.getBoundingClientRect().height,buttons:[...n.querySelectorAll('button')].map(b=>({w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height}))}:null})()")
 ck('iphone_xr_nav_touch_targets',!!nav_metrics&&nav_metrics.buttons.length===5&&nav_metrics.buttons.every(b=>b.w>=44&&b.h>=44)&&nav_metrics.bottom<=896,nav_metrics)
 app_padding=ev("parseFloat(getComputedStyle(document.getElementById('app')).paddingBottom)")
