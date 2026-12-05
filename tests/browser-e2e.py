@@ -81,6 +81,16 @@ ck('squad_injury_fallback_visible','ATLETA INDISPONÍVEL' in body().upper(),body
 ck('squad_injury_fallback_safe',ev("pickLineup(S.clubs[S.clubId],S.clubs[S.clubId].formation).length===11 && pickLineup(S.clubs[S.clubId],S.clubs[S.clubId].formation).every(x=>!x.player.injured)") is True,ev("S.clubs[S.clubId].startingXI.ids"))
 click('button[onclick="applySuggestedLineup()"]')
 ck('squad_injury_replacement_saved',ev("S.clubs[S.clubId].startingXI.ids.length===11 && S.clubs[S.clubId].startingXI.ids.every(id=>S.clubs[S.clubId].squad.some(p=>p.id===id&&!p.injured))") is True,ev("S.clubs[S.clubId].startingXI.ids"))
+# Changing the default formation must invalidate the saved XI visibly and safely.
+ev("go('tactics');void 0")
+current_formation=ev("S.clubs[S.clubId].formation")
+new_formation='4-4-2' if current_formation!='4-4-2' else '4-3-3'
+click("button[onclick=\"setForm('" + new_formation + "')\"]")
+ev("go('squad');void 0")
+ck('squad_formation_change_warning','A FORMAÇÃO MUDOU' in body().upper(),body()[-260:])
+ck('squad_formation_fallback_safe',ev("S.clubs[S.clubId].startingXI.formation!==S.clubs[S.clubId].formation && pickLineup(S.clubs[S.clubId],S.clubs[S.clubId].formation).length===11 && pickLineup(S.clubs[S.clubId],S.clubs[S.clubId].formation).every(x=>!x.player.injured)") is True,ev("({saved:S.clubs[S.clubId].startingXI.formation,current:S.clubs[S.clubId].formation})"))
+click('button[onclick="applySuggestedLineup()"]')
+ck('squad_formation_replacement_saved',ev("S.clubs[S.clubId].startingXI.formation===S.clubs[S.clubId].formation && S.clubs[S.clubId].startingXI.ids.length===11") is True,ev("S.clubs[S.clubId].startingXI"))
 click('button[onclick="clearSavedLineup()"]')
 ck('squad_lineup_reset',ev("!S.clubs[S.clubId].startingXI") is True,ev("S.clubs[S.clubId].startingXI"))
 # National cup: 40 Brazilian clubs, with preliminary stage and 24 byes
