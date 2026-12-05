@@ -2957,8 +2957,10 @@ function scrClub(){
     '<div class="st"><span>Caixa</span><b>'+fmtM(me.money)+'</b></div>'+
     '<div class="st"><span>Folha mensal</span><b>'+fmtCash(p.payroll)+'</b></div>'+
     '<div class="st"><span>Projeção anual</span><b style="color:'+(p.buffer>=0?'#45d69a':'#ff747e')+'">'+fmtM(p.buffer)+'</b></div>'+
+    '<div class="st"><span>Projeto esportivo</span><b>'+esc(me.project?.label||'Crescimento sustentável')+'</b></div>'+
     '<div class="st"><span>Treinador</span><b>'+esc(me.coach?.name||S.managerName||'Treinador')+'</b></div>'+
-    '<div class="st"><span>Filosofia</span><b>'+esc(me.coach?.philosophy||'Equilíbrio e gestão')+'</b></div></div>'+
+    '<div class="st"><span>Filosofia</span><b>'+esc(me.coach?.philosophy||'Equilíbrio e gestão')+'</b></div>'+
+    '<div class="st"><span>Formação preferida</span><b>'+esc(me.coach?.preferredFormation||'4-3-3')+'</b></div></div>'+
     '<div class="card"><h3>Áreas do clube</h3>'+
     '<button class="btn" onclick="go(\'board\')">🏛️ Diretoria e objetivos</button>'+
     '<button class="btn ghost" onclick="go(\'finance\')">💰 Finanças detalhadas</button>'+
