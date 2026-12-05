@@ -36,6 +36,7 @@ function checkLibertadoresKnockoutTiebreak(){
 }
 function checkCareer(division,index){
   A.newGame(index,division,'Copa QA');
+  checkLibertadoresKnockoutTiebreak();
   const S=A.getS();
   const cup=A.startCopaBrasil();
   assert(cup&&cup.season===S.season,'competição não foi inicializada na temporada atual');
