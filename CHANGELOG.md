@@ -1,5 +1,16 @@
 # Changelog
 
+## v13.0.0
+
+- Impede que a virada anual descarte regionais pendentes: regionais e Copa do Brasil são concluídos antes do reset.
+- Registra os cinco campeões macro-regionais por temporada e mantém até 12 temporadas no save.
+- Prioriza a posição mais carente do elenco ao gerar a promessa da base, em vez de sortear posições sem considerar o plantel.
+- Acrescenta potencial individual, faixa estimada de observação e taxa de desenvolvimento influenciada pela estrutura de base e pelo treinador.
+- Limita a evolução anual do jovem promovido ao potencial individual, sem reduzir atributos e sem alterar a regra de longevidade.
+- Migra saves v14 para v15 e preserva o histórico regional existente.
+
+## v12.0.0
+
 ## v12.0.0
 
 - Adiciona cinco copas regionais simplificadas por macro-região, cobrindo os 40 clubes das Séries A e B.
