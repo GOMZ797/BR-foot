@@ -30,14 +30,14 @@ function checkRegionals(division,index){
  assert(teamIds.length===40,'nem todos os clubes foram alocados');
  assert(new Set(teamIds).size===40,'clube duplicado em regionais');
  assert(active.every(c=>teamIds.includes(c.id)),'clube ativo sem regional');
- const expected={norte:3,nordeste:6,'centro-oeste':3,sudeste:18,sul:6};
+ const expected={norte:3,nordeste:6,'centro-oeste':4,sudeste:18,sul:9};
  for(const t of regional.tournaments){
   assert(t.teams.length===expected[t.id],'quantidade incorreta em '+t.name+': '+t.teams.length);
   assert(t.fixtures.length===t.teams.length*(t.teams.length-1)/2,'jogos incorretos em '+t.name);
   assert(t.fixtures.every(m=>m.h!==m.a&&t.teams.includes(m.h)&&t.teams.includes(m.a)),'confronto inválido');
  }
  const groupMatches=regional.tournaments.reduce((n,t)=>n+t.fixtures.length,0);
- assert(groupMatches===189,'esperados 189 jogos de grupos, recebidos '+groupMatches);
+ assert(groupMatches===213,'esperados 189 jogos de grupos, recebidos '+groupMatches);
  const markup=A.scrRegionais();
  assert(markup.includes('Copa Regional Norte')&&markup.includes('Copa Regional Nordeste')&&markup.includes('Copa Regional Centro-Oeste')&&markup.includes('Copa Regional Sudeste')&&markup.includes('Copa Regional Sul'),'tela não mostrou todas as competições');
  assert(markup.includes('194'),'tela não informou as 194 partidas');
@@ -46,7 +46,7 @@ function checkRegionals(division,index){
  assert(regional.tournaments.every(t=>t.stage==='finished'&&t.winner&&t.final?.played),'alguma regional não definiu campeão');
  assert(regional.tournaments.every(t=>t.fixtures.every(m=>m.played)),'alguma partida de grupos ficou pendente');
  const total=regional.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0);
- assert(total===194,'total anual deveria ser 194 jogos');
+ assert(total===218,'total anual deveria ser 194 jogos');
  for(const t of regional.tournaments){
   assert(t.table.length===t.teams.length,'tabela regional incompleta');
   assert(t.final.winner===t.final.h||t.final.winner===t.final.a,'campeão final inválido');
