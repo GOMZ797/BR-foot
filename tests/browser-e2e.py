@@ -54,6 +54,12 @@ for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Séri
  try:
   ev(f"go('{screen}');void 0"); txt=body();ck('screen_'+screen,needle.lower() in txt.lower(),txt[:140]);ck('no_error_'+screen,noerr())
  except Exception as e:ck('screen_'+screen,False,str(e))
+# National cup: 40 Brazilian clubs, with preliminary stage and 24 byes
+ev("go('copa');void 0")
+ck('screen_copa','COPA DO BRASIL' in body(),body()[:140])
+click('button[onclick="startCopaBrasil();render()"]')
+ck('copa_40_entrants',ev('S.copaBrasil.entrants.length===40') is True,ev('S.copaBrasil.entrants.length'))
+ck('copa_preliminary_bracket',ev('S.copaBrasil.fixtures.length===8 && S.copaBrasil.byeTeams.length===24') is True,{'fixtures':ev('S.copaBrasil.fixtures.length'),'byes':ev('S.copaBrasil.byeTeams.length')})
 # Strategy controls: change formation and mentality
 try:
  ev("go('tactics');void 0")
@@ -89,7 +95,7 @@ except Exception as e:ck('table_switch',False,str(e))
 try:
  ev("go('save');void 0");click('button[onclick="genSaveJSON()"]')
  sv=ev("document.getElementById('saveTxt').value")
- obj=json.loads(sv);ck('json_export_valid',obj.get('v')==12 and ev('validSaveData('+json.dumps(sv)+')') if False else (obj.get('v')==12 and ev('validSaveData(JSON.parse(document.getElementById(\"saveTxt\").value))') is True and obj.get('season')==2026),{'len':len(sv),'version':obj.get('version')})
+ obj=json.loads(sv);ck('json_export_valid',obj.get('v')==13 and ev('validSaveData('+json.dumps(sv)+')') if False else (obj.get('v')==13 and ev('validSaveData(JSON.parse(document.getElementById(\"saveTxt\").value))') is True and obj.get('season')==2026),{'len':len(sv),'version':obj.get('version')})
  ev("document.getElementById('loadTxt').value=document.getElementById('saveTxt').value;void 0");click('button[onclick="doLoad()"]')
  ck('json_import_roundtrip','PAINEL DO CLUBE' in body() and noerr(),body()[:100])
  ev("go('save');document.getElementById('loadTxt').value='{invalid';void 0");click('button[onclick="doLoad()"]')
