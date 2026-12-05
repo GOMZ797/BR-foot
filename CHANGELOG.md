@@ -1,5 +1,12 @@
 # Changelog
 
+## Em desenvolvimento
+
+- Corrige o mata-mata da Libertadores: empates agora são decididos nos pênaltis, com placar e vencedor persistidos no save.
+- Simplifica a postura tática com três escolhas nomeadas (defensiva, equilibrada e ofensiva); o ajuste manual fica recolhido como opção avançada.
+- Adiciona testes de regressão para os pênaltis da Libertadores e para os controles táticos.
+- Cria documentação permanente de continuidade, visão de produto, referência de mecânicas do EA SPORTS FC 26 e instruções para chats/agentes.
+
 ## v13.0.0
 
 - Impede que a virada anual descarte regionais pendentes: regionais e Copa do Brasil são concluídos antes do reset.
