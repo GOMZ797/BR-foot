@@ -2,6 +2,8 @@
 
 Simulador de gestão de futebol brasileiro em HTML/JavaScript, atualmente na release **v13.0.0**.
 
+> **Para continuar o desenvolvimento em qualquer conversa:** leia primeiro [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), depois [docs/ROADMAP.md](docs/ROADMAP.md) e [docs/HANDOFF.md](docs/HANDOFF.md). Esses arquivos são a fonte de continuidade do projeto e devem ser atualizados ao fim de cada sessão.
+
 ## Abrir o jogo
 
 Abra `index.html` em um navegador moderno. O jogo é executado localmente, sem servidor e sem dependências de runtime.
