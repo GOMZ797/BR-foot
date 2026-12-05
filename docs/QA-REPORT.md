@@ -1,13 +1,13 @@
 # Relatório de qualidade: Brasil Manager 26 v10
 
-**Data da auditoria:** 04/12/2026
-**Versão auditada:** v10
-**Versão interna do save:** `v = 12`
+**Data da auditoria:** 05/12/2026
+**Versão auditada:** v11.0.0
+**Versão interna do save:** `v = 13`
 **Arquivo jogável:** `index.html`
 
 ## Resultado executivo
 
-Os testes automatizados executados nesta auditoria passaram. Não foi necessário alterar o código funcional da v10: os dois alertas iniciais no teste de navegador eram expectativas incorretas do próprio roteiro (campo de versão `v`, não `version`, e rótulos estilizados em caixa alta). O roteiro foi corrigido e repetido em contexto Chromium limpo.
+A bateria automatizada de domínio da v10 foi mantida e a v11 adiciona uma Copa do Brasil simplificada para os 40 clubes das Séries A e B. O Quality Gate da branch de desenvolvimento precisa concluir a nova bateria antes da integração. O teste de navegador descrito abaixo foi executado na v10; o roteiro foi atualizado para cobrir a Copa do Brasil na v11, mas ainda precisa ser reexecutado em Chromium.
 
 ## Cobertura executada
 
@@ -19,20 +19,22 @@ Os testes automatizados executados nesta auditoria passaram. Não foi necessári
 | Personalidade de jogador | 1.000.000 avaliações de comportamento |
 | Compatibilidade treinador-clube | 1.000.000 avaliações |
 | Matriz de clubes | 40 pontos de partida (20 Série A + 20 Série B) |
+| Copa do Brasil | 40 clubes, 39 partidas, 6 fases; preliminar com 8 jogos e 24 byes |
 | Migração de saves | 9 snapshots históricos, v2 a v9 |
 | Motor de cenários | 120 meses; 40 eventos; 11 tipos distintos; determinismo e cooldown verificados |
 | Sistema financeiro | 36 meses para 60 clubes; amortização, inadimplência e Transfer Ban verificados |
-| Navegador ponta a ponta | 59 verificações aprovadas, 0 falhas |
+| Navegador ponta a ponta | 59 verificações aprovadas na v10; roteiro v11 atualizado, execução pendente |
 
 ## Detalhes relevantes
 
 - As carreiras longas preservaram 20 clubes na Série A e 20 na Série B, saves válidos, limites de histórico e continuidade de evolução/mercado de treinadores.
 - A bateria de partidas ao vivo validou placar, minutos de atletas, finalizações, gols e substituições.
 - A matriz de 40 clubes verificou criação de carreira, elenco, IDs de jogadores, personalidades, contratos, treinador, projeto, finanças e calendário.
+- A Copa do Brasil usa uma regra interna simplificada: 16 equipes na preliminar, 24 com entrada direta na fase de 32, mata-mata em jogo único e pênaltis em caso de empate. O teste da competição verifica os 40 inscritos, chaveamento completo, campeão, histórico e migração de saves.
 - Os nove arquivos históricos migraram para o modelo atual com projetos, perfil do treinador, gestor e sistema financeiro inicializados.
 - O motor de cenários foi verificado quanto à idempotência mensal, determinismo, cooldown, limite de histórico e limites de atributos.
 - O sistema financeiro foi verificado com amortização de empréstimo, 2 meses de inadimplência aplicando Transfer Ban e bloqueio de contratação durante a sanção.
-- O E2E foi realizado no Chromium headless em larguras de 390 px e 1440 px. Não houve overflow horizontal, exceções JavaScript ou erros de console.
+- O E2E da v10 foi realizado no Chromium headless em larguras de 390 px e 1440 px. Não houve overflow horizontal, exceções JavaScript ou erros de console. O roteiro agora também cobre a tela e o sorteio da Copa do Brasil, mas essa nova parte ainda não foi executada em Chromium.
 - A simulação da temporada completa no Chromium terminou em aproximadamente 0,4 s neste ambiente de teste. Esse número é referência deste ambiente, não promessa de desempenho em todo celular/computador.
 - O teste de regressão levou aproximadamente 25 s; o conjunto de partidas ao vivo, aproximadamente 3 s; as migrações históricas, menos de 1 s, no ambiente auditado.
 
@@ -45,7 +47,7 @@ Os testes automatizados executados nesta auditoria passaram. Não foi necessári
 
 ## Integridade dos arquivos
 
-`index.html` contém um único bloco JavaScript e ele foi comparado byte a byte, após remoção de espaços nas extremidades, com `src/game.js`. O espelho atual corresponde ao código testado.
+`index.html` contém um único bloco JavaScript e ele deve corresponder byte a byte, após remoção de espaços nas extremidades, com `src/game.js`. A validação de integridade está incluída no Quality Gate da v11.
 
 ### Medições locais adicionais
 
