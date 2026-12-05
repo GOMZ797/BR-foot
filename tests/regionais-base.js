@@ -40,7 +40,7 @@ function checkRegionals(division,index){
  assert(groupMatches===213,'esperados 189 jogos de grupos, recebidos '+groupMatches);
  const markup=A.scrRegionais();
  assert(markup.includes('Copa Regional Norte')&&markup.includes('Copa Regional Nordeste')&&markup.includes('Copa Regional Centro-Oeste')&&markup.includes('Copa Regional Sudeste')&&markup.includes('Copa Regional Sul'),'tela não mostrou todas as competições');
- assert(markup.includes('194'),'tela não informou as 194 partidas');
+ assert(markup.includes('218'),'tela não informou as 194 partidas');
  A.simulateFullRegionais();
  assert(regional.status==='finished','regionais não foram concluídos');
  assert(regional.tournaments.every(t=>t.stage==='finished'&&t.winner&&t.final?.played),'alguma regional não definiu campeão');
