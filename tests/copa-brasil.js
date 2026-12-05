@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 let src=fs.readFileSync(path.join(__dirname,'../src/game.js'),'utf8');
 src=src.slice(0,src.indexOf('function bootGame(){'));
-src+='\nglobalThis.__api={newGame,startCopaBrasil,simulateCopaBrasilRound,simulateFullCopaBrasil,simulateSeason,validSaveData,migrateSaveData,getS:()=>S,scrCopaBrasil};';
+src+='\nglobalThis.__api={newGame,startCopaBrasil,simulateCopaBrasilRound,simulateFullCopaBrasil,simulateSeason,startLibertadores,playLibKnockoutRound,resolveLibertadoresMatchWinner,validSaveData,migrateSaveData,getS:()=>S,scrCopaBrasil,scrLibertadores};';
 let seed=8675309;
 const mockMath=Object.create(Math);
 mockMath.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -16,8 +16,29 @@ vm.runInContext(src,ctx,{timeout:30000});
 ctx.render=()=>{};
 const A=ctx.__api;
 function assert(ok,message){if(!ok)throw new Error(message);}
+function checkLibertadoresKnockoutTiebreak(){
+  const S=A.getS(),ids=Object.keys(S.clubs).slice(0,16);
+  const tied=Array.from({length:8},(_,i)=>({h:ids[i*2],a:ids[i*2+1],gh:1,ga:1,played:true}));
+  S.libertadores={stage:'knockout',knockoutRound:'R16',knockout:tied,winner:null};
+  A.playLibKnockoutRound();
+  assert(S.libertadores.knockoutRound==='QF','oitavas empatadas não avançaram para quartas');
+  assert(tied.every(m=>m.winner===m.h||m.winner===m.a),'algum empate das oitavas ficou sem vencedor');
+  assert(tied.every(m=>Number.isInteger(m.pensH)&&Number.isInteger(m.pensA)&&m.pensH!==m.pensA),'placar de pênaltis inválido nas oitavas');
+  const final={h:ids[0],a:ids[1],gh:2,ga:2,played:true};
+  S.libertadores={stage:'knockout',knockoutRound:'F',knockout:[final],winner:null};
+  assert(A.resolveLibertadoresMatchWinner(final)===final.winner,'final não recebeu vencedor por pênaltis');
+  assert(A.scrLibertadores().includes('Pênaltis '+final.pensH+' × '+final.pensA),'placar de pênaltis não aparece na tela da Libertadores');
+  A.playLibKnockoutRound();
+  assert(S.libertadores.stage==='finished','final empatada não encerrou a Libertadores');
+  assert(S.libertadores.winner===final.winner&&(final.winner===final.h||final.winner===final.a),'campeão da Libertadores não corresponde ao desempate');
+  assert(Number.isInteger(final.pensH)&&Number.isInteger(final.pensA)&&final.pensH!==final.pensA,'final empatada não recebeu pênaltis válidos');
+  const original={...final};
+  assert(A.resolveLibertadoresMatchWinner(final)===original.winner&&final.pensH===original.pensH&&final.pensA===original.pensA,'reprocessar save alterou desempate já registrado');
+  S.libertadores=null;
+}
 function checkCareer(division,index){
   A.newGame(index,division,'Copa QA');
+  checkLibertadoresKnockoutTiebreak();
   const S=A.getS();
   const cup=A.startCopaBrasil();
   assert(cup&&cup.season===S.season,'competição não foi inicializada na temporada atual');

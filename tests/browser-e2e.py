@@ -92,14 +92,20 @@ before_youth=ev("S.clubs[S.clubId].squad.length")
 youth_id=ev("S.youthAcademy.prospect.id")
 click('button[onclick="promoteYouthProspect()"]')
 ck('youth_promoted',ev(f"S.youthAcademy.status==='promoted' && S.clubs[S.clubId].squad.length==={before_youth+1} && S.clubs[S.clubId].squad.some(p=>p.id==={youth_id})") is True,ev("({status:S.youthAcademy.status,clubSize:S.clubs[S.clubId].squad.length})"))
-# Strategy controls: change formation and mentality
+# Casual tactical presets: simple choices first, detail only when requested.
 try:
  ev("go('tactics');void 0")
+ ck('tactical_presets_visible',all(x in body().upper() for x in ['DEFENSIVA','EQUILIBRADA','OFENSIVA']),body()[:180])
+ ck('tactical_advanced_collapsed',ev("!!document.querySelector('details') && !document.querySelector('details').open") is True,body()[:120])
+ click('button[onclick="setMent(-55)"]')
+ ck('tactical_preset_action',abs(ev('S.clubs[S.clubId].mentality')+.55)<.001,ev('S.clubs[S.clubId].mentality'))
+ click('details summary')
+ ck('tactical_advanced_openable',ev("document.querySelector('details').open") is True,body()[:120])
  oldform=ev('S.clubs[S.clubId].formation')
  target='4-4-2' if oldform!='4-4-2' else '5-3-2'
  click(f'button[onclick="setForm(\\\'{target}\\\')"]')
  ck('formation_change',ev('S.clubs[S.clubId].formation')==target,ev('S.clubs[S.clubId].formation'))
- ev("document.querySelector('input[type=range]').value='37';document.querySelector('input[type=range]').dispatchEvent(new Event('input',{bubbles:true}));void 0")
+ ev("document.querySelector('details input[type=range]').value='37';document.querySelector('details input[type=range]').dispatchEvent(new Event('input',{bubbles:true}));void 0")
  ck('mentality_change',abs(ev('S.clubs[S.clubId].mentality')-.37)<.001,ev('S.clubs[S.clubId].mentality'))
 except Exception as e:ck('tactical_controls',False,str(e))
 # Market tabs

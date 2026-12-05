@@ -17,7 +17,7 @@ Status: Em desenvolvimento.
 - [ ] Confirmar Quality Gate completo e integrar PR.
 
 ## Fase 1 — Auditoria da experiência de carreira (UX)
-Status: Em desenvolvimento (auditoria documental inicial concluída; implementação ainda não iniciada).
+Status: Em desenvolvimento. Auditoria e navegação agrupada implementadas; acabamento visual e auditoria completa dos controles ainda pendentes.
 Objetivo: reorganizar a experiência em torno de um hub de carreira inspirado no modo Carreira do EA FC 26, sem copiar sua interface.
 
 Proposta de cinco áreas principais:
@@ -42,10 +42,10 @@ Critérios de aceite:
 - [x] Comparar fluxo com padrões gerais documentados oficialmente pela EA.
 - [x] Propor arquitetura de navegação agrupada.
 - [ ] Revisar inventário completo de ações e dependências.
-- [ ] Implementar navegação agrupada preservando rotas internas.
+- [x] Implementar navegação agrupada preservando rotas internas (PR #7 integrado em 05/12/2026).
 - [ ] Validar responsividade em 390px e desktop.
-- [ ] E2E cobrindo navegação e ações principais.
-- [ ] Sem regressão de save/load ou partida.
+- [x] E2E cobrindo navegação principal, telas agrupadas e rotas internas; [ ] ampliar cobertura visual e auditoria por tela.
+- [x] Quality Gate do PR #7 aprovado: funcional, stress e Chromium E2E. [ ] Revalidar no próximo ciclo e ampliar auditoria.
 
 ## Fase 2 — Calendário e integração das competições
 Status: Proposto; prioridade técnica recomendada.
@@ -82,3 +82,10 @@ Separar gradualmente estado/persistência, jogadores/elencos, partidas, calendá
 7. Evoluir base e balanceamento.
 8. Modularizar continuamente.
 A ordem pode mudar conforme auditoria revele bloqueios.
+
+## Atualização do ciclo de 05/12/2026
+
+- PR #7 integrado: navegação em cinco áreas, tela Competições, tela Clube e Central mais enxuta.
+- Quality Gate do PR #7 aprovado no commit `bfd028a1a7ba46548e458a2fccd4baeda267a45a`: funcional/simulação, stress repetido e E2E Chromium.
+- Em desenvolvimento no PR #8: desempate correto e persistido na Libertadores, exibição do placar de pênaltis, presets táticos casuais com ajuste manual recolhido e testes específicos.
+- Próxima etapa depois do PR #8: aplicar o sistema visual BR Foot em todas as telas e fazer auditoria de controles/automação sem alterar o motor esportivo em bloco.

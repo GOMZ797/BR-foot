@@ -1,5 +1,12 @@
 # Changelog
 
+## Em desenvolvimento
+
+- Organiza a navegação da carreira em cinco áreas e simplifica a Central (PR #7, integrado em 05/12/2026).
+- Corrige desempates da Libertadores com decisão por pênaltis persistida e placar visível na chave (PR #8, em validação).
+- Introduz presets táticos Defensiva, Equilibrada e Ofensiva, deixando o ajuste fino recolhido (PR #8, em validação).
+
+
 ## v13.0.0
 
 - Impede que a virada anual descarte regionais pendentes: regionais e Copa do Brasil são concluídos antes do reset.
