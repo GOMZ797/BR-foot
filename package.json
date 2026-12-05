@@ -17,6 +17,7 @@
     "test:copa": "node tests/copa-brasil.js",
     "test:regionais-base": "node tests/regionais-base.js",
     "test:lineup-stress": "node tests/lineup-stress.js",
-    "test:match-stress": "node tests/match-engine-stress.js"
+    "test:match-stress": "node tests/match-engine-stress.js",
+    "test:combination-matrix": "node tests/combination-matrix.js"
   }
 }
