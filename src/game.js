@@ -1833,6 +1833,92 @@ function simulateFullRegionais(){
  }
  regional.status="finished";return regional;
 }
+/* ================= BASE E REGIONAIS UI ================= */
+function ensureYouthAcademy(){
+ if(!S)return null;
+ const existing=S.youthAcademy&&typeof S.youthAcademy==="object"?S.youthAcademy:{};
+ const history=Array.isArray(existing.history)?existing.history.slice(-12):[];
+ if(existing.season!==S.season)S.youthAcademy={season:S.season,status:"available",prospect:null,history};
+ else S.youthAcademy={season:S.season,status:["available","revealed","promoted","dismissed"].includes(existing.status)?existing.status:"available",prospect:existing.prospect&&typeof existing.prospect==="object"?existing.prospect:null,history};
+ return S.youthAcademy;
+}
+function revealYouthProspect(){
+ const academy=ensureYouthAcademy(),club=S?.clubs?.[S.clubId];
+ if(!academy||!club||academy.status!=="available")return false;
+ const pos=pick(["GK","ZAG","LAT","VOL","MEI","PON","ATA"]),prospect=genPlayer(club,pos);
+ const youthLevel=Number(club.personality?.youth)||60;
+ const target=clamp(Math.round(club.s-18+(youthLevel-60)*0.12+ri(-5,4)),40,72),delta=target-prospect.ovr;
+ prospect.age=ri(16,18);prospect.ovr=target;
+ for(const key of ["fin","pas","def","fis","vel","tec"])prospect[key]=clamp(prospect[key]+delta,30,99);
+ prospect.contractYears=0;prospect.youthProspect=true;
+ prospect.wage=Math.max(900,Math.round(Math.pow(Math.max(target-40,3),2)*90));
+ prospect.value=Math.round(Math.pow(Math.max(target-40,3),2.35)*850);
+ academy.prospect=prospect;academy.status="revealed";save();render();return prospect;
+}
+function promoteYouthProspect(){
+ const academy=ensureYouthAcademy(),club=S?.clubs?.[S.clubId],p=academy?.prospect;
+ if(!p||academy.status!=="revealed"||!club)return false;
+ if(club.squad.length>=30){alert("Elenco cheio. Libere espaço antes de promover.");return false;}
+ p.contractYears=3;p.youthProspect=false;p.morale=70;p.fatigue=0;p.injured=false;
+ club.squad.push(p);
+ academy.history.push({season:S.season,name:p.name,age:p.age,pos:p.pos,ovr:p.ovr,id:p.id,result:"promoted",clubId:club.id});
+ academy.history=academy.history.slice(-12);academy.prospect=null;academy.status="promoted";
+ addNews({t:"Jovem promovido",m:p.name+", "+p.age+" anos, subiu da base para o elenco principal."});
+ save();render();return true;
+}
+function dismissYouthProspect(){
+ const academy=ensureYouthAcademy(),p=academy?.prospect;
+ if(!p||academy.status!=="revealed")return false;
+ academy.history.push({season:S.season,name:p.name,age:p.age,pos:p.pos,ovr:p.ovr,id:p.id,result:"dismissed",clubId:S.clubId});
+ academy.history=academy.history.slice(-12);academy.prospect=null;academy.status="dismissed";
+ save();render();return true;
+}
+function scrAcademy(){
+ const academy=ensureYouthAcademy(),club=S.clubs[S.clubId],p=academy.prospect;
+ const actions=academy.status==="available"?`
+  <p class="hint">Uma vez por temporada, seu clube revela um jovem talento. Veja o jogador e decida se ele entra no elenco.</p>
+  <button class="btn green" onclick="revealYouthProspect()">🌱 Revelar promessa da temporada</button>`:
+  academy.status==="revealed"?`
+  <div class="p">
+    <div class="pos ${p.pos}">${p.pos}</div><div class="inf">
+      <div class="pn">${esc(p.name)}</div><div class="ps">${p.age} anos · ${esc(club.name)}</div>
+      <div class="ps">Nível inicial: ${p.ovr} · Valor: ${fmtM(p.value)}</div>
+      <div class="ps">Finalização ${p.fin} · Passe ${p.pas} · Defesa ${p.def}</div>
+      <div class="ps">Físico ${p.fis} · Velocidade ${p.vel} · Técnica ${p.tec}</div>
+    </div><div class="ovr ${ovrCls(p.ovr)}">${p.ovr}</div>
+  </div>
+  <button class="btn green" onclick="promoteYouthProspect()">⬆ Promover ao elenco</button>
+  <button class="btn ghost" onclick="dismissYouthProspect()">Dispensar</button>`:
+  `<p class="hint">${academy.status==="promoted"?"Promessa promovida. A próxima oportunidade chega na temporada seguinte.":"Promessa dispensada. A próxima oportunidade chega na temporada seguinte."}</p>`;
+ return `<div class="card"><h3>Base de jovens · ${club.name}</h3>
+  <div class="st"><span>Temporada</span><b>${S.season}</b></div>
+  <div class="st"><span>Oportunidade anual</span><b>${academy.status==="available"?"Disponível":academy.status==="revealed"?"Jovem revelado":"Concluída"}</b></div>${actions}</div>
+  ${academy.history.length?`<div class="card"><h3>Últimos jovens</h3>${academy.history.slice().reverse().map(x=>`<div class="st"><span>${x.season} · ${esc(x.name)} · ${x.age}a · ${x.ovr}</span><b>${x.result==="promoted"?"Promovido":"Dispensado"}</b></div>`).join("")}</div>`:""}
+  <button class="btn ghost" onclick="go('hub')">Voltar ao clube</button>`;
+}
+function scrRegionais(){
+ const regional=startRegionais(),done=regional.tournaments.filter(t=>t.stage==="finished").length;
+ return `<div class="card"><h3>Campeonatos regionais</h3>
+  <p class="hint">Formato simplificado por macro-região, definido pelas UFs dos 40 clubes brasileiros do jogo. Cada grupo tem pontos corridos em turno único e final entre os dois primeiros. Empate na final vai para os pênaltis.</p>
+  <div class="st"><span>Temporada</span><b>${regional.season}</b></div>
+  <div class="st"><span>Competições concluídas</span><b>${done}/5</b></div>
+  <div class="st"><span>Partidas previstas</span><b>194</b></div></div>
+  ${regional.tournaments.map(t=>{
+    const table=t.table.length?t.table:regionalStandings(t);
+    const played=t.fixtures.filter(m=>m.played).length+(t.final?.played?1:0);
+    return `<div class="card"><h3>${esc(t.name)}</h3>
+      <div class="st"><span>Clubes</span><b>${t.teams.length}</b></div>
+      <div class="st"><span>Partidas</span><b>${played}/${t.fixtures.length+1}</b></div>
+      ${t.winner?`<div class="st"><span>Campeão</span><b>🏆 ${esc(S.clubs[t.winner].name)}</b></div>`:""}
+      <div style="overflow-x:auto"><table><tr><th>#</th><th class="t">Clube</th><th>P</th><th>J</th></tr>
+      ${table.slice(0,5).map((x,i)=>`<tr class="${x.id===S.clubId?'me':''}"><td>${i+1}</td><td class="t">${esc(S.clubs[x.id].name)}</td><td><b>${x.pts}</b></td><td>${x.p}</td></tr>`).join("")}
+      </table></div>
+      ${t.final?.played?`<div class="st"><span>Final</span><b>${esc(S.clubs[t.final.h].name)} ${t.final.gh}-${t.final.ga} ${esc(S.clubs[t.final.a].name)}${t.final.pensH!==null?` (pên. ${t.final.pensH}-${t.final.pensA})`:""}</b></div>`:""}
+    </div>`;
+  }).join("")}
+  ${regional.status==="finished"?'<p class="hint">Todos os campeões regionais estão definidos nesta temporada.</p>':'<button class="btn green" onclick="simulateFullRegionais();save();render()">⏩ Simular todos os regionais</button>'}
+  <button class="btn ghost" onclick="go('hub')">Voltar ao clube</button>`;
+}
 /* ================= LIBERTADORES ================= */
 function startLibertadores(){
   const stA=standings('A');
@@ -2270,7 +2356,8 @@ function render(){
     const body={hub:scrHub,squad:scrSquad,tactics:scrTactics,table:scrTable,
       fixtures:scrFixtures,match:scrMatch,finance:scrFinance,news:scrNews,
       save:scrSaveLoad,live:scrLive,transfers:scrTransfers,
-      copa:scrCopaBrasil,libertadores:scrLibertadores,board:scrBoard,fired:scrFired}[scr]||scrHub;
+      copa:scrCopaBrasil,regionais:scrRegionais,academy:scrAcademy,
+      libertadores:scrLibertadores,board:scrBoard,fired:scrFired}[scr]||scrHub;
     $('#app').innerHTML=`
     <div class="hdr">${badge(me.id)}<div class="info">
       <div class="nm">${esc(me.name)}</div>
@@ -2402,6 +2489,8 @@ function scrHub(){
     <button class="action-tile" onclick="go('transfers')"><span class="emoji">🔄</span><b>Mercado</b><small>Reforços e propostas</small></button>
     <button class="action-tile" onclick="go('finance')"><span class="emoji">💰</span><b>Finanças</b><small>Caixa, receitas e dívidas</small></button>
     <button class="action-tile" onclick="go('copa')"><span class="emoji">🏆</span><b>Copa do Brasil</b><small>${S.copaBrasil?(S.copaBrasil.stage==='finished'?'Campeão definido':copaStageName(S.copaBrasil.stage)):'Mata-mata nacional'}</small></button>
+    <button class="action-tile" onclick="go('regionais')"><span class="emoji">🗺️</span><b>Regionais</b><small>5 competições · 40 clubes</small></button>
+    <button class="action-tile" onclick="go('academy')"><span class="emoji">🌱</span><b>Base</b><small>${S.youthAcademy?.status==='available'?'Uma promessa disponível':S.youthAcademy?.status==='revealed'?'Jovem revelado':'Próxima temporada'}</small></button>
   </div>
   <div class="hub-section-title">Agenda</div>${upcoming}
   <div class="row"><button class="btn ghost sm2" onclick="go('table')">🏆 Classificação</button><button class="btn ghost sm2" onclick="go('fixtures')">📅 Calendário</button></div>
