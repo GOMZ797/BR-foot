@@ -6,7 +6,9 @@ let source = fs.readFileSync(path.join(__dirname, '../src/game.js'), 'utf8');
 source = source.slice(0, source.indexOf('function bootGame(){'));
 source += "\nglobalThis.__api = { newGame, pickLineup, applySuggestedLineup, clearSavedLineup, getS: () => S, getFormations: () => Object.keys(FORMATIONS_POS) };";
 
-let seed = 0xB12F007;
+const seedLabel = process.env.LINEUP_STRESS_SEED || '0xB12F007';
+let seed = Number(seedLabel) >>> 0;
+if (!seed) throw new Error('LINEUP_STRESS_SEED must be a non-zero integer');
 const mockMath = Object.create(Math);
 mockMath.random = () => {
   seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -193,5 +195,5 @@ console.log(JSON.stringify({
   },
   elapsedMs: elapsedMs,
   decisionsPerSecond: Math.round(decisions / (elapsedMs / 1000)),
-  seed: '0xB12F007'
+  seed: seedLabel
 }));

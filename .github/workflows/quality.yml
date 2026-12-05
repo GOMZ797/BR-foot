@@ -87,5 +87,5 @@ jobs:
           npm run test:regression
       - name: Stress two million lineup decisions across all clubs
         run: |
-          npm run test:lineup-stress
-          npm run test:lineup-stress
+          LINEUP_STRESS_SEED=0xB12F007 npm run test:lineup-stress
+          LINEUP_STRESS_SEED=0xA17E2026 npm run test:lineup-stress

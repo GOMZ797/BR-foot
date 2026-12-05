@@ -109,5 +109,5 @@ A ordem pode mudar conforme auditoria revele bloqueios.
 
 ## Atualização de QA — PR #12
 - Adicionada bateria específica de 1 milhão de decisões de escalação por execução.
-- CI repetirá essa bateria duas vezes por ciclo, com cobertura de todos os clubes e cenários de dados íntegros/incompletos/inconsistentes.
+- CI repetirá essa bateria duas vezes por ciclo, com sementes distintas e cobertura de todos os clubes e cenários de dados íntegros/incompletos/inconsistentes.
 - O stress do recurso de escalação é separado da simulação de temporadas completas para que falhas sejam localizáveis.
