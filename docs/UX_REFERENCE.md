@@ -30,7 +30,7 @@ Não devemos reproduzir cada tela do EA FC como uma tela independente. A referê
 | Mercado | Alvos, propostas recebidas, jogadores livres, contratos, histórico | Ofertar, aceitar/recusar, renovar |
 | Clube | Diretoria, objetivos, finanças resumidas, histórico da carreira e save | Ver metas, orçamento, salvar/exportar |
 
-**Status:** proposta de organização. Ainda não foi implementada nem aprovada tela a tela.
+**Status:** navegação em cinco áreas implementada no PR #7 e integrada ao main. A aplicação do sistema visual e a auditoria por tela seguem em andamento no PR #10.
 
 ### Princípios de interação
 - Mostrar no máximo 3 a 5 tarefas prioritárias na Central; o restante fica em uma lista secundária.
@@ -56,9 +56,9 @@ Navegação inferior atual:
 Observações:
 - O hub já possui cartão do próximo compromisso, posição/pontos/moral e atalhos de ação.
 - Existem telas específicas para finanças, diretoria, notícias, base, Libertadores, Copa do Brasil e regionais.
-- O menu inferior atual expõe seis destinos, mas algumas áreas de gestão ficam acessíveis por atalhos no hub.
+- A navegação em cinco áreas foi implementada no PR #7, agrupando páginas internas sem apagar suas rotas.
 - Há comandos de prompt/alert em fluxos de contrato e mercado; precisam ser avaliados para reduzir fricção em mobile.
-- A tela de save está na navegação principal, embora seja uma ação menos frequente que as áreas esportivas.
+- Salvar/exportar fica dentro de Clube, uma ação menos frequente que as áreas esportivas.
 
 ## 4. O que não copiar literalmente
 
@@ -140,3 +140,58 @@ Uma automação só pode ser chamada de funcional se tiver regra clara, usar est
 - A navegação principal em cinco áreas foi integrada no PR #7: Início, Elenco, Competições, Mercado e Clube.
 - O hub foi simplificado, e as rotas internas continuam funcionando.
 - Os presets táticos nomeados e a tela de pênaltis da Libertadores estão em correção no PR #9; não marcar como concluídos até o Quality Gate.
+
+
+## 9. Mapa ampliado de sistemas do EA SPORTS FC 26
+
+Este mapa usa as notas oficiais de carreira do FC 26 como fonte de pesquisa. As adaptações são propostas de produto BR Foot, não promessa de paridade técnica nem autorização para copiar a implementação da EA.
+
+| Categoria oficial | Comportamento documentado pela EA | Adaptação proposta para BR Foot | Prioridade |
+|---|---|---|---|
+| Central / Manager Live Hub | Entrada centralizada, tarefas prioritárias e conteúdo contextual por time, popularidade, destaques e desafios | Central da carreira com continuar, próximo compromisso, tarefas, alertas e desafios brasileiros opcionais | Alta |
+| Perfil do treinador | Identidade e clubes escolhidos influenciam recomendações personalizadas | Perfil simples, histórico, filosofia e clubes favoritos para filtros e narrativas | Média |
+| Desafios de carreira | Cenários com data inicial, clube elegível, objetivos, prazos e regras próprias | Desafios nacionais como acesso, fuga do Z4, clássico, reconstrução e base | Média |
+| Regras de desafio | Restrições de idade/nacionalidade, transferências, competições, estilo tático e recursos ativados/desativados | Configurações avançadas opcionais ao iniciar um desafio; carreira normal continua simples | Média |
+| Objetivos e progresso | Metas de posição, pontos, vitórias, troféus, gols, média de nota, transferências e minutos | Objetivos da diretoria e desafios acompanhados por progresso, prazo e consequência | Alta |
+| Mercado de treinadores | Demissão, contratação por outro clube, saída voluntária, interino e compatibilidade por reputação/filosofia | Mercado de técnicos brasileiro; desempenho e filosofia alteram clubes, tática da IA e necessidades de elenco | Média/Alta |
+| Simulação aprofundada | Escolha de ligas adicionais e dados históricos/estatísticos para tornar o mundo mais conectado | Escolha opcional de competições/regiões simuladas conforme desempenho do dispositivo; não expor detalhes técnicos | Média |
+| Classificação e estatísticas | Navegação entre competições, tabelas, calendários, resultados e estatísticas por temporada/competição | Tela Competições como centro de tabelas, calendário, chaves, artilharia, assistências e histórico | Alta |
+| Observação orientada por dados | Relatórios de olheiro ligados a estatísticas completas e comparação de atletas | Perfil do jogador acessível direto do relatório; comparar forma, minutos, idade, custo e encaixe | Alta |
+| Jogabilidade autêntica | Preset orientado por simulação e controles personalizados como camada opcional | Realismo de partida calibrado no motor; treinador escolhe estilo e intensidade em presets casuais | Alta |
+| Eventos inesperados | Eventos de atleta, clube/diretoria, torcida/mídia e pontos de decisão com efeitos de curto/longo prazo | Eventos brasileiros contextualizados com 2 ou 3 respostas, efeitos visíveis e registro no histórico | Alta |
+| Renovação de contratos | Jogadores sinalizam quando estão abertos a negociar ou recusam renovação | Alertas de contrato por janela e intenção do jogador; negociação vinculada à relação, papel e salário | Alta |
+| Escalação da IA | Decisões melhoradas conforme importância da partida | IA considera força, condição, lesões, suspensões, sequência de jogos e prioridade do torneio | Alta |
+| Base e desenvolvimento | Observação e desenvolvimento de jovens com ferramentas de progressão | Academia contínua, relatórios de potencial incerto, minutos e decisões simples de promover/emprestar/manter | Alta |
+| Conclusão de desafios | Resumo final, objetivos concluídos/perdidos e opção de continuar ou reiniciar | Resumo de temporada/carreira com consequências, conquistas e próximo passo sugerido | Média |
+
+### O que deve aparecer nos painéis, sem virar painel de avião
+
+- **Central:** próximo jogo, no máximo três prioridades acionáveis, forma recente e agenda curta. O restante fica em listas internas.
+- **Elenco:** visão resumida da escalação, disponibilidade, condição e moral. Formação e identidade tática em presets; ajustes finos recolhidos.
+- **Competições:** uma visão central para campeonato, copas, calendário e estatísticas. O usuário escolhe a competição em abas internas, não em dezenas de botões.
+- **Mercado:** propostas recebidas e oportunidades primeiro. Busca detalhada, filtros e histórico ficam em segundo nível.
+- **Clube:** diretoria, caixa, folha e projeção em resumo. Relatórios financeiros, notícias e save em páginas próprias.
+- **Eventos:** interromper somente quando existir decisão relevante; explicar contexto, impacto provável e consequência depois da escolha.
+- **Desafios:** configurar regras especiais ao iniciar o modo desafio, nunca transformar a carreira padrão num formulário.
+
+### Ordem de construção sugerida
+
+1. Fechar identidade visual e hierarquia de blocos.
+2. Integrar calendário, competições e estatísticas num único fluxo.
+3. Tornar escalação/rotação, tarefas da Central e mercado realmente acionáveis.
+4. Criar eventos e desafios com consequências persistentes.
+5. Evoluir academia e mercado de treinadores.
+6. Adicionar simulação aprofundada somente após medir impacto de performance e equilíbrio.
+
+### Fontes oficiais
+- EA SPORTS FC 26 — [Análise detalhada do Modo Carreira](https://www.ea.com/pt-br/games/ea-sports-fc/fc-26/news/pitch-notes-fc26-career-mode-deep-dive), 1º de agosto de 2025.
+- EA SPORTS FC 26 — [Novos recursos da Carreira](https://www.ea.com/pt-br/games/ea-sports-fc/fc-26/features/fc-26-career-mode).
+- EA Help — [Guia do Modo Carreira](https://help.ea.com/en/articles/ea-sports-fc/career-mode/).
+
+## 10. Implementação visual PR #10
+
+- O código usa tokens próprios do BR Foot para grafite, roxo profundo, verde-lima e ciano.
+- Em telas de carreira, o conteúdo passa por um contêiner semântico `.screen-content` com identificador da rota.
+- Em mobile, a navegação permanece inferior com cinco áreas.
+- Em desktop, a navegação vira uma barra lateral e as telas de Central, Competições e Clube usam colunas quando o conteúdo permite.
+- O sistema visual é uma primeira camada; cada tela ainda precisa ser revisada com screenshots, interações e testes específicos em 390 px e 1440 px.

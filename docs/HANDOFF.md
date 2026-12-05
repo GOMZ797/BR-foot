@@ -35,7 +35,7 @@ Carreira brasileira com realismo sistêmico e interface casual, usando padrões 
 A EA documenta Central com tarefas prioritárias, entrada gradual, gestão de elenco/tática, treinadores de desenvolvimento, mercado/finanças, base, eventos inesperados e mercado de treinadores. Ver docs/UX_REFERENCE.md para tradução ao BR Foot e fontes oficiais.
 
 ## Próxima tarefa recomendada
-Após integrar o PR #9, aplicar o sistema visual próprio definido em docs/UX_REFERENCE.md na Central, Competições, Clube, Elenco e Mercado. Fazer em blocos pequenos, preservando rotas e lógica esportiva. Cada tela deve ter uma ação principal, no máximo 3–5 prioridades e detalhes recolhidos. Auditar cada botão e automação; validar save/load, partida ao vivo, 390px e 1440px.
+Após validar o PR #10, revisar Central, Competições e Clube em 390px/1440px; então estender os padrões para Elenco, Mercado e telas de partida. Fazer em blocos pequenos, preservando rotas e lógica esportiva. Cada tela deve ter uma ação principal, no máximo 3–5 prioridades e detalhes recolhidos. Auditar cada botão e automação; validar save/load, partida ao vivo, 390px e 1440px.
 
 ## Regras para quem assumir
 - Ler PROJECT_CONTEXT.md, docs/ROADMAP.md, docs/UX_REFERENCE.md e este arquivo.
@@ -55,6 +55,12 @@ Após integrar o PR #9, aplicar o sistema visual próprio definido em docs/UX_RE
 | PR | Entrega | Validação |
 |---|---|---|
 | #7 | Navegação em cinco áreas e Central simplificada | Quality Gate completo aprovado no commit bfd028a; merge 699839b |
-| #9 | Desempate da Libertadores, placar de pênaltis e presets táticos casuais | Em desenvolvimento; consultar o GitHub Actions |
+| #9 | Desempate da Libertadores, placar de pênaltis e presets táticos casuais | Quality Gate completo e pós-merge aprovados; merge 19de5a4 |
 
 **Handoff:** consultar estado atual da branch/PR antes de usar este texto. O GitHub prevalece sobre este resumo se houver commits novos.
+
+
+## Atualização do ciclo visual de 05/12/2026
+- Main atual: `19de5a4b6e5535429a49ea7e1cdc661891378b78`; o Quality Gate pós-merge passou nos três jobs.
+- PR #5 foi fechado como superseded pelo PR #9 integrado.
+- PR #10 inicia a primeira camada visual; conferir o estado real do PR e Actions antes de continuar.

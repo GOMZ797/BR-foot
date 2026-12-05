@@ -14,7 +14,7 @@ Status: Em desenvolvimento.
 - [x] Registrar roadmap e passagem de bastão.
 - [x] Atualizar README com links para contexto, roadmap e handoff.
 - [x] Criar docs/UX_REFERENCE.md com pesquisa oficial do FC 26 e mapeamento inicial.
-- [ ] Confirmar Quality Gate completo e integrar PR.
+- [x] Quality Gate de PR #7 e #9 aprovado nos três jobs; Quality Gate pós-merge do main também passou.
 
 ## Fase 1 — Auditoria da experiência de carreira (UX)
 Status: Em desenvolvimento. Auditoria e navegação agrupada implementadas; acabamento visual e auditoria completa dos controles ainda pendentes.
@@ -27,7 +27,7 @@ Proposta de cinco áreas principais:
 4. Mercado: alvos, propostas, livres, contratos e histórico.
 5. Clube: diretoria, objetivos, finanças resumidas, histórico e save.
 
-A proposta detalhada e o mapeamento de telas atuais estão em docs/UX_REFERENCE.md. Essa organização ainda precisa de implementação e validação.
+A organização em cinco áreas foi integrada no PR #7. A aplicação do sistema visual e a auditoria por tela seguem no PR #10. Mapeamento de sistemas e critérios ficam em docs/UX_REFERENCE.md.
 
 Regras:
 - Não criar tela separada para cada variável interna.
@@ -43,7 +43,7 @@ Critérios de aceite:
 - [x] Propor arquitetura de navegação agrupada.
 - [ ] Revisar inventário completo de ações e dependências.
 - [x] Implementar navegação agrupada preservando rotas internas (PR #7 integrado em 05/12/2026).
-- [ ] Validar responsividade em 390px e desktop.
+- [ ] Validar o novo sistema visual em 390px e 1440px.
 - [x] E2E cobrindo navegação principal, telas agrupadas e rotas internas; [ ] ampliar cobertura visual e auditoria por tela.
 - [x] Quality Gate do PR #7 aprovado: funcional, stress e Chromium E2E. [ ] Revalidar no próximo ciclo e ampliar auditoria.
 
@@ -89,3 +89,11 @@ A ordem pode mudar conforme auditoria revele bloqueios.
 - Quality Gate do PR #7 aprovado no commit `bfd028a1a7ba46548e458a2fccd4baeda267a45a`: funcional/simulação, stress repetido e E2E Chromium.
 - Em desenvolvimento no PR #9: desempate correto e persistido na Libertadores, exibição do placar de pênaltis, presets táticos casuais com ajuste manual recolhido e testes específicos.
 - Próxima etapa depois do PR #9: aplicar o sistema visual BR Foot em todas as telas e fazer auditoria de controles/automação sem alterar o motor esportivo em bloco.
+
+
+## Atualização da rodada visual (05/12/2026)
+
+- PR #7 e PR #9 integrados ao main; navegação, Libertadores e presets táticos passaram Quality Gate completo.
+- PR #10 aplica a primeira camada visual BR Foot: tokens, blocos, navegação lateral no desktop, navegação inferior no mobile e layout em colunas em telas adequadas.
+- A nova camada visual não muda a lógica de partidas nem o schema do save.
+- Próximo bloco após esta fase: auditoria visual/funcional por tela e automações do elenco, mercado e Central.

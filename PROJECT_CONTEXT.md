@@ -92,3 +92,14 @@ Esses pontos seguem como propostas até aprovação explícita.
 - Não considerar automação funcional sem regra, feedback de resultado, tratamento de erro e teste.
 - PR #7 foi integrado em `699839bbba74a19610914b66e715a42807968b8d`; seu Quality Gate foi aprovado nos três jobs.
 - PR #9 reúne a correção dos desempates da Libertadores e a primeira simplificação dos controles táticos. Consulte o GitHub para estado atual, SHA e resultado do Quality Gate.
+
+
+## Estado consolidado em 05/12/2026
+
+- PR #7 integrado em main: navegação principal agrupada em Início, Elenco, Competições, Mercado e Clube.
+- PR #9 integrado em main: desempate por pênaltis da Libertadores persistido e mostrado no chaveamento; táticas com presets Defensiva, Equilibrada e Ofensiva e ajuste fino recolhido.
+- Quality Gate pré-merge e pós-merge de PR #9 aprovado nos três jobs.
+- Main integrado no início da frente visual: `19de5a4b6e5535429a49ea7e1cdc661891378b78`.
+- PR #5 fechado como superseded; as alterações úteis foram portadas para PR #9. Não reabrir nem duplicar.
+- Em desenvolvimento: `feature/brfoot-visual-system` (PR #10 após abertura), primeira camada de identidade visual e layout responsivo.
+- Direção de cor proposta: grafite `#0B0D12`, superfícies `#151923`/`#1D2230`, roxo profundo `#37003C`, verde-lima `#C7F36B`, ciano `#55D6E8`. Valores são tokens de design BR Foot, não reprodução de interface EA/Premier League.

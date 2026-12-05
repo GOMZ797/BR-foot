@@ -3,8 +3,8 @@
 ## Em desenvolvimento
 
 - Organiza a navegação da carreira em cinco áreas e simplifica a Central (PR #7, integrado em 05/12/2026).
-- Corrige desempates da Libertadores com decisão por pênaltis persistida e placar visível na chave (PR #9, em validação).
-- Introduz presets táticos Defensiva, Equilibrada e Ofensiva, deixando o ajuste fino recolhido (PR #9, em validação).
+- Corrige desempates da Libertadores com decisão por pênaltis persistida e placar visível na chave (PR #9, integrado em 05/12/2026).
+- Introduz presets táticos Defensiva, Equilibrada e Ofensiva, deixando o ajuste fino recolhido (PR #9, integrado em 05/12/2026).
 
 
 ## v13.0.0
@@ -61,3 +61,5 @@
 ## v2 a v9
 
 Versões anteriores preservadas em `archive/` para histórico e validação de migração.
+
+- Aplica primeira camada do sistema visual BR Foot com navegação lateral em desktop, barra inferior mobile, cartões e paleta grafite/roxo/verde-lima/ciano (PR #10, em desenvolvimento).
