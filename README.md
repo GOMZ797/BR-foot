@@ -3,10 +3,10 @@
 Jogo de carreira e gestão de futebol brasileiro em um único HTML. Versão estável declarada: **v13.0.0**.
 
 ## Jogar
-- Abra a versão HTML da branch de trabalho: [index.html](https://github.com/GOMZ797/BR-foot/blob/feature/lineup-suggestion-and-fatigue-alerts/index.html).
-- Para baixar o arquivo diretamente: [HTML bruto](https://raw.githubusercontent.com/GOMZ797/BR-foot/feature/lineup-suggestion-and-fatigue-alerts/index.html).
-- No iPhone, use Safari normal. Faça backup JSON antes de limpar dados ou mudar a origem do arquivo.
-- Para uso contínuo, uma origem HTTPS estável tende a preservar melhor os dados do que abrir por `file://`. A persistência local depende das regras do Safari e do modo de abertura.
+- **Abrir no navegador:** [BR Foot (prévia HTML)](https://htmlpreview.github.io/?https://github.com/GOMZ797/BR-foot/blob/feature/lineup-suggestion-and-fatigue-alerts/index.html).
+- Ver código e baixar: [index.html no GitHub](https://github.com/GOMZ797/BR-foot/blob/feature/lineup-suggestion-and-fatigue-alerts/index.html). No GitHub, use **Raw** para acessar o arquivo.
+- No iPhone, abra a prévia pelo Safari normal. A prévia usa serviço externo; não informe dados pessoais e exporte o save JSON com frequência. Os dados ficam vinculados à origem do navegador.
+- Para uso contínuo, prefira hospedagem HTTPS estável própria. A persistência local depende das regras do Safari e do modo de abertura; `file://` pode se comportar diferente.
 
 ## Conteúdo
 Brasileirão A/B, Copa do Brasil, Libertadores simplificada, cinco regionais, mercado, finanças, diretoria, base de jovens, partidas ao vivo e carreira longa.
