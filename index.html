@@ -2374,7 +2374,6 @@ function newSeason(){
     ensureClubIdentity(S.clubs[k]);
     // Contratos e permanência dos treinadores são avaliados uma única vez pelo mercado técnico.
   }
-  // Atletas livres também envelhecem e podem se aposentar.
   // Jogadores livres continuam ativos independentemente da idade; ninguém se aposenta.
   S.freeAgents=S.freeAgents||[];
   S.freeAgents.forEach(p=>{ensurePlayerBehavior(p);p.seasonAppearances=0;p.seasonStarts=0;p.seasonMinutes=0;p.age++;p.value=Math.round(Math.pow(Math.max(p.ovr-45,3),2.35)*1300*(p.age<24?1.5:p.age<29?1:0.35));});
