@@ -9,7 +9,7 @@
 
 ## Resultado executivo
 
-A v12 adiciona cinco copas macro-regionais (40 clubes, 189 jogos de grupo + 5 finais) e uma base simplificada de jovens. Os testes dedicados de regional e base foram adicionados à suíte; resultados finais serão registrados após o Quality Gate da branch.
+A v12 adiciona cinco copas macro-regionais (40 clubes, 213 jogos de grupo + 5 finais) e uma base simplificada de jovens. Os testes dedicados de regional e base foram adicionados à suíte; resultados finais serão registrados após o Quality Gate da branch.
 
 A bateria completa `npm test`, o E2E em Chrome headless e o conjunto repetido de stress/pain tests foram executados no GitHub Actions e terminaram com sucesso no commit acima.
 
