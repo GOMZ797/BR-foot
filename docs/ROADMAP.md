@@ -111,3 +111,9 @@ A ordem pode mudar conforme auditoria revele bloqueios.
 - Adicionada bateria específica de 1 milhão de decisões de escalação por execução.
 - CI repetirá essa bateria duas vezes por ciclo, com sementes distintas e cobertura de todos os clubes e cenários de dados íntegros/incompletos/inconsistentes.
 - O stress do recurso de escalação é separado da simulação de temporadas completas para que falhas sejam localizáveis.
+
+
+## Stress estatístico do motor de partidas
+- Acrescentada bateria de 100.000 partidas completas por semente.
+- CI executará duas sementes (200.000 partidas), variando clubes A/B, formações, condição, moral, forma e lesões.
+- O teste monitora faixas de sanidade para gols, finalizações, posse e distribuição de vitórias/empates, além de bloquear valores inválidos.

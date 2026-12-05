@@ -89,3 +89,7 @@ jobs:
         run: |
           LINEUP_STRESS_SEED=0xB12F007 npm run test:lineup-stress
           LINEUP_STRESS_SEED=0xA17E2026 npm run test:lineup-stress
+      - name: Simulate two hundred thousand complete matches with two seeds
+        run: |
+          MATCH_STRESS_SEED=0xCAFE2026 npm run test:match-stress
+          MATCH_STRESS_SEED=0xD1CE2026 npm run test:match-stress

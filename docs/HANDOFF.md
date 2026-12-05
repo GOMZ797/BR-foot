@@ -80,3 +80,12 @@ Após validar o PR #10, revisar Central, Competições e Clube em 390px/1440px; 
 - O job stress executará a bateria duas vezes com sementes distintas (0xB12F007 e 0xA17E2026), totalizando 2.000.000 de decisões adicionais por Quality Gate.
 - O teste também cobre elenco com menos de 11 atletas aptos: a aplicação deve falhar sem sobrescrever a escalação salva.
 - O ambiente do GitHub Actions executa este stress em CPU, não em GPU.
+
+
+## Stress do motor de partidas — PR #12
+
+- Nova bateria `test:match-stress`: 100.000 partidas completas por execução.
+- O job executa duas sementes distintas (0xCAFE2026 e 0xD1CE2026): 200.000 partidas adicionais por Quality Gate.
+- Varia 40 clubes ativos A/B, cinco formações, condição física, moral, forma e lesões.
+- Verifica placares, posse, finalizações, finalizações no alvo, cartões e faixas estatísticas amplas para gols, posse e distribuição de resultados.
+- Não confundir esse teste de CPU com execução em GPU.

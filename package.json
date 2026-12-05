@@ -16,6 +16,7 @@
     "test:browser": "python tests/browser-e2e.py",
     "test:copa": "node tests/copa-brasil.js",
     "test:regionais-base": "node tests/regionais-base.js",
-    "test:lineup-stress": "node tests/lineup-stress.js"
+    "test:lineup-stress": "node tests/lineup-stress.js",
+    "test:match-stress": "node tests/match-engine-stress.js"
   }
 }
