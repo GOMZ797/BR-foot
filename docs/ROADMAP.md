@@ -8,47 +8,46 @@
 - [x] Documentação central no GitHub para continuidade entre conversas.
 
 ## Fase 0 — Continuidade e diagnóstico
-Status: Em desenvolvimento.
+Status: **Concluída**.
 - [x] Criar ponto de entrada para qualquer chat.
 - [x] Registrar estado conhecido, regras, decisões e limites de IP.
 - [x] Registrar roadmap e passagem de bastão.
 - [x] Atualizar README com links para contexto, roadmap e handoff.
 - [x] Criar docs/UX_REFERENCE.md com pesquisa oficial do FC 26 e mapeamento inicial.
-- [ ] Confirmar Quality Gate completo e integrar PR.
+- [x] Integrar PR #6 após Quality Gate completo.
 
-## Fase 1 — Auditoria da experiência de carreira (UX)
-Status: Em desenvolvimento (auditoria documental inicial concluída; implementação ainda não iniciada).
-Objetivo: reorganizar a experiência em torno de um hub de carreira inspirado no modo Carreira do EA FC 26, sem copiar sua interface.
+## Fase 1 — Experiência de carreira casual (UX)
+Status: **Em desenvolvimento; PR #7 aberto**.
+Objetivo: organizar a experiência em cinco áreas claras, com Central orientada a tarefas, inspirada nos padrões gerais do modo Carreira do EA FC 26.
 
-Proposta de cinco áreas principais:
+Áreas:
 1. Início: Central, tarefas, notícias, próximo jogo e objetivos.
-2. Elenco: escalação, banco, táticas, treino simples, comissão e base.
+2. Elenco: escalação, banco, táticas, comissão e base.
 3. Competições: tabela, calendário, resultados e copas.
-4. Mercado: alvos, propostas, livres, contratos e histórico.
-5. Clube: diretoria, objetivos, finanças resumidas, histórico e save.
+4. Mercado: alvos, propostas, jogadores livres, contratos e histórico.
+5. Clube: diretoria, objetivos, finanças, histórico e save.
 
-A proposta detalhada e o mapeamento de telas atuais estão em docs/UX_REFERENCE.md. Essa organização ainda precisa de implementação e validação.
+Implementação em PR #7:
+- [x] Mapear rotas atuais.
+- [x] Criar proposta de cinco áreas e documentar referência.
+- [x] Alterar navegação inferior para cinco áreas.
+- [x] Criar telas agregadoras Competições e Clube.
+- [x] Simplificar Central e priorizar pendências.
+- [x] Manter rotas internas antigas e mover detalhes de gestão para Clube.
+- [x] Atualizar testes de regressão e E2E.
+- [ ] Quality Gate completo verde na versão mais recente.
+- [ ] Integrar PR #7.
+- [ ] Atualizar handoff com SHA de merge.
 
-Regras:
+Critérios permanentes:
 - Não criar tela separada para cada variável interna.
 - Usar cartões e ações contextuais.
 - Mostrar detalhes progressivamente.
 - Não exigir configurar sistemas para continuar a carreira.
 - Toda ação tem consequência clara e feedback imediato.
 
-Critérios de aceite:
-- [x] Mapear rotas de tela no dispatcher.
-- [x] Identificar navegação inferior atual e áreas existentes.
-- [x] Comparar fluxo com padrões gerais documentados oficialmente pela EA.
-- [x] Propor arquitetura de navegação agrupada.
-- [ ] Revisar inventário completo de ações e dependências.
-- [ ] Implementar navegação agrupada preservando rotas internas.
-- [ ] Validar responsividade em 390px e desktop.
-- [ ] E2E cobrindo navegação e ações principais.
-- [ ] Sem regressão de save/load ou partida.
-
 ## Fase 2 — Calendário e integração das competições
-Status: Proposto; prioridade técnica recomendada.
+Status: Proposto; próxima prioridade técnica recomendada.
 Definir datas/rodadas, conflitos, descanso, viagens, recuperação, adiamentos, congestionamento, virada da temporada, classificação e histórico.
 Aceite: regras aprovadas; testes de conflitos/jogos duplicados, descanso/fadiga, virada anual e temporadas completas em múltiplas seeds.
 
@@ -73,12 +72,10 @@ Status: Proposto.
 Separar gradualmente estado/persistência, jogadores/elencos, partidas, calendário/competições, mercado/finanças e interface. Sem reescrita total; testes de caracterização e index.html sempre sincronizado.
 
 ## Ordem recomendada
-1. Continuidade e leitura do estado atual.
-2. Auditoria UX e navegação casual.
-3. Implementar agrupamento de navegação com testes.
-4. Especificar calendário unificado.
-5. Implementar calendário com testes.
-6. Expandir pirâmide e competições.
-7. Evoluir base e balanceamento.
-8. Modularizar continuamente.
+1. Concluir PR #7 e validar a experiência casual.
+2. Especificar calendário unificado.
+3. Implementar calendário com testes.
+4. Expandir pirâmide e competições.
+5. Evoluir base e balanceamento.
+6. Modularizar continuamente.
 A ordem pode mudar conforme auditoria revele bloqueios.
