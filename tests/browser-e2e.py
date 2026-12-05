@@ -46,6 +46,18 @@ click('button[onclick="startSetup()"]');ck('setup_step1','PASSO 1 DE 3' in body(
 click('button[onclick="chooseDivision(\'A\')"]');ck('setup_step2','PASSO 2 DE 3' in body() and 'Flamengo' in body(),body()[:150])
 click('[onclick="chooseClub(0)"]');ck('setup_step3','PASSO 3 DE 3' in body(),body()[:120])
 click('button[onclick="beginCareer()"]');time.sleep(.2);ck('career_creation','PAINEL DO CLUBE' in body() and 'Flamengo' in body(),body()[:250]);ck('career_no_error',noerr())
+# Primary navigation groups detailed screens into five casual career areas.
+nav_labels=ev('[...document.querySelectorAll(".nav button")].map(x=>x.innerText.trim())')
+ck('primary_nav_five_areas',len(nav_labels)==5 and any('Início' in x for x in nav_labels) and any('Elenco' in x for x in nav_labels) and any('Competições' in x for x in nav_labels) and any('Mercado' in x for x in nav_labels) and any('Clube' in x for x in nav_labels),nav_labels)
+ev("go('competitions');void 0")
+ck('grouped_competitions_screen','Competições' in body() and 'Copa do Brasil' in body(),body()[:180])
+ev("go('table');void 0")
+active_nav=ev("document.querySelector('.nav button.on')?.innerText.trim()")
+ck('competition_route_keeps_group_active','Competições' in (active_nav or ''),active_nav)
+ev("go('club');void 0")
+ck('grouped_club_screen','Gestão do clube' in body() and 'Finanças detalhadas' in body(),body()[:180])
+ev("go('hub');void 0")
+
 # Mobile width at dashboard
 m=ev('({w:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,app:document.getElementById("app").getBoundingClientRect().width})')
 ck('mobile_no_overflow',m['doc']<=m['w']+1 and m['body']<=m['w']+1,m)
