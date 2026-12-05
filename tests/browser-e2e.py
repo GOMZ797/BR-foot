@@ -95,7 +95,10 @@ except Exception as e:ck('table_switch',False,str(e))
 try:
  ev("go('save');void 0");click('button[onclick="genSaveJSON()"]')
  sv=ev("document.getElementById('saveTxt').value")
- obj=json.loads(sv);ck('json_export_valid',obj.get('v')==13 and ev('validSaveData('+json.dumps(sv)+')') if False else (obj.get('v')==13 and ev('validSaveData(JSON.parse(document.getElementById(\"saveTxt\").value))') is True and obj.get('season')==2026),{'len':len(sv),'version':obj.get('version')})
+ obj=json.loads(sv)
+ save_valid=ev('validSaveData(JSON.parse(document.getElementById("saveTxt").value))')
+ export_ok=(obj.get('v')==13 and save_valid is True and obj.get('season')==2026)
+ ck('json_export_valid',export_ok,{'len':len(sv),'save_v':obj.get('v'),'season':obj.get('season'),'validSaveData':save_valid,'keys':list(obj.keys())[:12]})
  ev("document.getElementById('loadTxt').value=document.getElementById('saveTxt').value;void 0");click('button[onclick="doLoad()"]')
  ck('json_import_roundtrip','PAINEL DO CLUBE' in body() and noerr(),body()[:100])
  ev("go('save');document.getElementById('loadTxt').value='{invalid';void 0");click('button[onclick="doLoad()"]')
@@ -169,5 +172,8 @@ exc=[e for e in events if e['method']=='Runtime.exceptionThrown']
 console_errors=[e for e in events if e['method']=='Runtime.consoleAPICalled' and e.get('params',{}).get('type')=='error']
 ck('no_uncaught_exceptions',len(exc)==0,exc[:2])
 ck('no_console_errors',len(console_errors)==0,console_errors[:2])
-print(json.dumps({'checks':checks,'passed':sum(x['ok'] for x in checks),'failed':sum(not x['ok'] for x in checks),'mobileMetrics':m,'desktopMetrics':d,'runtimeExceptions':len(exc),'consoleErrors':len(console_errors),'alerts':ev('window.__alerts')},ensure_ascii=False))
+summary={'checks':checks,'passed':sum(x['ok'] for x in checks),'failed':sum(not x['ok'] for x in checks),'mobileMetrics':m,'desktopMetrics':d,'runtimeExceptions':len(exc),'consoleErrors':len(console_errors),'alerts':ev('window.__alerts')}
+print(json.dumps(summary,ensure_ascii=False))
 ws.close()
+if summary['failed']:
+ raise SystemExit(1)
