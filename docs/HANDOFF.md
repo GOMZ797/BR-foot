@@ -5,7 +5,7 @@ Documento vivo. Atualizar ao fim de toda sessão que altere código, documentaç
 ## Última atualização
 - Data: 2026-12-05
 - Branch: fix/libertadores-tiebreak-and-tactical-presets
-- PR: #8
+- PR: https://github.com/GOMZ797/BR-foot/pull/9
 - Base integrada: main em 699839bbba74a19610914b66e715a42807968b8d; release declarada v13.0.0.
 
 ## Objetivo atual
@@ -23,7 +23,7 @@ Carreira brasileira com realismo sistêmico e interface casual, usando padrões 
 
 ## Fatos observados no código
 - O dispatcher de renderização contém rotas: hub, squad, tactics, table, fixtures, match, finance, news, save, live, transfers, copa, regionais, academy, libertadores, board e fired.
-- Navegação inferior atual: Início, Elenco, Mercado, Tabela, Jogos e Save.
+- Navegação principal atual: Início, Elenco, Competições, Mercado e Clube; cada área agrupa páginas internas e detalhes.
 - O hub já destaca próximo compromisso, posição, pontos, moral e ações rápidas.
 - Existem telas próprias para finanças, diretoria, notícias, base, Libertadores, Copa do Brasil e regionais.
 - Alguns fluxos de contratos/mercado usam prompt/alert do navegador; avaliar fricção em mobile.
@@ -55,6 +55,6 @@ Após integrar o PR #9, aplicar o sistema visual próprio definido em docs/UX_RE
 | PR | Entrega | Validação |
 |---|---|---|
 | #7 | Navegação em cinco áreas e Central simplificada | Quality Gate completo aprovado no commit bfd028a; merge 699839b |
-| #8 | Desempate da Libertadores, placar de pênaltis e presets táticos casuais | Em desenvolvimento; consultar o GitHub Actions |
+| #9 | Desempate da Libertadores, placar de pênaltis e presets táticos casuais | Em desenvolvimento; consultar o GitHub Actions |
 
 **Handoff:** consultar estado atual da branch/PR antes de usar este texto. O GitHub prevalece sobre este resumo se houver commits novos.
