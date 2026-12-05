@@ -66,6 +66,17 @@ for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Séri
  try:
   ev(f"go('{screen}');void 0"); txt=body();ck('screen_'+screen,needle.lower() in txt.lower(),txt[:140]);ck('no_error_'+screen,noerr())
  except Exception as e:ck('screen_'+screen,False,str(e))
+# Squad automation: suggested XI is visible, can be applied, and persists.
+ev("go('squad');void 0")
+ck('squad_lineup_suggestion_visible','ESCALAÇÃO SUGERIDA' in body() and 'APLICAR ESCALAÇÃO SUGERIDA' in body(),body()[:260])
+suggested_ids=ev("S.clubs[S.clubId].startingXI?.ids || []")
+click('button[onclick="applySuggestedLineup()"]')
+ck('squad_lineup_applied',ev("Array.isArray(S.clubs[S.clubId].startingXI?.ids) && S.clubs[S.clubId].startingXI.ids.length===11") is True,ev("S.clubs[S.clubId].startingXI"))
+saved_ids=ev("S.clubs[S.clubId].startingXI.ids")
+ck('squad_lineup_unique',len(set(saved_ids))==11,saved_ids)
+ck('squad_lineup_available',ev("S.clubs[S.clubId].startingXI.ids.every(id=>S.clubs[S.clubId].squad.some(p=>p.id===id&&!p.injured))") is True,saved_ids)
+click('button[onclick="clearSavedLineup()"]')
+ck('squad_lineup_reset',ev("!S.clubs[S.clubId].startingXI") is True,ev("S.clubs[S.clubId].startingXI"))
 # National cup: 40 Brazilian clubs, with preliminary stage and 24 byes
 ev("go('copa');void 0")
 ck('screen_copa','COPA DO BRASIL' in body(),body()[:140])

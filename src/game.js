@@ -867,19 +867,42 @@ function scoreForSlot(slotType,player){
     ATT:{ATA:15,PON:12,MEI:5,VOL:-10,ZAG:-20,LAT:-10,GK:-50}};
   return base+(b[slotType]?.[player.pos]??-20);
 }
-function pickLineup(club,formation){
-  const slots=FORMATIONS_POS[formation].h;
+function pickLineup(club,formation,ignoreSaved=false){
+  const resolvedFormation=FORMATIONS_POS[formation]?formation:'4-3-3';
+  const slots=FORMATIONS_POS[resolvedFormation].h;
+  const savedIds=!ignoreSaved&&club.startingXI?.formation===resolvedFormation&&Array.isArray(club.startingXI.ids)?club.startingXI.ids:[];
   const taken=new Set();const lineup=[];
-  for(const slot of slots){
+  for(let index=0;index<slots.length;index++){
+    const slot=slots[index];
     let best=null,bestScore=-Infinity;
-    for(const p of club.squad){
-      if(taken.has(p.id)||p.injured) continue;
-      const s=scoreForSlot(slot.r,p)+(Number(p.morale||65)-65)*0.025+(Number(p.form)||0)*0.8-(Number(p.fatigue)||0)*0.018+((p.personality?.professionalism||65)-65)*0.006;
-      if(s>bestScore){bestScore=s;best=p;}
+    const preferredId=savedIds[index];
+    const preferred=preferredId!==undefined?club.squad.find(p=>p.id===preferredId&&!p.injured&&!taken.has(p.id)):null;
+    if(preferred){best=preferred;bestScore=scoreForSlot(slot.r,preferred);}
+    else{
+      for(const p of club.squad){
+        if(taken.has(p.id)||p.injured) continue;
+        const score=scoreForSlot(slot.r,p)+(Number(p.morale||65)-65)*0.025+(Number(p.form)||0)*0.8-(Number(p.fatigue)||0)*0.018+((p.personality?.professionalism||65)-65)*0.006;
+        if(score>bestScore){bestScore=score;best=p;}
+      }
     }
     if(best){taken.add(best.id);lineup.push({slot,player:best,id:best.id});}
   }
   return lineup;
+}
+
+function applySuggestedLineup(){
+  const me=S.clubs[S.clubId];if(!me)return false;
+  const formation=FORMATIONS_POS[me.formation]?me.formation:'4-3-3';
+  const lineup=pickLineup(me,formation,true);
+  if(lineup.length!==11){alert('Não há 11 jogadores aptos para montar a escalação. Verifique lesões e tamanho do elenco.');return false;}
+  me.startingXI={formation,ids:lineup.map(x=>x.id)};
+  save();render();return true;
+}
+
+function clearSavedLineup(){
+  const me=S.clubs[S.clubId];if(!me?.startingXI)return false;
+  delete me.startingXI;
+  save();render();return true;
 }
 function assignSlots(newSlots,players){
   const available=[...players];const result=[];
@@ -2598,7 +2621,38 @@ function scrSquad(){
   const order={GK:0,ZAG:1,LAT:2,VOL:3,MEI:4,PON:5,ATA:6};
   const sq=[...me.squad].sort((a,b)=>order[a.pos]-order[b.pos]||b.ovr-a.ovr);
   const requests=sq.filter(p=>p.transferRequest);
-  return `<div class="row"><button class="btn ghost sm2" onclick="go('tactics')">🧠 Táticas</button><button class="btn ghost sm2" onclick="go('academy')">🌱 Base de jovens</button></div>${requests.length?`<div class="card" style="border-color:#9b713a"><h3>⚠️ Insatisfação no elenco (${requests.length})</h3>${requests.map(p=>`<div class="st"><span>${esc(p.name)} · ${p.personality?.label||'Jogador'}</span><b>${esc(p.requestReason||'Quer sair')}</b></div>`).join('')}<p class="hint">Recuperar espaço em campo pode fazer o jogador retirar o pedido.</p></div>`:''}<div class="card">
+  const formation=FORMATIONS_POS[me.formation]?me.formation:'4-3-3';
+  const suggested=pickLineup(me,formation,true);
+  const hasSaved=me.startingXI?.formation===formation&&Array.isArray(me.startingXI.ids);
+  const activeLineup=hasSaved?pickLineup(me,formation):suggested;
+  const savedComplete=hasSaved&&me.startingXI.ids.length===11&&activeLineup.length===11&&activeLineup.every((x,i)=>x.id===me.startingXI.ids[i]);
+  const injured=sq.filter(p=>p.injured).length;
+  const tired=sq.filter(p=>!p.injured&&Number(p.fatigue||0)>60).length;
+  const lineupCard=`<div class="card">
+    <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+      <div><div class="kicker">PRÓXIMO JOGO</div><h3 style="margin:4px 0 0">Escalação sugerida</h3></div>
+      <span class="badge ${savedComplete?'good':'info'}">${savedComplete?'Escalação aplicada':'Sugestão automática'}</span>
+    </div>
+    <p class="hint">Formação ${esc(formation)}. A sugestão considera posição, overall, moral, forma, desgaste e lesões. Jogadores lesionados não entram.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
+      <span class="st" style="padding:7px 10px;border-radius:10px">✅ ${suggested.length}/11 aptos selecionados</span>
+      <span class="st" style="padding:7px 10px;border-radius:10px">${injured?'🚑 '+injured+' lesionado(s)':'✅ Sem lesionados'}</span>
+      <span class="st" style="padding:7px 10px;border-radius:10px">${tired?'⚠️ '+tired+' com desgaste alto':'💚 Desgaste controlado'}</span>
+    </div>
+    <div style="max-height:270px;overflow:auto">
+      ${activeLineup.map((x,i)=>`<div class="st" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px">
+        <span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="color:var(--muted);font-size:10px;width:16px">${i+1}</span><span class="pos ${x.player.pos}">${x.player.pos}</span><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.player.name)}</b></span>
+        <span style="font-size:10px;color:var(--muted);white-space:nowrap">OVR ${x.player.ovr} · ${Math.round(x.player.fatigue||0)}% desgaste</span>
+      </div>`).join('')}
+    </div>
+    <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
+      <button class="btn green sm2" onclick="applySuggestedLineup()" ${suggested.length!==11?'disabled':''}>${savedComplete?'Atualizar escalação':'Aplicar escalação sugerida'}</button>
+      ${hasSaved?'<button class="btn ghost sm2" onclick="clearSavedLineup()">Voltar à seleção automática</button>':''}
+    </div>
+    ${hasSaved&&!savedComplete?'<p class="hint" style="color:var(--gold)">Sua escalação salva tem atleta indisponível ou a formação mudou. A lista acima mostra os substitutos automáticos; aplique para guardar a versão atualizada.</p>':''}
+    <p class="hint">Sem escalação salva, o jogo continua escolhendo automaticamente a cada partida. O desgaste influencia a prioridade, mas não bloqueia sozinho um atleta.</p>
+  </div>`;
+  return `<div class="row"><button class="btn ghost sm2" onclick="go('tactics')">🧠 Táticas</button><button class="btn ghost sm2" onclick="go('academy')">🌱 Base de jovens</button></div>${requests.length?`<div class="card" style="border-color:#9b713a"><h3>⚠️ Insatisfação no elenco (${requests.length})</h3>${requests.map(p=>`<div class="st"><span>${esc(p.name)} · ${p.personality?.label||'Jogador'}</span><b>${esc(p.requestReason||'Quer sair')}</b></div>`).join('')}<p class="hint">Recuperar espaço em campo pode fazer o jogador retirar o pedido.</p></div>`:''}${lineupCard}<div class="card">
     <h3>Elenco · ${sq.length} jogadores</h3>
     <div style="font-size:11px;color:#7c8aa0;margin-bottom:6px">
       Folha mensal: <b style="color:#e9edf2">${fmtCash(sq.reduce((s,p)=>s+p.wage,0))}</b>
@@ -2615,7 +2669,6 @@ function scrSquad(){
     </div>`).join('')}
   </div>`;
 }
-
 function scrTactics(){
   const me=S.clubs[S.clubId];
   const r=ratings(me);
