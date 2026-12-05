@@ -1,7 +1,7 @@
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 let src=fs.readFileSync(path.join(__dirname,'../src/game.js'),'utf8');
 src=src.slice(0,src.indexOf('function bootGame(){'));
-src+='\nglobalThis.__api={newGame,startCopaBrasil,simulateCopaBrasilRound,simulateFullCopaBrasil,validSaveData,migrateSaveData,getS:()=>S,scrCopaBrasil};';
+src+='\nglobalThis.__api={newGame,startCopaBrasil,simulateCopaBrasilRound,simulateFullCopaBrasil,simulateSeason,validSaveData,migrateSaveData,getS:()=>S,scrCopaBrasil};';
 let seed=8675309;
 const mockMath=Object.create(Math);
 mockMath.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;};
@@ -66,5 +66,15 @@ function checkCareer(division,index){
   assert(A.validSaveData(A.getS()),'save migrado ficou inválido');
   return {division,club:S.clubId,entrants:40,stages,totalMatches:39,champion:finished.winner,legacyMigration:true};
 }
-const results=[checkCareer('A',0),checkCareer('B',0)];
+const careerA=checkCareer('A',0);
+const careerB=checkCareer('B',0);
+A.newGame(0,'B','Temporada integrada QA');
+ctx.updateBoardAfter=()=>{};
+A.simulateSeason();
+const integrated=A.getS();
+assert(!integrated.fired,'carreira foi encerrada durante o teste de simulação');
+assert(integrated.fixturesA.every(m=>m.played)&&integrated.fixturesB.every(m=>m.played),'simulação da temporada não concluiu as ligas');
+assert(integrated.copaBrasil&&integrated.copaBrasil.stage==='finished','simular temporada inteira não concluiu a Copa do Brasil');
+assert(integrated.copaBrasil.rounds.reduce((n,r)=>n+r.fixtures.length,0)===39,'integração da copa não concluiu os 39 confrontos');
+const results=[careerA,careerB,{integration:'simulateSeason',leagueFixtures:760,copaMatches:39,copaWinner:integrated.copaBrasil.winner}];
 console.log(JSON.stringify({ok:true,careers:results.length,results},null,2));
