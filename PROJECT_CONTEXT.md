@@ -91,4 +91,4 @@ Esses pontos seguem como propostas até aprovação explícita.
 - Direção visual: fundo grafite, roxo profundo de impacto, verde-lima próprio para ações primárias e ciano para informação secundária. Os tokens exatos estão em `docs/UX_REFERENCE.md`.
 - Não considerar automação funcional sem regra, feedback de resultado, tratamento de erro e teste.
 - PR #7 foi integrado em `699839bbba74a19610914b66e715a42807968b8d`; seu Quality Gate foi aprovado nos três jobs.
-- PR #8 reúne a correção dos desempates da Libertadores e a primeira simplificação dos controles táticos. Consulte o GitHub para estado atual, SHA e resultado do Quality Gate.
+- PR #9 reúne a correção dos desempates da Libertadores e a primeira simplificação dos controles táticos. Consulte o GitHub para estado atual, SHA e resultado do Quality Gate.

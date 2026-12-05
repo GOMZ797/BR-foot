@@ -139,4 +139,4 @@ Uma automação só pode ser chamada de funcional se tiver regra clara, usar est
 
 - A navegação principal em cinco áreas foi integrada no PR #7: Início, Elenco, Competições, Mercado e Clube.
 - O hub foi simplificado, e as rotas internas continuam funcionando.
-- Os presets táticos nomeados e a tela de pênaltis da Libertadores estão em correção no PR #8; não marcar como concluídos até o Quality Gate.
+- Os presets táticos nomeados e a tela de pênaltis da Libertadores estão em correção no PR #9; não marcar como concluídos até o Quality Gate.

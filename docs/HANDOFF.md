@@ -17,8 +17,8 @@ Carreira brasileira com realismo sistêmico e interface casual, usando padrões 
 - [x] PR #7 integrado: navegação em cinco áreas e Central simplificada.
 - [x] Quality Gate do PR #7 aprovado nos três jobs (funcional/simulação, stress e Chromium E2E).
 - [x] Corrigida a verificação E2E da área Clube antes do merge.
-- [~] PR #8: desempate por pênaltis na Libertadores, exibição do placar dos pênaltis, presets táticos casuais e testes.
-- [ ] Confirmar Quality Gate completo do PR #8 e integrar.
+- [~] PR #9: desempate por pênaltis na Libertadores, exibição do placar dos pênaltis, presets táticos casuais e testes.
+- [ ] Confirmar Quality Gate completo do PR #9 e integrar.
 - [ ] Próxima etapa: aplicar sistema visual BR Foot em todas as áreas e auditar automações/controles.
 
 ## Fatos observados no código
@@ -35,7 +35,7 @@ Carreira brasileira com realismo sistêmico e interface casual, usando padrões 
 A EA documenta Central com tarefas prioritárias, entrada gradual, gestão de elenco/tática, treinadores de desenvolvimento, mercado/finanças, base, eventos inesperados e mercado de treinadores. Ver docs/UX_REFERENCE.md para tradução ao BR Foot e fontes oficiais.
 
 ## Próxima tarefa recomendada
-Após integrar o PR #8, aplicar o sistema visual próprio definido em docs/UX_REFERENCE.md na Central, Competições, Clube, Elenco e Mercado. Fazer em blocos pequenos, preservando rotas e lógica esportiva. Cada tela deve ter uma ação principal, no máximo 3–5 prioridades e detalhes recolhidos. Auditar cada botão e automação; validar save/load, partida ao vivo, 390px e 1440px.
+Após integrar o PR #9, aplicar o sistema visual próprio definido em docs/UX_REFERENCE.md na Central, Competições, Clube, Elenco e Mercado. Fazer em blocos pequenos, preservando rotas e lógica esportiva. Cada tela deve ter uma ação principal, no máximo 3–5 prioridades e detalhes recolhidos. Auditar cada botão e automação; validar save/load, partida ao vivo, 390px e 1440px.
 
 ## Regras para quem assumir
 - Ler PROJECT_CONTEXT.md, docs/ROADMAP.md, docs/UX_REFERENCE.md e este arquivo.

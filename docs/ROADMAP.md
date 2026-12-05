@@ -87,5 +87,5 @@ A ordem pode mudar conforme auditoria revele bloqueios.
 
 - PR #7 integrado: navegação em cinco áreas, tela Competições, tela Clube e Central mais enxuta.
 - Quality Gate do PR #7 aprovado no commit `bfd028a1a7ba46548e458a2fccd4baeda267a45a`: funcional/simulação, stress repetido e E2E Chromium.
-- Em desenvolvimento no PR #8: desempate correto e persistido na Libertadores, exibição do placar de pênaltis, presets táticos casuais com ajuste manual recolhido e testes específicos.
-- Próxima etapa depois do PR #8: aplicar o sistema visual BR Foot em todas as telas e fazer auditoria de controles/automação sem alterar o motor esportivo em bloco.
+- Em desenvolvimento no PR #9: desempate correto e persistido na Libertadores, exibição do placar de pênaltis, presets táticos casuais com ajuste manual recolhido e testes específicos.
+- Próxima etapa depois do PR #9: aplicar o sistema visual BR Foot em todas as telas e fazer auditoria de controles/automação sem alterar o motor esportivo em bloco.
