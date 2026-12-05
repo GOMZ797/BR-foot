@@ -27,7 +27,7 @@ Requer Node.js 22 ou superior:
 npm test
 ```
 
-A bateria inclui simulações completas de temporadas, stress de carreira prolongada, partidas ao vivo, matriz de clubes, Copa do Brasil (39 jogos em seis fases), cinco copas regionais (194 jogos ao todo), promoção de jovens e migração de saves, migração de saves e testes de finanças/eventos. Os testes usam sementes determinísticas quando apropriado para permitir repetição.
+A bateria inclui simulações completas de temporadas, stress de carreira prolongada, partidas ao vivo, matriz de clubes, Copa do Brasil (39 jogos em seis fases), cinco copas regionais (218 jogos ao todo), promoção de jovens e migração de saves, migração de saves e testes de finanças/eventos. Os testes usam sementes determinísticas quando apropriado para permitir repetição.
 
 ### Teste visual de navegador
 
