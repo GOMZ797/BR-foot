@@ -1,13 +1,15 @@
 # Relatório de qualidade: Brasil Manager 26 v11
 
 **Data da auditoria:** 05/12/2026  
-**Versão auditada:** v11.0.0 (com correção de integridade do save)  
-**Versão interna do save:** `v = 13`  
+**Versão auditada:** v12.0.0 (em validação) (com correção de integridade do save)  
+**Versão interna do save:** `v = 14`  
 **Arquivo jogável:** `index.html`  
 **Commit validado (código anterior):** `0da7fe942706488d293ebe295cc399690352e8b7`  
 **Correção de longevidade:** PR #2, validada no Quality Gate `47514986563`
 
 ## Resultado executivo
+
+A v12 adiciona cinco copas macro-regionais (40 clubes, 189 jogos de grupo + 5 finais) e uma base simplificada de jovens. Os testes dedicados de regional e base foram adicionados à suíte; resultados finais serão registrados após o Quality Gate da branch.
 
 A bateria completa `npm test`, o E2E em Chrome headless e o conjunto repetido de stress/pain tests foram executados no GitHub Actions e terminaram com sucesso no commit acima.
 
