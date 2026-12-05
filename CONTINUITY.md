@@ -51,15 +51,24 @@ O EA SPORTS FC 26 é referência de direção de produto e categorias de mecâni
 
 ## Trabalho em andamento registrado
 
-Branch de trabalho: `feature/continuity-ea-fc26-foundation`.
+- Branch: `feature/continuity-ea-fc26-foundation`.
+- PR: https://github.com/GOMZ797/BR-foot/pull/5
+- Head registrado nesta atualização: `df15ac4581a296bc6a91a21fca42f415cfca74a4`.
+- Quality Gate: execução `47521788365` para esse head, em andamento no momento desta atualização.
+- O último `main` continua em v13.0.0 até o PR ser mesclado.
 
-Objetivo deste lote:
-- Criar a documentação de continuidade e instruções para agentes/chats.
-- Corrigir a decisão de empate no mata-mata da Libertadores, que antes favorecia automaticamente o mandante sem pênaltis.
-- Tornar a escolha da postura tática mais casual, com três opções nomeadas e ajuste fino recolhido.
-- Adicionar testes para as mudanças e manter `src/game.js` sincronizado com `index.html`.
+Entregas deste lote:
+- Documentação de continuidade e instruções para agentes/chats.
+- Correção do desempate no mata-mata da Libertadores, agora com pênaltis e placar persistido.
+- Três estilos táticos nomeados; ajuste manual recolhido em opção avançada.
+- Testes funcionais e E2E adicionados.
+- `src/game.js` e `index.html` sincronizados.
 
-**Status:** em desenvolvimento. Não considerar integrado em `main` até o PR ser aprovado/mesclado e o Quality Gate concluir com sucesso.
+**Status:** PR aberto, validação automatizada pendente. Não considerar integrado em `main` até o merge e um Quality Gate bem-sucedido no commit integrado.
+
+### Próxima ação exata
+
+Consultar a execução do Quality Gate do PR #5. Se algum job falhar, abrir os logs, corrigir no mesmo branch e atualizar este arquivo. Se todos passarem, integrar o PR e registrar aqui o SHA de merge e a execução pós-merge. Depois iniciar a Fase 1 do roadmap: calendário único, começando pela especificação das datas e regras sem alterar ainda os formatos das competições.
 
 ## Próximas prioridades propostas
 
