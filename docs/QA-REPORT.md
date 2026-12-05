@@ -4,7 +4,8 @@
 **Versão auditada:** v11.0.0 (com correção de integridade do save)  
 **Versão interna do save:** `v = 13`  
 **Arquivo jogável:** `index.html`  
-**Commit validado:** `0da7fe942706488d293ebe295cc399690352e8b7`
+**Commit validado (código anterior):** `0da7fe942706488d293ebe295cc399690352e8b7`  
+**Correção de longevidade:** PR #2, validada no Quality Gate `47514986563`
 
 ## Resultado executivo
 
@@ -12,7 +13,7 @@ A bateria completa `npm test`, o E2E em Chrome headless e o conjunto repetido de
 
 O E2E concluiu **62 de 62 verificações**, sem falhas, exceções JavaScript ou erros de console. O roteiro percorreu criação de carreira, telas principais, Copa do Brasil, táticas, mercado, empréstimo, troca de divisão, exportação/importação de save, partida ao vivo, intervalo, segundo tempo, apito final, temporada completa e início da temporada seguinte.
 
-Durante a auditoria, o teste identificou um defeito real: a inicialização financeira rebaixava o campo de versão do save para 12 depois de uma nova carreira criada na versão 13. Foram removidas as duas atribuições que causavam esse rebaixamento. A exportação passou a registrar `v = 13`; a importação, a rejeição de JSON inválido e a integridade entre `src/game.js` e o script embutido em `index.html` passaram.
+Durante a auditoria anterior, foi corrigido o rebaixamento indevido da versão do save para 12. Nesta rodada, a regra de longevidade foi corrigida: jogadores com mais de 38 anos permanecem nos elencos e no mercado livre; a idade não causa queda de overall. O teste específico avançou um jogador de 39 para 40 anos e um agente livre de 42 para 43, verificando a permanência e a igualdade de `ovr`, `fin`, `pas`, `def`, `fis`, `vel` e `tec`. O teste passou em todas as execuções de carreira de 10 anos.
 
 ## Cobertura executada
 
@@ -30,7 +31,7 @@ Durante a auditoria, o teste identificou um defeito real: a inicialização fina
 | Regressão no stress adicional | 15 temporadas, 11.400 partidas e 1 milhão de ciclos de comportamento + 1 milhão de avaliações de compatibilidade |
 | Sistema financeiro no stress adicional | 36 meses para 60 clubes; amortização, inadimplência e Transfer Ban |
 | Copa do Brasil na suíte funcional | Série A, Série B e integração com simulação de temporada |
-| Migração de saves | 9 snapshots históricos, v2 a v9 |
+| Regra de longevidade | Atleta de 39 anos e agente livre de 42 anos preservados após virada; atributos intactos |\n| Migração de saves | 9 snapshots históricos, v2 a v9 |
 | Integridade do código | `index.html` sincronizado com `src/game.js` |
 
 ## Fluxos de navegador cobertos
@@ -45,7 +46,7 @@ Durante a auditoria, o teste identificou um defeito real: a inicialização fina
 - Exportação de save com versão interna 13, importação de volta e rejeição de JSON inválido sem perda do estado ativo.
 - Partida ao vivo com mudança tática, substituição, controle de mentalidade, estatísticas, intervalo, segundo tempo e apito final.
 - Simulação da temporada completa e geração dos calendários da temporada seguinte.
-- Verificação de layout em viewport mobile de 390 px e desktop de 1440 px.
+- Verificação de layout em viewport mobile de 390 px e desktop de 1440 px.\n- Regra de não aposentadoria e não regressão de atributos validada em teste dedicado.
 
 ## Observações e limites
 
