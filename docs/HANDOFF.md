@@ -31,12 +31,12 @@ A tela Elenco sugere onze titulares, exibe posição/overall/desgaste e contagem
 - Exigir os três jobs verdes: funcional/simulação, Chromium E2E e stress. Não fazer merge com checks ausentes, pendentes ou de SHA anterior.
 
 ## Próxima ação exata
-1. Sincronizar a branch do PR #12 com `main` e resolver qualquer divergência sem sobrescrever código ou documentação atual.
-2. Conferir que o PR está mergeable.
-3. Aguardar a execução automática do Quality Gate disparada pela atualização da branch e conferir os três jobs no SHA exato.
-4. Se aprovado, integrar PR #12.
-5. Depois do merge, fornecer a versão executável da `main` para o usuário testar e continuar a auditoria da Central/Elenco.
-6. Não iniciar o calendário unificado antes de estabilizar as automações do Elenco e da Central.
+1. Resolver a divergência de um commit com `main`. A configuração do repositório não permite atualização automática da branch. Não forçar o merge nem descartar commits; sincronizar pelo GitHub com um merge/rebase explícito ou recriar a branch/PR a partir da main atual, preservando os 13 arquivos alterados.
+2. Recalcular o estado do PR e exigir `mergeable=true`.
+3. Executar manualmente `Actions → Quality Gate → Run workflow` escolhendo a branch final. O workflow já aceita `workflow_dispatch`; a integração atual não oferece essa ação.
+4. Confirmar os três jobs verdes no mesmo SHA: funcional/simulação, Chromium E2E e stress com as quatro sementes.
+5. Só então integrar, conferir a nova `main` e liberar o `index.html` para o usuário testar.
+6. Depois do teste manual, continuar a auditoria da Central/Elenco. Calendário unificado permanece depois dessa estabilização.
 
 ## Regras para a próxima sessão
 Ler este arquivo, `PROJECT_CONTEXT.md`, `docs/ROADMAP.md` e `docs/UX_REFERENCE.md`. Consultar GitHub novamente; não confiar em SHA ou status deste texto se o repositório tiver avançado. Trabalhar em branch, atualizar os arquivos de contexto por substituição e encerrar com resultado de testes, riscos e próxima ação. Não registrar segredos.
