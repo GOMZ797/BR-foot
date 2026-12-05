@@ -22,9 +22,13 @@ A tela Elenco sugere onze titulares, exibe posição/overall/desgaste e contagem
 
 ## Validação
 - O PR registra execução direta anterior de 2.000.000 decisões de escalação e 200.000 partidas completas, em duas sementes para cada bateria. Esses números são evidência anterior à correção desta sessão, não uma nova execução.
-- A correção e os novos testes ainda precisam do Quality Gate oficial no HEAD final.
-- Exigir os três jobs verdes: funcional/simulação, Chromium E2E e stress. O job stress deve concluir as duas sementes de escalação e as duas sementes de partidas.
-- Não fazer merge com checks ausentes, pendentes ou de SHA anterior.
+- Verificação direta desta revisão: sintaxe JavaScript de `src/game.js`, script embutido e `tests/regression.js` compilou sem erros; script embutido e fonte são idênticos.
+- Teste isolado das funções reais `pickLineup` e `scrSquad`: mudança de formação exibiu o aviso correto, fallback produziu 11 atletas distintos e aptos, e titular lesionado acionou o aviso de indisponibilidade.
+- O novo bloco Python do Chromium E2E passou na checagem de sintaxe; o Chromium completo ainda não foi executado nesta sessão.
+- O PR continua `mergeable=false`; comparação com a base mostra a branch 1 commit atrás da `main`. O repositório informa `allow_update_branch=false`.
+- Não há workflow runs nem status checks no HEAD atual consultado. O workflow oferece `workflow_dispatch`, mas o conector disponível não expõe a ação de disparo manual.
+- Os 2 milhões de decisões e 200 mil partidas registrados no PR são anteriores a esta correção. Repetir as quatro execuções no Quality Gate final.
+- Exigir os três jobs verdes: funcional/simulação, Chromium E2E e stress. Não fazer merge com checks ausentes, pendentes ou de SHA anterior.
 
 ## Próxima ação exata
 1. Sincronizar a branch do PR #12 com `main` e resolver qualquer divergência sem sobrescrever código ou documentação atual.
