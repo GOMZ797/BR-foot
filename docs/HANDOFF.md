@@ -4,9 +4,9 @@ Documento vivo. Atualizar ao fim de toda sessão que altere código, documentaç
 
 ## Última atualização
 - Data: 2026-12-05
-- Branch: fix/libertadores-tiebreak-and-tactical-presets
-- PR: https://github.com/GOMZ797/BR-foot/pull/9
-- Base integrada: main em 699839bbba74a19610914b66e715a42807968b8d; release declarada v13.0.0.
+- Branch: feature/brfoot-visual-system
+- PR: https://github.com/GOMZ797/BR-foot/pull/10
+- Main integrado: 19de5a4b6e5535429a49ea7e1cdc661891378b78; release declarada v13.0.0.
 
 ## Objetivo atual
 Carreira brasileira com realismo sistêmico e interface casual, usando padrões gerais de experiência do EA SPORTS FC 26 como referência, sem copiar material protegido.
@@ -17,9 +17,9 @@ Carreira brasileira com realismo sistêmico e interface casual, usando padrões 
 - [x] PR #7 integrado: navegação em cinco áreas e Central simplificada.
 - [x] Quality Gate do PR #7 aprovado nos três jobs (funcional/simulação, stress e Chromium E2E).
 - [x] Corrigida a verificação E2E da área Clube antes do merge.
-- [~] PR #9: desempate por pênaltis na Libertadores, exibição do placar dos pênaltis, presets táticos casuais e testes.
-- [ ] Confirmar Quality Gate completo do PR #9 e integrar.
-- [ ] Próxima etapa: aplicar sistema visual BR Foot em todas as áreas e auditar automações/controles.
+- [x] PR #9 integrado: desempate por pênaltis, placar na chave, presets táticos e ajuste fino recolhido.
+- [x] Quality Gate pré-merge e pós-merge do PR #9 passou nos três jobs.
+- [~] PR #10: primeira camada visual BR Foot, navegação desktop lateral e layout responsivo em colunas.
 
 ## Fatos observados no código
 - O dispatcher de renderização contém rotas: hub, squad, tactics, table, fixtures, match, finance, news, save, live, transfers, copa, regionais, academy, libertadores, board e fired.
@@ -63,4 +63,10 @@ Após validar o PR #10, revisar Central, Competições e Clube em 390px/1440px; 
 ## Atualização do ciclo visual de 05/12/2026
 - Main atual: `19de5a4b6e5535429a49ea7e1cdc661891378b78`; o Quality Gate pós-merge passou nos três jobs.
 - PR #5 foi fechado como superseded pelo PR #9 integrado.
+- PR #10 inicia a primeira camada visual; conferir o estado real do PR e Actions antes de continuar.
+
+
+## Atualização do ciclo visual de 05/12/2026
+- Main atual: `19de5a4b6e5535429a49ea7e1cdc661891378b78`; o Quality Gate pós-merge passou nos três jobs.
+- PR #5 foi fechado como substituído pelo PR #9 integrado.
 - PR #10 inicia a primeira camada visual; conferir o estado real do PR e Actions antes de continuar.

@@ -8,7 +8,7 @@
 - [x] Documentação central no GitHub para continuidade entre conversas.
 
 ## Fase 0 — Continuidade e diagnóstico
-Status: Em desenvolvimento.
+Status: Concluído no main em 05/12/2026.
 - [x] Criar ponto de entrada para qualquer chat.
 - [x] Registrar estado conhecido, regras, decisões e limites de IP.
 - [x] Registrar roadmap e passagem de bastão.
@@ -74,8 +74,8 @@ Separar gradualmente estado/persistência, jogadores/elencos, partidas, calendá
 
 ## Ordem recomendada
 1. Continuidade e leitura do estado atual.
-2. Auditoria UX e navegação casual.
-3. Implementar agrupamento de navegação com testes.
+2. Agrupamento casual em cinco áreas implementado.
+3. Aplicar sistema visual original e auditar os fluxos por tela.
 4. Especificar calendário unificado.
 5. Implementar calendário com testes.
 6. Expandir pirâmide e competições.
@@ -89,6 +89,14 @@ A ordem pode mudar conforme auditoria revele bloqueios.
 - Quality Gate do PR #7 aprovado no commit `bfd028a1a7ba46548e458a2fccd4baeda267a45a`: funcional/simulação, stress repetido e E2E Chromium.
 - Em desenvolvimento no PR #9: desempate correto e persistido na Libertadores, exibição do placar de pênaltis, presets táticos casuais com ajuste manual recolhido e testes específicos.
 - Próxima etapa depois do PR #9: aplicar o sistema visual BR Foot em todas as telas e fazer auditoria de controles/automação sem alterar o motor esportivo em bloco.
+
+
+## Atualização da rodada visual (05/12/2026)
+
+- PR #7 e PR #9 integrados ao main; navegação, Libertadores e presets táticos passaram Quality Gate completo.
+- PR #10 aplica a primeira camada visual BR Foot: tokens, blocos, navegação lateral no desktop, navegação inferior no mobile e layout em colunas em telas adequadas.
+- A nova camada visual não muda a lógica de partidas nem o schema do save.
+- Próximo bloco após esta fase: auditoria visual/funcional por tela e automações do elenco, mercado e Central.
 
 
 ## Atualização da rodada visual (05/12/2026)

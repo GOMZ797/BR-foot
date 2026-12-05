@@ -207,6 +207,10 @@ cmd('Emulation.setDeviceMetricsOverride',{'width':1440,'height':900,'deviceScale
 ev("go('hub');void 0")
 d=ev('({w:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,app:document.getElementById("app").getBoundingClientRect().width})')
 ck('desktop_no_horizontal_overflow',d['doc']<=d['w']+1 and d['body']<=d['w']+1,d)
+desktop_nav=ev("({position:getComputedStyle(document.querySelector('.nav')).position,direction:getComputedStyle(document.querySelector('.nav')).flexDirection,left:document.querySelector('.nav').getBoundingClientRect().left})")
+ck('desktop_side_navigation',desktop_nav['position']=='fixed' and desktop_nav['direction']=='column' and desktop_nav['left']<220,desktop_nav)
+desktop_grid=ev("({display:getComputedStyle(document.querySelector('.screen-content')).display,columns:getComputedStyle(document.querySelector('.screen-content')).gridTemplateColumns})")
+ck('desktop_content_grid',desktop_grid['display']=='grid' and len(desktop_grid['columns'].split(' '))>=2,desktop_grid)
 # Capture actual browser screenshot after game load
 ss=cmd('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})
 shot=ROOT/'tests'/'artifacts'/'dashboard-desktop.png'
