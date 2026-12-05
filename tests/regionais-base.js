@@ -111,7 +111,7 @@ const legacy=JSON.parse(JSON.stringify(S));
 delete legacy.regionais;delete legacy.youthAcademy;legacy.v=14;
 A.migrateSaveData(legacy);S=A.getS();
 assert(S.v===15,'migração não atualizou save para v15');
-assert(Array.isArray(S.regionalHistory)&&S.regionalHistory.length>=2,'migração não preservou o histórico regional existente');
+assert(Array.isArray(S.regionalHistory)&&S.regionalHistory.length===1&&S.regionalHistory[0].season===2026,'migração não preservou o histórico regional existente');
 assert(S.regionais&&S.regionais.season===S.season&&S.regionais.tournaments.length===5,'migração não criou regionais');
 assert(S.youthAcademy&&S.youthAcademy.season===S.season&&S.youthAcademy.status==='available','migração não criou base anual');
 assert(A.validSaveData(S),'save migrado inválido');

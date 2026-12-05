@@ -11,8 +11,6 @@
 
 ## v12.0.0
 
-## v12.0.0
-
 - Adiciona cinco copas regionais simplificadas por macro-região, cobrindo os 40 clubes das Séries A e B.
 - Cada regional usa pontos corridos em turno único e final entre os dois primeiros, com pênaltis em caso de empate.
 - Integra os campeonatos regionais à simulação da temporada e preserva os campeões no save.
