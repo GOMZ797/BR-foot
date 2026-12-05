@@ -12,22 +12,22 @@ Status: Em desenvolvimento.
 - [x] Criar ponto de entrada para qualquer chat.
 - [x] Registrar estado conhecido, regras, decisões e limites de IP.
 - [x] Registrar roadmap e passagem de bastão.
-- [ ] Adicionar instrução curta no README.
-- [ ] Confirmar estado atual de main, PRs e Quality Gate.
+- [x] Atualizar README com links para contexto, roadmap e handoff.
+- [x] Criar docs/UX_REFERENCE.md com pesquisa oficial do FC 26 e mapeamento inicial.
+- [ ] Confirmar Quality Gate completo e integrar PR.
 
 ## Fase 1 — Auditoria da experiência de carreira (UX)
-Status: Proposto; direção geral aprovada, detalhes pendentes.
+Status: Em desenvolvimento (auditoria documental inicial concluída; implementação ainda não iniciada).
 Objetivo: reorganizar a experiência em torno de um hub de carreira inspirado no modo Carreira do EA FC 26, sem copiar sua interface.
 
-Painéis conceituais:
-1. Central: resumo do clube, próximo jogo, notícias/eventos, objetivos prioritários e atalhos.
-2. Elenco: titulares, reservas, condição física, moral e gestão rápida.
-3. Táticas: formação, estilo e escalação com presets claros; ajustes avançados opcionais.
-4. Calendário: próximos jogos, resultados e visão mensal.
-5. Competições: classificação, chaveamento, fase e objetivos.
-6. Transferências: alvos, propostas, contratos e necessidades do elenco.
-7. Base: jovens, observação e evolução, com decisões simples.
-8. Clube: diretoria, finanças e infraestrutura em resumo.
+Proposta de cinco áreas principais:
+1. Início: Central, tarefas, notícias, próximo jogo e objetivos.
+2. Elenco: escalação, banco, táticas, treino simples, comissão e base.
+3. Competições: tabela, calendário, resultados e copas.
+4. Mercado: alvos, propostas, livres, contratos e histórico.
+5. Clube: diretoria, objetivos, finanças resumidas, histórico e save.
+
+A proposta detalhada e o mapeamento de telas atuais estão em docs/UX_REFERENCE.md. Essa organização ainda precisa de implementação e validação.
 
 Regras:
 - Não criar tela separada para cada variável interna.
@@ -37,9 +37,12 @@ Regras:
 - Toda ação tem consequência clara e feedback imediato.
 
 Critérios de aceite:
-- [ ] Mapear telas e navegação atuais.
-- [ ] Comparar fluxo atual com padrões gerais de carreira esportiva do EA FC 26.
-- [ ] Propor arquitetura de navegação antes de redesenhar.
+- [x] Mapear rotas de tela no dispatcher.
+- [x] Identificar navegação inferior atual e áreas existentes.
+- [x] Comparar fluxo com padrões gerais documentados oficialmente pela EA.
+- [x] Propor arquitetura de navegação agrupada.
+- [ ] Revisar inventário completo de ações e dependências.
+- [ ] Implementar navegação agrupada preservando rotas internas.
 - [ ] Validar responsividade em 390px e desktop.
 - [ ] E2E cobrindo navegação e ações principais.
 - [ ] Sem regressão de save/load ou partida.
@@ -72,9 +75,10 @@ Separar gradualmente estado/persistência, jogadores/elencos, partidas, calendá
 ## Ordem recomendada
 1. Continuidade e leitura do estado atual.
 2. Auditoria UX e navegação casual.
-3. Especificar calendário unificado.
-4. Implementar calendário com testes.
-5. Expandir pirâmide e competições.
-6. Evoluir base e balanceamento.
-7. Modularizar continuamente.
+3. Implementar agrupamento de navegação com testes.
+4. Especificar calendário unificado.
+5. Implementar calendário com testes.
+6. Expandir pirâmide e competições.
+7. Evoluir base e balanceamento.
+8. Modularizar continuamente.
 A ordem pode mudar conforme auditoria revele bloqueios.
