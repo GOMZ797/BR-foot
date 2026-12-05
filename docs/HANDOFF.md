@@ -70,3 +70,13 @@ Após validar o PR #10, revisar Central, Competições e Clube em 390px/1440px; 
 - Main atual: `19de5a4b6e5535429a49ea7e1cdc661891378b78`; o Quality Gate pós-merge passou nos três jobs.
 - PR #5 foi fechado como substituído pelo PR #9 integrado.
 - PR #10 inicia a primeira camada visual; conferir o estado real do PR e Actions antes de continuar.
+
+
+## Atualização do PR #12 — stress de escalação
+
+- PR #12 adiciona sugestão de onze, aplicação persistente, fallback de jogador lesionado e retorno à seleção automática.
+- O Quality Gate inicial passou nos três jobs.
+- Esta atualização acrescenta stress determinístico de 1.000.000 de decisões de escalação por execução, cobrindo todos os clubes, todas as formações, listas salvas válidas/incompletas/corrompidas, IDs ausentes/duplicados, atleta lesionado, incompatibilidade de formação e save serialization.
+- O job stress executará a bateria duas vezes, totalizando 2.000.000 de decisões adicionais por Quality Gate.
+- O teste também cobre elenco com menos de 11 atletas aptos: a aplicação deve falhar sem sobrescrever a escalação salva.
+- O ambiente do GitHub Actions executa este stress em CPU, não em GPU.

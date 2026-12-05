@@ -64,7 +64,7 @@ jobs:
   stress:
     name: Repeated stress and pain tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -85,3 +85,7 @@ jobs:
           npm run test:regionais-base
           npm run test:finance
           npm run test:regression
+      - name: Stress two million lineup decisions across all clubs
+        run: |
+          npm run test:lineup-stress
+          npm run test:lineup-stress

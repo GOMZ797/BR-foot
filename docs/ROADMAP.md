@@ -105,3 +105,9 @@ A ordem pode mudar conforme auditoria revele bloqueios.
 - PR #10 aplica a primeira camada visual BR Foot: tokens, blocos, navegação lateral no desktop, navegação inferior no mobile e layout em colunas em telas adequadas.
 - A nova camada visual não muda a lógica de partidas nem o schema do save.
 - Próximo bloco após esta fase: auditoria visual/funcional por tela e automações do elenco, mercado e Central.
+
+
+## Atualização de QA — PR #12
+- Adicionada bateria específica de 1 milhão de decisões de escalação por execução.
+- CI repetirá essa bateria duas vezes por ciclo, com cobertura de todos os clubes e cenários de dados íntegros/incompletos/inconsistentes.
+- O stress do recurso de escalação é separado da simulação de temporadas completas para que falhas sejam localizáveis.

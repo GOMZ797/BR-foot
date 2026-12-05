@@ -75,6 +75,12 @@ ck('squad_lineup_applied',ev("Array.isArray(S.clubs[S.clubId].startingXI?.ids) &
 saved_ids=ev("S.clubs[S.clubId].startingXI.ids")
 ck('squad_lineup_unique',len(set(saved_ids))==11,saved_ids)
 ck('squad_lineup_available',ev("S.clubs[S.clubId].startingXI.ids.every(id=>S.clubs[S.clubId].squad.some(p=>p.id===id&&!p.injured))") is True,saved_ids)
+injury_id=saved_ids[0]
+ev(f"S.clubs[S.clubId].squad.find(p=>p.id==={injury_id}).injured=true;render();void 0")
+ck('squad_injury_fallback_visible','ATLETA INDISPONÍVEL' in body().upper(),body()[-250:])
+ck('squad_injury_fallback_safe',ev("pickLineup(S.clubs[S.clubId],S.clubs[S.clubId].formation).length===11 && pickLineup(S.clubs[S.clubId],S.clubs[S.clubId].formation).every(x=>!x.player.injured)") is True,ev("S.clubs[S.clubId].startingXI.ids"))
+click('button[onclick="applySuggestedLineup()"]')
+ck('squad_injury_replacement_saved',ev("S.clubs[S.clubId].startingXI.ids.length===11 && S.clubs[S.clubId].startingXI.ids.every(id=>S.clubs[S.clubId].squad.some(p=>p.id===id&&!p.injured))") is True,ev("S.clubs[S.clubId].startingXI.ids"))
 click('button[onclick="clearSavedLineup()"]')
 ck('squad_lineup_reset',ev("!S.clubs[S.clubId].startingXI") is True,ev("S.clubs[S.clubId].startingXI"))
 # National cup: 40 Brazilian clubs, with preliminary stage and 24 byes

@@ -15,6 +15,7 @@
     "test": "npm run check && npm run test:regression && npm run test:live && npm run test:ten-year && npm run test:clubs && npm run test:scenarios && npm run test:finance && npm run test:copa && npm run test:regionais-base && npm run test:migrations",
     "test:browser": "python tests/browser-e2e.py",
     "test:copa": "node tests/copa-brasil.js",
-    "test:regionais-base": "node tests/regionais-base.js"
+    "test:regionais-base": "node tests/regionais-base.js",
+    "test:lineup-stress": "node tests/lineup-stress.js"
   }
 }
