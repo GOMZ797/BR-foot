@@ -1902,7 +1902,7 @@ function scrRegionais(){
   <p class="hint">Formato simplificado por macro-região, definido pelas UFs dos 40 clubes brasileiros do jogo. Cada grupo tem pontos corridos em turno único e final entre os dois primeiros. Empate na final vai para os pênaltis.</p>
   <div class="st"><span>Temporada</span><b>${regional.season}</b></div>
   <div class="st"><span>Competições concluídas</span><b>${done}/5</b></div>
-  <div class="st"><span>Partidas previstas</span><b>194</b></div></div>
+  <div class="st"><span>Partidas previstas</span><b>218</b></div></div>
   ${regional.tournaments.map(t=>{
     const table=t.table.length?t.table:regionalStandings(t);
     const played=t.fixtures.filter(m=>m.played).length+(t.final?.played?1:0);
@@ -2329,7 +2329,7 @@ function newSeason(){
   if(promB.includes(S.clubId)) addNews({t:'Promoção!',m:'Seu clube subiu para a Série A.'});
   // Reset
   S.season++;if(S.manager)S.manager.careerYears=(Number(S.manager.careerYears)||0)+1;S.roundA=0;S.roundB=0;S.lastMatch=null;S.copaBrasil=null;S.libertadores=null;S.regionais=null;
-  S.youthAcademy={season:S.season+1,status:'available',prospect:null,history:(S.youthAcademy?.history||[]).slice(-12)};
+  S.youthAcademy={season:S.season,status:'available',prospect:null,history:(S.youthAcademy?.history||[]).slice(-12)};
   renewExpiredSponsors();
   UI.comp=S.clubs[S.clubId].div;
   S.fired=false;S.transferWindow=null;S.transferTargets=[];S.incomingOffers=[];
