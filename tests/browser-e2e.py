@@ -55,7 +55,7 @@ ev("go('table');void 0")
 active_nav=ev("document.querySelector('.nav button.on')?.innerText.trim()")
 ck('competition_route_keeps_group_active','Competições' in (active_nav or ''),active_nav)
 ev("go('club');void 0")
-ck('grouped_club_screen','Gestão do clube' in body() and 'Formação preferida' in body(),body()[:180])
+ck('grouped_club_screen','Gestão do clube' in body() and 'Projeto esportivo' in body(),body()[:180])
 ev("go('hub');void 0")
 
 # Mobile width at dashboard
