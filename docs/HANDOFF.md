@@ -1,91 +1,107 @@
 # BR Foot — Passagem de bastão
 
-Documento vivo. Atualizar ao fim de toda sessão que altere código, documentação, decisões ou plano.
+Documento vivo. Atualizar no fim de toda sessão com mudança de código, documentação ou plano.
 
-## Última atualização
+## Estado atual confirmado
 - Data: 2026-12-05
-- Branch: feature/brfoot-visual-system
-- PR: https://github.com/GOMZ797/BR-foot/pull/10
-- Main integrado: 19de5a4b6e5535429a49ea7e1cdc661891378b78; release declarada v13.0.0.
+- Repositório: https://github.com/GOMZ797/BR-foot
+- Main estável: 8d58c668a7a6211d3a91bc9437ec0019905f183d
+- Release declarada: v13.0.0
+- PR ativo de trabalho: https://github.com/GOMZ797/BR-foot/pull/12
+- Branch: feature/lineup-suggestion-and-fatigue-alerts
+- Head atual: 2a974409a0197a95382e71a4f99ff95ad2b70291
+- PR #13 foi fechado como duplicata temporária. Usar somente o PR #12.
 
-## Objetivo atual
-Carreira brasileira com realismo sistêmico e interface casual, usando padrões gerais de experiência do EA SPORTS FC 26 como referência, sem copiar material protegido.
+## Objetivo do produto
+BR Foot é um jogo de carreira/gestão de futebol brasileiro. O motor deve ser crível e profundo; a interface deve ser casual, bonita, baseada em blocos e com menus hierárquicos.
 
-## Estado desta sessão
-- [x] Repositório oficial localizado e arquivos canônicos lidos.
-- [x] Continuidade entre chats documentada em PROJECT_CONTEXT.md, HANDOFF.md, ROADMAP.md e UX_REFERENCE.md.
-- [x] PR #7 integrado: navegação em cinco áreas e Central simplificada.
-- [x] Quality Gate do PR #7 aprovado nos três jobs (funcional/simulação, stress e Chromium E2E).
-- [x] Corrigida a verificação E2E da área Clube antes do merge.
-- [x] PR #9 integrado: desempate por pênaltis, placar na chave, presets táticos e ajuste fino recolhido.
-- [x] Quality Gate pré-merge e pós-merge do PR #9 passou nos três jobs.
-- [~] PR #10: primeira camada visual BR Foot, navegação desktop lateral e layout responsivo em colunas.
+Realismo no motor. Simplicidade na mão do jogador.
 
-## Fatos observados no código
-- O dispatcher de renderização contém rotas: hub, squad, tactics, table, fixtures, match, finance, news, save, live, transfers, copa, regionais, academy, libertadores, board e fired.
-- Navegação principal atual: Início, Elenco, Competições, Mercado e Clube; cada área agrupa páginas internas e detalhes.
-- O hub já destaca próximo compromisso, posição, pontos, moral e ações rápidas.
-- Existem telas próprias para finanças, diretoria, notícias, base, Libertadores, Copa do Brasil e regionais.
-- Alguns fluxos de contratos/mercado usam prompt/alert do navegador; avaliar fricção em mobile.
-- A lógica principal continua concentrada em src/game.js e sincronizada com index.html.
-- Sistemas: A/B, Copa do Brasil, Libertadores, cinco macro-regionais, base anual, mercado, finanças e carreira.
-- Regra documentada: sem aposentadoria automática e sem regressão técnica por idade.
+EA SPORTS FC 26 é referência de categorias de sistemas e arquitetura de experiência, não fonte de código ou ativos. Não copiar telas exatas, textos, logos, artes, identidade ou código proprietário.
 
-## Referência FC 26
-A EA documenta Central com tarefas prioritárias, entrada gradual, gestão de elenco/tática, treinadores de desenvolvimento, mercado/finanças, base, eventos inesperados e mercado de treinadores. Ver docs/UX_REFERENCE.md para tradução ao BR Foot e fontes oficiais.
+## Decisões que não podem regredir
+- Cinco áreas principais: Início, Elenco, Competições, Mercado e Clube.
+- Mobile com navegação inferior; desktop com barra lateral.
+- Detalhes progressivos: opções avançadas recolhidas por padrão.
+- Ações visíveis devem executar algo real e dar feedback.
+- Toda automação precisa de regra identificável, estado válido, tratamento de erro e testes.
+- Não apagar saves nem histórico.
+- Jogadores não se aposentam automaticamente e atributos técnicos não regridem por idade, salvo aprovação explícita.
 
-## Próxima tarefa recomendada
-Após validar o PR #10, revisar Central, Competições e Clube em 390px/1440px; então estender os padrões para Elenco, Mercado e telas de partida. Fazer em blocos pequenos, preservando rotas e lógica esportiva. Cada tela deve ter uma ação principal, no máximo 3–5 prioridades e detalhes recolhidos. Auditar cada botão e automação; validar save/load, partida ao vivo, 390px e 1440px.
-
-## Regras para quem assumir
-- Ler PROJECT_CONTEXT.md, docs/ROADMAP.md, docs/UX_REFERENCE.md e este arquivo.
-- Consultar estado atual de main, branches, PRs e Actions; esta nota pode ficar desatualizada.
-- Não alterar main diretamente.
-- Não tratar proposta como decisão aprovada além da direção de cinco áreas registrada como proposta.
-- Não remover sistemas/regras sem mapear dependências e migrações.
-- Não declarar testes aprovados sem execução/consulta correspondente.
-- Ao terminar, atualizar este arquivo com commit/PR, arquivos, testes e próxima ação.
-
-## Registro
-| Data | Branch/PR | Entrega | Validação |
-|---|---|---|---|
-| 2026-12-05 | PR #6 | Contexto central, roadmap, handoff, README e referência de UX | E2E e funcional passaram; stress pendente |
-
-## Registro do ciclo de 05/12/2026
-| PR | Entrega | Validação |
+## Entregas integradas no main
+| PR | Entrega | Status |
 |---|---|---|
-| #7 | Navegação em cinco áreas e Central simplificada | Quality Gate completo aprovado no commit bfd028a; merge 699839b |
-| #9 | Desempate da Libertadores, placar de pênaltis e presets táticos casuais | Quality Gate completo e pós-merge aprovados; merge 19de5a4 |
+| #7 | Navegação em cinco áreas e Central simplificada | Integrado; Quality Gate aprovado |
+| #9 | Desempate por pênaltis na Libertadores, placar visível, presets táticos | Integrado; Quality Gate pré e pós-merge aprovado |
+| #10 | Primeira camada visual BR Foot e painéis responsivos | Integrado; 88 checks E2E sem falhas e Quality Gate aprovado |
+| #11 | Continuidade e handoff central | Integrado; Quality Gate aprovado |
 
-**Handoff:** consultar estado atual da branch/PR antes de usar este texto. O GitHub prevalece sobre este resumo se houver commits novos.
+## PR #12 — em validação
 
+### Implementação
+- Sugestão de onze jogadores na tela Elenco.
+- Mostra posição, overall e desgaste do jogador.
+- Mostra quantos lesionados e quantos com desgaste alto.
+- Permite aplicar e salvar o XI para partidas seguintes.
+- pickLineup prioriza o XI salvo quando a formação corresponde.
+- Se titular salvo estiver lesionado ou a formação divergir, o motor usa substituto apto e a tela informa a necessidade de atualizar.
+- Permite limpar o XI e voltar à seleção automática.
+- O campo startingXI é opcional e serializável; não exige migração destrutiva.
+- O sistema atual ainda não modela suspensão acumulada. O desgaste alto é um alerta, não um bloqueio de escalação.
 
-## Atualização do ciclo visual de 05/12/2026
-- Main atual: `19de5a4b6e5535429a49ea7e1cdc661891378b78`; o Quality Gate pós-merge passou nos três jobs.
-- PR #5 foi fechado como superseded pelo PR #9 integrado.
-- PR #10 inicia a primeira camada visual; conferir o estado real do PR e Actions antes de continuar.
+### Testes funcionais e E2E adicionados
+- XI de 11 jogadores distintos e aptos.
+- Exclusão de lesionados.
+- Persistência do XI.
+- Fallback quando um jogador salvo se lesiona.
+- Troca de formação.
+- Confirmação de que o início da partida usa a escalação salva/segura.
+- E2E testa aplicar, lesionar titular, ver substituto, salvar substituição e voltar à seleção automática.
+- Elenco com menos de 11 disponíveis: aplicar deve falhar sem sobrescrever a escalação anterior.
 
+### Stress medido diretamente sobre o código real
+Decisões de escalação: 2.000.000 no total.
 
-## Atualização do ciclo visual de 05/12/2026
-- Main atual: `19de5a4b6e5535429a49ea7e1cdc661891378b78`; o Quality Gate pós-merge passou nos três jobs.
-- PR #5 foi fechado como substituído pelo PR #9 integrado.
-- PR #10 inicia a primeira camada visual; conferir o estado real do PR e Actions antes de continuar.
+| Semente | Decisões | Salvas | Automáticas | IDs obsoletos | Duplicadas | Titular lesionado salvo | Lista curta | Formação divergente | Tempo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0xB12F007 | 1.000.000 | 500.000 | 500.000 | 2.581 | 2.556 | 2.586 | 2.718 | 2.640 | 48,280 s |
+| 0xA17E2026 | 1.000.000 | 500.000 | 500.000 | 2.648 | 2.565 | 2.655 | 2.627 | 2.574 | 47,599 s |
 
+Ambas as sementes passaram sem escalações duplicadas, jogadores lesionados, IDs inexistentes, falha de save ou quebra de fallback. As duas cobriram 60 clubes e cinco formações. O cenário com menos de onze jogadores aptos falhou com segurança e preservou o XI anterior.
 
-## Atualização do PR #12 — stress de escalação
+Stress estatístico do motor: 200.000 partidas completas.
 
-- PR #12 adiciona sugestão de onze, aplicação persistente, fallback de jogador lesionado e retorno à seleção automática.
-- O Quality Gate inicial passou nos três jobs.
-- Esta atualização acrescenta stress determinístico de 1.000.000 de decisões de escalação por execução, cobrindo todos os clubes, todas as formações, listas salvas válidas/incompletas/corrompidas, IDs ausentes/duplicados, atleta lesionado, incompatibilidade de formação e save serialization.
-- O job stress executará a bateria duas vezes com sementes distintas (0xB12F007 e 0xA17E2026), totalizando 2.000.000 de decisões adicionais por Quality Gate.
-- O teste também cobre elenco com menos de 11 atletas aptos: a aplicação deve falhar sem sobrescrever a escalação salva.
-- O ambiente do GitHub Actions executa este stress em CPU, não em GPU.
+| Semente | Partidas | Gols/jogo | Finalizações/jogo | Posse mandante | Vitória mandante | Empate | Vitória visitante | Cartões amarelos/jogo |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0xCAFE2026 | 100.000 | 2,621 | 14,447 | 55,52% | 46,9% | 23,6% | 29,5% | 1,028 |
+| 0xD1CE2026 | 100.000 | 2,647 | 14,533 | 55,52% | 46,8% | 23,5% | 29,7% | 1,025 |
 
+As duas rodadas passaram por verificações de placar, posse, finalizações, finalizações no alvo, cartões, identidade dos clubes e faixas estatísticas amplas. Não houve valores inválidos. Foram usadas 40 equipes ativas A/B e cinco formações.
 
-## Stress do motor de partidas — PR #12
+Esses testes foram executados em ambiente JavaScript isolado diretamente sobre o código atual do repositório. O runner do GitHub Actions é CPU; não alegar execução em GPU.
 
-- Nova bateria `test:match-stress`: 100.000 partidas completas por execução.
-- O job executa duas sementes distintas (0xCAFE2026 e 0xD1CE2026): 200.000 partidas adicionais por Quality Gate.
-- Varia 40 clubes ativos A/B, cinco formações, condição física, moral, forma e lesões.
-- Verifica placares, posse, finalizações, finalizações no alvo, cartões e faixas estatísticas amplas para gols, posse e distribuição de resultados.
-- Não confundir esse teste de CPU com execução em GPU.
+### Estado do Quality Gate
+- Run #64, commit 39da6f3: os três jobs passaram antes da inclusão do stress novo (funcional, Chromium E2E e stress existente).
+- Head atual 2a974409: não há uma execução nova de Actions associada ao commit. As baterias novas foram executadas diretamente nesta sessão, mas isso não substitui o Quality Gate oficial do head final.
+- Não fazer merge do PR #12 até existir um run oficial no head atual com os três jobs verdes e logs mostrando as duas sementes de lineup e as duas sementes de partidas.
+- Se o GitHub Actions continuar sem disparar, é necessário gerar um novo evento de push/PR a partir de uma sessão GitHub com permissão para disparar Actions. Não usar resultado do commit antigo como substituto.
+
+## Arquitetura e documentação canônica
+- PROJECT_CONTEXT.md: visão, regras e estado de alto nível.
+- docs/HANDOFF.md: última sessão, evidências, pendências e próxima tarefa.
+- docs/ROADMAP.md: fases e prioridade.
+- docs/UX_REFERENCE.md: adaptação funcional e visual do FC 26.
+- CHANGELOG.md: histórico.
+- README.md: instrução de entrada e testes.
+
+O GitHub é a fonte de verdade. Conferir main, PRs, branches e Actions antes de qualquer alteração.
+
+## Próxima tarefa exata
+1. Disparar o Quality Gate oficial para o head 2a974409 do PR #12.
+2. Conferir que os três jobs passaram e que o log de stress executou 2 milhões de decisões de escalação e 200 mil partidas completas com as quatro sementes.
+3. Só então integrar PR #12.
+4. Depois do merge, auditar outras automações do Elenco e a Central, com ações e feedback reais.
+5. Não iniciar o calendário unificado até estabilizar os fluxos de Elenco/Central.
+
+## Prompt para qualquer novo chat
+Continue o BR Foot. Leia PROJECT_CONTEXT.md, docs/HANDOFF.md, docs/ROADMAP.md e docs/UX_REFERENCE.md do repositório https://github.com/GOMZ797/BR-foot. Confira o main, o PR #12 e os Actions atuais. Não use o run antigo como aprovação do head novo. Continue da próxima tarefa exata, mantenha src/game.js sincronizado com o script de index.html, rode testes e atualize a continuidade antes de encerrar.

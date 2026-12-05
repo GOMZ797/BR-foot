@@ -103,3 +103,16 @@ Esses pontos seguem como propostas até aprovação explícita.
 - PR #5 fechado como superseded; as alterações úteis foram portadas para PR #9. Não reabrir nem duplicar.
 - Em desenvolvimento: `feature/brfoot-visual-system` (PR #10 após abertura), primeira camada de identidade visual e layout responsivo.
 - Direção de cor proposta: grafite `#0B0D12`, superfícies `#151923`/`#1D2230`, roxo profundo `#37003C`, verde-lima `#C7F36B`, ciano `#55D6E8`. Valores são tokens de design BR Foot, não reprodução de interface EA/Premier League.
+
+
+## Atualização de QA e Elenco — 05/12/2026
+
+- Main estável conferido: 8d58c668a7a6211d3a91bc9437ec0019905f183d.
+- Em desenvolvimento: PR #12, branch feature/lineup-suggestion-and-fatigue-alerts, head atual 2a974409a0197a95382e71a4f99ff95ad2b70291.
+- A tela Elenco oferece sugestão de XI, aplicação persistente, fallback de jogador lesionado e retorno à seleção automática. A partida respeita a escalação salva quando a formação corresponde.
+- A escalação considera posição, overall, moral, forma, desgaste e lesões. O modelo atual ainda não possui suspensões acumuladas; não afirmar que essa variável é considerada.
+- Stress executado diretamente sobre o código real: 2.000.000 decisões de escalação, 60 clubes, cinco formações e duas sementes, sem falhas.
+- Stress estatístico executado diretamente sobre o motor real: 200.000 partidas completas, 40 clubes A/B, cinco formações e duas sementes, sem valores inválidos ou distribuição fora das faixas de sanidade.
+- Resultados e métricas completos estão em docs/HANDOFF.md.
+- O Quality Gate do commit anterior 39da6f3 passou nos três jobs antes da inclusão das novas baterias. O head atual 2a974409 ainda não possui uma execução nova do GitHub Actions. Não considerar o PR aprovado nem integrar até que o CI oficial valide o head atual.
+- PR #13 foi fechado por ser uma duplicata temporária do PR #12. Não continuar nem reabrir o #13.

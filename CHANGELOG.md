@@ -62,8 +62,10 @@
 
 Versões anteriores preservadas em `archive/` para histórico e validação de migração.
 
-- Aplica primeira camada do sistema visual BR Foot com navegação lateral em desktop, barra inferior mobile, cartões e paleta grafite/roxo/verde-lima/ciano (PR #10, em desenvolvimento).
+- Aplica primeira camada do sistema visual BR Foot com navegação lateral em desktop, barra inferior mobile, cartões e paleta grafite/roxo/verde-lima/ciano (PR #10, integrado em 05/12/2026).
 
 - PR #12: adiciona stress determinístico de 2 milhões de decisões de escalação com duas sementes, fallback para titulares lesionados e persistência opcional do XI.
 
 - PR #12: adiciona 200 mil partidas completas de stress estatístico em duas sementes, além de 2 milhões de decisões de escalação.
+
+- PR #12 (em validação): sugestão de escalação salva, fallback de lesionados, 2 milhões de decisões de escalação e 200 mil partidas completas testadas em duas sementes cada.

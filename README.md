@@ -29,7 +29,18 @@ Requer Node.js 22 ou superior:
 npm test
 ```
 
-A bateria inclui simulações completas de temporadas, stress de carreira prolongada, partidas ao vivo, matriz de clubes, Copa do Brasil (39 jogos em seis fases), cinco copas regionais (218 jogos ao todo), promoção e dispensa de jovens, migração de saves e testes de finanças/eventos. Os testes usam sementes determinísticas quando apropriado para permitir repetição.
+A bateria inclui simulações completas de temporadas, stress de carreira prolongada, partidas ao vivo, matriz de clubes, Copa do Brasil (39 jogos em seis fases), cinco copas regionais (218 jogos ao todo), promoção e dispensa de jovens, migração de saves e testes de finanças/eventos. O Quality Gate também executa stress adicional para 1 milhão de decisões de escalação e 100 mil partidas completas por semente. As baterias usam sementes determinísticas para repetibilidade.
+
+### Stress adicional de escalação e partidas
+
+Os testes pesados ficam separados da bateria funcional comum:
+
+```bash
+npm run test:lineup-stress
+npm run test:match-stress
+```
+
+O primeiro avalia 1 milhão de decisões de escalação por execução. O segundo simula 100 mil partidas completas por execução e mede gols, finalizações, posse e distribuição de resultados. O CI repete cada bateria com duas sementes. Esses testes usam CPU; não dependem de GPU.
 
 ### Teste visual de navegador
 

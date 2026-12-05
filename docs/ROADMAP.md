@@ -117,3 +117,11 @@ A ordem pode mudar conforme auditoria revele bloqueios.
 - Acrescentada bateria de 100.000 partidas completas por semente.
 - CI executará duas sementes (200.000 partidas), variando clubes A/B, formações, condição, moral, forma e lesões.
 - O teste monitora faixas de sanidade para gols, finalizações, posse e distribuição de vitórias/empates, além de bloquear valores inválidos.
+
+
+## Status do PR #12 — 05/12/2026
+- Em andamento: escalação sugerida e persistente, com fallback de lesionados.
+- Stress direto do código: 2 milhões de decisões de escalação em duas sementes, cobrindo 60 clubes e cinco formações.
+- Stress direto do motor: 200 mil partidas completas em duas sementes, cobrindo 40 clubes A/B, cinco formações e estados variáveis de jogador.
+- Testes manuais de stress passaram; Quality Gate oficial precisa rodar no head 2a974409 antes do merge.
+- Próxima ação: obter execução oficial do Quality Gate no head atual e confirmar os três jobs verdes. Não usar o run antigo como aprovação.
