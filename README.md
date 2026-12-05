@@ -1,32 +1,33 @@
 # BR Foot | Brasil Manager 26
 
-Simulador de carreira/gestão de futebol brasileiro em HTML, CSS e JavaScript. Release estável declarada: **v13.0.0**.
+Jogo de carreira e gestão de futebol brasileiro em um único HTML. Versão estável declarada: **v13.0.0**.
 
-## Abrir o jogo
-Abra `index.html` em um navegador moderno. O jogo roda localmente, sem servidor e sem dependências de runtime.
+## Jogar
+- Abra a versão HTML da branch de trabalho: [index.html](https://github.com/GOMZ797/BR-foot/blob/feature/lineup-suggestion-and-fatigue-alerts/index.html).
+- Para baixar o arquivo diretamente: [HTML bruto](https://raw.githubusercontent.com/GOMZ797/BR-foot/feature/lineup-suggestion-and-fatigue-alerts/index.html).
+- No iPhone, use Safari normal. Faça backup JSON antes de limpar dados ou mudar a origem do arquivo.
+- Para uso contínuo, uma origem HTTPS estável tende a preservar melhor os dados do que abrir por `file://`. A persistência local depende das regras do Safari e do modo de abertura.
 
-## Estrutura
-- `index.html`: jogo executável.
-- `src/game.js`: espelho legível da lógica. Deve permanecer idêntico ao script do HTML.
-- `tests/`: testes funcionais, simulação, stress, migração e Chromium E2E.
-- `archive/`: versões anteriores para histórico e compatibilidade.
-- `PROJECT_CONTEXT.md`, `docs/HANDOFF.md` e `docs/ROADMAP.md`: contexto atual e próxima tarefa. Atualizar por substituição, sem acumular relatórios.
+## Conteúdo
+Brasileirão A/B, Copa do Brasil, Libertadores simplificada, cinco regionais, mercado, finanças, diretoria, base de jovens, partidas ao vivo e carreira longa.
 
-## Testes locais
-Requer Node.js 22 ou superior:
+## Projeto
+- `index.html`: jogo distribuível e autocontido.
+- `src/game.js`: espelho do JavaScript incorporado; deve ser idêntico.
+- `tests/`: suíte funcional, simulações, stress, migração e Chromium E2E.
+- `PROJECT_CONTEXT.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`: continuidade atual; substituir o estado em cada sessão em vez de acrescentar diários.
 
+## Testes
+Requer Node.js 22 para execução local:
 ```bash
 npm test
 npm run test:browser
 npm run test:lineup-stress
 npm run test:match-stress
+npm run test:combination-matrix
 ```
 
-O Quality Gate do GitHub executa três jobs: suíte funcional/simulação, navegador Chromium e stress repetido. O job de stress adicional executa 1 milhão de decisões de escalação em cada uma de duas sementes e 100 mil partidas completas em cada uma de duas sementes. Execução em CPU, sem dependência de GPU.
+O Quality Gate oficial possui três jobs: funcional/simulação, Chromium E2E e stress. Para iPhone XR, os testes de navegador emulam 414×896 e 896×414 CSS px com DPR 2. Isso não substitui teste em Safari real.
 
-Para o E2E local, instale `requirements-e2e.txt`, inicie Chromium com remote debugging na porta `9222` e rode `python tests/browser-e2e.py`.
-
-## Produto e preservação
-Competições: Brasileirão A/B, Copa do Brasil, Libertadores e cinco copas macro-regionais. Há mercado, finanças, diretoria, partidas ao vivo e base anual. Jogadores não se aposentam automaticamente e atributos técnicos não regridem por idade.
-
-`main` deve permanecer estável. Mudanças entram em branches `feature/*` ou `fix/*`, passam pelo Quality Gate e só então são integradas. Nunca incluir credenciais, tokens ou saves pessoais no repositório.
+## Desenvolvimento
+`main` permanece estável. Trabalhar em branches `feature/*` ou `fix/*`, revisar o diff e só integrar após Quality Gate. Não incluir credenciais, tokens ou saves pessoais.
