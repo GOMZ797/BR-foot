@@ -323,18 +323,20 @@ function newGame(clubIdx,division='A',managerName=''){
   DB.B.forEach((c,i)=>{const cl=mkClub(c,i,'B');clubs[cl.id]=cl;bIds.push(cl.id);});
   SA_CLUBS.forEach((c,i)=>{const cl=mkClub(c,i,'SA');clubs[cl.id]=cl;});
   for(const id in clubs){ensureClubIdentity(clubs[id]);clubs[id].squad=genSquad(clubs[id]);clubs[id].squad.forEach(p=>{ensurePlayerContract(p);ensurePlayerPersonality(p);ensurePlayerBehavior(p);});}
-  S={v:13,clubId:division+clubIdx,managerName:String(managerName||'Treinador').trim().slice(0,28)||'Treinador',season:2026,roundA:0,roundB:0,clubs,
+  S={v:14,clubId:division+clubIdx,managerName:String(managerName||'Treinador').trim().slice(0,28)||'Treinador',season:2026,roundA:0,roundB:0,clubs,
     fixturesA:makeFixtures(aIds),fixturesB:makeFixtures(bIds),
     news:[{t:'Bem-vindo!',m:'Objetivo: terminar entre os 6 primeiros.'}],
     day:new Date(2026,3,5).getTime(),lastMatch:null,
     boardConfidence:65,objPosition:6,
     transferWindow:null,transferTargets:[],incomingOffers:[],aiTransferHistory:[],marketLastWindow:null,freeAgents:[],playerRequests:[],
-    copaBrasil:null,libertadores:null,fired:false,scenarioState:{seed:((Date.now()>>>0)^((division+clubIdx).length*2654435761))>>>0,history:[],lastById:{},processedMonths:[]}};
+    copaBrasil:null,libertadores:null,regionais:null,youthAcademy:null,fired:false,scenarioState:{seed:((Date.now()>>>0)^((division+clubIdx).length*2654435761))>>>0,history:[],lastById:{},processedMonths:[]}};
   Object.values(S.clubs).forEach(ensureClubIdentity);
   S.manager={name:S.managerName,personality:makePersonality(COACH_ARCHETYPES),reputation:55,careerYears:0};
   S.clubs[S.clubId].coach={name:S.managerName,personality:{...S.manager.personality},contractYears:2,reputation:55,philosophy:S.manager.personality.philosophy,preferredFormation:S.manager.personality.preferredFormation,adaptability:S.manager.personality.adaptability,seasonRecords:[],lastEvaluatedSeason:0};
   ensureClubIdentity(S.clubs[S.clubId]);
   initializeFinancialWorld();
+  startRegionais();
+  ensureYouthAcademy();
   UI.comp=division;UI.screen='hub';save();render();
 }
 function makeFixtures(ids){
@@ -394,9 +396,13 @@ function migrateSaveData(d){
   S.freeAgents.forEach(p=>{ensurePlayerPersonality(p);ensurePlayerBehavior(p);p.wage=Number(p.wage)||0;p.value=Number(p.value)||0;ensurePlayerContract(p);});
   if(S.clubs[S.clubId]){const active=S.clubs[S.clubId].coach||{};S.clubs[S.clubId].coach={...active,name:S.managerName,personality:{...S.manager.personality},contractYears:Number(active.contractYears)||2,reputation:Number(S.manager.reputation)||55,seasonsAtClub:Number(active.seasonsAtClub)||0};ensureClubIdentity(S.clubs[S.clubId]);}
   ensureFinancialSystem();
-  S.v=13;
+  if(!S.regionais||S.regionais.season!==S.season)S.regionais=null;
+  startRegionais();
+  ensureYouthAcademy();
+  S.v=14;
   let max=0;for(const c of Object.values(S.clubs))for(const pl of c.squad)max=Math.max(max,Number(pl.id)||0);
   for(const pl of S.freeAgents)max=Math.max(max,Number(pl.id)||0);
+  if(S.youthAcademy?.prospect)max=Math.max(max,Number(S.youthAcademy.prospect.id)||0);
   pid=max+1;
   return S;
 }
@@ -1789,6 +1795,44 @@ function scrCopaBrasil(){
   <button class="btn ghost" onclick="go('hub')">Voltar ao clube</button>`;
 }
 
+/* ================= REGIONAIS ================= */
+const REGIONAL_DEFS=[{id:'norte',name:'Copa Regional Norte',ufs:['AM','PA']},{id:'nordeste',name:'Copa Regional Nordeste',ufs:['AL','BA','CE','PE']},{id:'centro-oeste',name:'Copa Regional Centro-Oeste',ufs:['GO','MT']},{id:'sudeste',name:'Copa Regional Sudeste',ufs:['ES','MG','RJ','SP']},{id:'sul',name:'Copa Regional Sul',ufs:['PR','RS','SC']}];
+function makeRegionalFixtures(ids){
+ let teams=[...ids];if(teams.length%2)teams.push(null);
+ const size=teams.length,fixtures=[];
+ for(let round=0;round<size-1;round++){
+  for(let i=0;i<size/2;i++){const left=teams[i],right=teams[size-1-i];if(!left||!right)continue;const swap=(round+i)%2===0;fixtures.push({round:round+1,h:swap?left:right,a:swap?right:left,gh:null,ga:null,played:false});}
+  teams=[teams[0],teams[size-1],...teams.slice(1,size-1)];
+ }
+ return fixtures;
+}
+function regionalStandings(tournament){
+ const table={};tournament.teams.forEach(id=>table[id]={id,p:0,w:0,d:0,l:0,gf:0,ga:0,pts:0});
+ tournament.fixtures.filter(m=>m.played).forEach(m=>{const H=table[m.h],A=table[m.a];if(!H||!A)return;H.p++;A.p++;H.gf+=m.gh;H.ga+=m.ga;A.gf+=m.ga;A.ga+=m.gh;if(m.gh>m.ga){H.w++;A.l++;H.pts+=3;}else if(m.gh<m.ga){A.w++;H.l++;A.pts+=3;}else{H.d++;A.d++;H.pts++;A.pts++;}});
+ return Object.values(table).sort((x,y)=>y.pts-x.pts||((y.gf-y.ga)-(x.gf-x.ga))||y.gf-x.gf||y.w-x.w||(S.clubs[y.id].s-S.clubs[x.id].s)||S.clubs[x.id].name.localeCompare(S.clubs[y.id].name));
+}
+function startRegionais(){
+ if(!S||!S.clubs)return null;
+ if(S.regionais&&S.regionais.season===S.season&&Array.isArray(S.regionais.tournaments)&&S.regionais.tournaments.length===5)return S.regionais;
+ const defs=[{id:"norte",name:"Copa Regional Norte",ufs:["AM","PA"]},{id:"nordeste",name:"Copa Regional Nordeste",ufs:["AL","BA","CE","PE"]},{id:"centro-oeste",name:"Copa Regional Centro-Oeste",ufs:["GO","MT"]},{id:"sudeste",name:"Copa Regional Sudeste",ufs:["ES","MG","RJ","SP"]},{id:"sul",name:"Copa Regional Sul",ufs:["PR","RS","SC"]}];
+ const active=Object.values(S.clubs).filter(c=>c.div==="A"||c.div==="B"),assigned=new Set(),tournaments=[];
+ for(const def of defs){const teams=active.filter(c=>def.ufs.includes(c.uf)).map(c=>c.id).sort((a,b)=>S.clubs[a].name.localeCompare(S.clubs[b].name));teams.forEach(id=>{if(assigned.has(id))throw new Error("Clube duplicado entre regionais: "+S.clubs[id].name);assigned.add(id);});if(teams.length<3)throw new Error("Regional com menos de três clubes: "+def.name);tournaments.push({...def,teams,fixtures:makeRegionalFixtures(teams),final:null,table:[],winner:null,stage:"groups"});}
+ if(assigned.size!==active.length)throw new Error("Nem todos os clubes ativos foram alocados nos regionais ("+assigned.size+"/"+active.length+").");
+ S.regionais={version:1,season:S.season,status:"scheduled",tournaments};return S.regionais;
+}
+function simulateFullRegionais(){
+ const regional=startRegionais();if(!regional||regional.status==="finished")return regional;
+ for(const tournament of regional.tournaments){
+  for(const match of tournament.fixtures){if(match.played)continue;const result=simulateMatch(match.h,match.a);match.gh=result.gh;match.ga=result.ga;match.played=true;}
+  tournament.table=regionalStandings(tournament);
+  if(!tournament.final){const finalists=tournament.table.slice(0,2);tournament.final={h:finalists[0].id,a:finalists[1].id,gh:null,ga:null,pensH:null,pensA:null,winner:null,played:false};}
+  const final=tournament.final;
+  if(!final.played){const result=simulateMatch(final.h,final.a);final.gh=result.gh;final.ga=result.ga;if(final.gh===final.ga){const pens=copaPenaltyShootout();final.pensH=pens.home;final.pensA=pens.away;final.winner=pens.home>pens.away?final.h:final.a;}else final.winner=final.gh>final.ga?final.h:final.a;final.played=true;}
+  tournament.winner=final.winner;tournament.stage="finished";
+  if(tournament.winner===S.clubId)addNews({t:"Campeão regional!",m:S.clubs[S.clubId].name+" conquistou "+tournament.name+"."});
+ }
+ regional.status="finished";return regional;
+}
 /* ================= LIBERTADORES ================= */
 function startLibertadores(){
   const stA=standings('A');
@@ -1967,6 +2011,10 @@ function simulateSeason(){
     if(R+1===10&&!S.transferWindow)openTransferWindow('mid');
     if(R+1===35&&S.transferWindow!=='end')openTransferWindow('end');
     if(S.fired) break;
+  }
+  if(!S.fired){
+    if(!S.regionais||S.regionais.season!==S.season)startRegionais();
+    simulateFullRegionais();
   }
   if(!S.fired){
     if(!S.copaBrasil)startCopaBrasil();
@@ -2194,7 +2242,8 @@ function newSeason(){
   if(relA.includes(S.clubId)) addNews({t:'Rebaixamento',m:'Seu clube caiu para a Série B.'});
   if(promB.includes(S.clubId)) addNews({t:'Promoção!',m:'Seu clube subiu para a Série A.'});
   // Reset
-  S.season++;if(S.manager)S.manager.careerYears=(Number(S.manager.careerYears)||0)+1;S.roundA=0;S.roundB=0;S.lastMatch=null;S.copaBrasil=null;S.libertadores=null;
+  S.season++;if(S.manager)S.manager.careerYears=(Number(S.manager.careerYears)||0)+1;S.roundA=0;S.roundB=0;S.lastMatch=null;S.copaBrasil=null;S.libertadores=null;S.regionais=null;
+  S.youthAcademy={season:S.season+1,status:'available',prospect:null,history:(S.youthAcademy?.history||[]).slice(-12)};
   renewExpiredSponsors();
   UI.comp=S.clubs[S.clubId].div;
   S.fired=false;S.transferWindow=null;S.transferTargets=[];S.incomingOffers=[];
@@ -2205,6 +2254,7 @@ function newSeason(){
     else if(S.clubs[k].div==='B')bIds.push(k);
   }
   S.fixturesA=makeFixtures(aIds);S.fixturesB=makeFixtures(bIds);
+  startRegionais();
   addNews({t:`Temporada ${S.season} começou`,m:'Nova chance.'});
   save();UI.screen='hub';render();
 }
