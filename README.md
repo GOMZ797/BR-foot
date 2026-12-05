@@ -6,6 +6,12 @@ Simulador de gestão de futebol brasileiro em HTML/JavaScript, atualmente na rel
 
 Abra `index.html` em um navegador moderno. O jogo é executado localmente, sem servidor e sem dependências de runtime.
 
+## Continuidade entre chats
+
+Para retomar o desenvolvimento em qualquer conversa, comece por [CONTINUITY.md](CONTINUITY.md). Ele reúne o estado confirmado, decisões, regras do produto, trabalho em andamento e a próxima tarefa. As instruções gerais estão em [AGENTS.md](AGENTS.md), com a visão em [docs/PRODUCT_VISION.md](docs/PRODUCT_VISION.md) e o roadmap em [docs/ROADMAP.md](docs/ROADMAP.md).
+
+**Prompt de retomada:** "Leia o CONTINUITY.md deste repositório, confira o estado atual do GitHub e continue da próxima ação registrada. Atualize a continuidade ao encerrar."
+
 ## Estrutura
 
 - `index.html`: versão jogável e distribuível, com o código incorporado.
