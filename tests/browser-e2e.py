@@ -83,6 +83,8 @@ ck('youth_promoted',ev(f"S.youthAcademy.status==='promoted' && S.clubs[S.clubId]
 # Strategy controls: change formation and mentality
 try:
  ev("go('tactics');void 0")
+ ck('tactical_presets_visible',all(x in body().upper() for x in ['DEFENSIVA','EQUILIBRADA','OFENSIVA']),body()[:180])
+ ck('tactical_advanced_collapsed',ev("!!document.querySelector('details') && !document.querySelector('details').open") is True,body()[:120])
  oldform=ev('S.clubs[S.clubId].formation')
  target='4-4-2' if oldform!='4-4-2' else '5-3-2'
  click(f'button[onclick="setForm(\\\'{target}\\\')"]')
