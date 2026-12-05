@@ -177,11 +177,16 @@ except Exception as e:ck('save_load_flow',False,str(e))
 # Live: real controls, tactical changes, substitution, halftime and final whistle
 try:
  ev("go('hub');void 0");click('button[onclick="doMatch()"]');time.sleep(.1)
- ck('live_ui_started','Pauser' in body() or 'Pausar' in body(),body()[:180])
+ ck('live_ui_started','Pausar' in body(),body()[:180])
+ ck('live_possession_visible','POSSE DA BOLA' in body(),body()[:250])
+ ck('live_possession_identifies_player',ev("!!LV.possessionPlayerName && document.getElementById('livePossession').innerText.includes(LV.possessionPlayerName)") is True,body()[:250])
+ ck('slower_default_speed',ev('LV.speed===0.5') is True,ev('LV.speed'))
  click('button[onclick="toggleLive()"]')
  click('button[onclick="setSpeed(4)"]')
  ev("setLiveTab('tactics');void 0")
  ck('live_tactics_tab',ev("UI.liveTab==='tactics' && document.querySelector('h3') && document.body.innerText.toUpperCase().includes('SUBSTITUIÇÕES') && document.body.innerText.toUpperCase().includes('FORMAÇÃO ·')") is True,body()[:200])
+ ck('starter_reserve_labels','TITULARES EM CAMPO' in body() and 'TITULARES' in body(),body()[:220])
+ ck('formation_touch_targets',ev("[...document.querySelectorAll('.live-formation-grid button')].length>0 && [...document.querySelectorAll('.live-formation-grid button')].every(b=>b.getBoundingClientRect().height>=48)") is True,ev("[...document.querySelectorAll('.live-formation-grid button')].map(b=>b.getBoundingClientRect().height)"))
  oldLiveForm=ev("LV[LV.h===S.clubId?'hFormation':'aFormation']")
  liveTarget='4-4-2' if oldLiveForm!='4-4-2' else '5-3-2'
  click(f'button[onclick="setLiveFormation(\\\'{liveTarget}\\\')"]')
