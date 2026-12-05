@@ -2537,8 +2537,8 @@ function newSeason(){
   if(relA.includes(S.clubId)) addNews({t:'Rebaixamento',m:'Seu clube caiu para a Série B.'});
   if(promB.includes(S.clubId)) addNews({t:'Promoção!',m:'Seu clube subiu para a Série A.'});
   // Reset
+  rolloverYouthAcademy((Number(S.season)||2026)+1);
   S.season++;if(S.manager)S.manager.careerYears=(Number(S.manager.careerYears)||0)+1;S.roundA=0;S.roundB=0;S.lastMatch=null;S.copaBrasil=null;S.libertadores=null;S.regionais=null;
-  rolloverYouthAcademy(S.season);
   renewExpiredSponsors();
   UI.comp=S.clubs[S.clubId].div;
   S.fired=false;S.transferWindow=null;S.transferTargets=[];S.incomingOffers=[];
