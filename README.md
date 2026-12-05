@@ -3,10 +3,10 @@
 Jogo de carreira e gestão de futebol brasileiro em um único HTML. Versão estável declarada: **v13.0.0**.
 
 ## Jogar
-- **Abrir no navegador:** [BR Foot (prévia HTML)](https://htmlpreview.github.io/?https://github.com/GOMZ797/BR-foot/blob/feature/lineup-suggestion-and-fatigue-alerts/index.html).
-- Ver código e baixar: [index.html no GitHub](https://github.com/GOMZ797/BR-foot/blob/feature/lineup-suggestion-and-fatigue-alerts/index.html). No GitHub, use **Raw** para acessar o arquivo.
-- No iPhone, abra a prévia pelo Safari normal. A prévia usa serviço externo; não informe dados pessoais e exporte o save JSON com frequência. Os dados ficam vinculados à origem do navegador.
-- Para uso contínuo, prefira hospedagem HTTPS estável própria. A persistência local depende das regras do Safari e do modo de abertura; `file://` pode se comportar diferente.
+- **Abertura no navegador: pendente.** O link de prévia HTML externo não consegue acessar o repositório privado, por isso pode exibir tela branca.
+- O link do GitHub permite visualizar o código, mas não executa o jogo como uma página hospedada.
+- Não tornar o repositório público nem publicar o HTML em outro local sem autorização explícita.
+- Próximo passo: preparar uma distribuição HTML acessível sem expor o repositório privado, ou pedir autorização para publicar somente uma cópia do arquivo de jogo em hospedagem separada.
 
 ## Conteúdo
 Brasileirão A/B, Copa do Brasil, Libertadores simplificada, cinco regionais, mercado, finanças, diretoria, base de jovens, partidas ao vivo e carreira longa.
