@@ -59,7 +59,7 @@ function checkCareer(division,index){
   assert(A.scrCopaBrasil().includes(S.clubs[finished.winner].name),'tela final não mostra o campeão');
   const legacy=JSON.parse(JSON.stringify(A.getS()));
   delete legacy.copaBrasil;
-  legacy.v=12;
+  legacy.v=13;
   A.migrateSaveData(legacy);
   assert(A.getS().v===14,'migração não atualizou a versão do save para 14');
   assert(A.getS().copaBrasil===null,'save antigo deveria iniciar sem copa em andamento');
@@ -76,5 +76,7 @@ assert(!integrated.fired,'carreira foi encerrada durante o teste de simulação'
 assert(integrated.fixturesA.every(m=>m.played)&&integrated.fixturesB.every(m=>m.played),'simulação da temporada não concluiu as ligas');
 assert(integrated.copaBrasil&&integrated.copaBrasil.stage==='finished','simular temporada inteira não concluiu a Copa do Brasil');
 assert(integrated.copaBrasil.rounds.reduce((n,r)=>n+r.fixtures.length,0)===39,'integração da copa não concluiu os 39 confrontos');
+assert(integrated.regionais&&integrated.regionais.status==='finished','simular temporada inteira não concluiu os regionais');
+assert(integrated.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0)===218,'simulação integrada não concluiu as 218 partidas regionais');
 const results=[careerA,careerB,{integration:'simulateSeason',leagueFixtures:760,copaMatches:39,copaWinner:integrated.copaBrasil.winner}];
 console.log(JSON.stringify({ok:true,careers:results.length,results},null,2));
