@@ -2567,7 +2567,7 @@ function scrHub(){
   return '<div class="hero-club"><div class="hero-row">'+badge(me.id,false,true)+'<div style="flex:1;min-width:0"><div class="club-name">'+esc(me.name)+'</div>'+
     '<div class="club-meta">'+(me.div==='A'?'Série A':'Série B')+' · Temporada '+S.season+' · '+esc(S.managerName||'Treinador')+'</div></div>'+
     '<div class="hero-money"><small>CAIXA</small>'+fmtM(me.money)+'</div></div></div>'+
-    '<div class="hub-section-title">Painel do clube</div>'+matchCard+
+    '<div class="hub-section-title">PAINEL DO CLUBE</div>'+matchCard+
     '<div class="hub-metrics"><div class="metric"><b>'+pos+'º</b><span>Posição</span></div>'+
     '<div class="metric"><b>'+(st.find(x=>x.id===me.id)?.pts||0)+'</b><span>Pontos</span></div>'+
     '<div class="metric"><b>'+me.morale+'</b><span>Moral</span></div></div>'+
