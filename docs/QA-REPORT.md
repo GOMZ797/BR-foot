@@ -1,61 +1,59 @@
-# Relatório de qualidade: Brasil Manager 26 v10
+# Relatório de qualidade: Brasil Manager 26 v11
 
-**Data da auditoria:** 05/12/2026
-**Versão auditada:** v11.0.0
-**Versão interna do save:** `v = 13`
-**Arquivo jogável:** `index.html`
+**Data da auditoria:** 05/12/2026  
+**Versão auditada:** v11.0.0 (com correção de integridade do save)  
+**Versão interna do save:** `v = 13`  
+**Arquivo jogável:** `index.html`  
+**Commit validado:** `0da7fe942706488d293ebe295cc399690352e8b7`
 
 ## Resultado executivo
 
-A bateria completa `npm test` da v11.0.0 foi executada no GitHub Actions e terminou com sucesso. Além das regressões existentes, os testes novos concluíram a Copa do Brasil em carreiras de Série A e Série B e validaram a integração com a ação de simular uma temporada inteira. O teste visual de navegador descrito abaixo foi executado na v10; o roteiro foi atualizado para cobrir a Copa do Brasil na v11, mas ainda precisa ser reexecutado em Chromium.
+A bateria completa `npm test`, o E2E em Chrome headless e o conjunto repetido de stress/pain tests foram executados no GitHub Actions e terminaram com sucesso no commit acima.
+
+O E2E concluiu **62 de 62 verificações**, sem falhas, exceções JavaScript ou erros de console. O roteiro percorreu criação de carreira, telas principais, Copa do Brasil, táticas, mercado, empréstimo, troca de divisão, exportação/importação de save, partida ao vivo, intervalo, segundo tempo, apito final, temporada completa e início da temporada seguinte.
+
+Durante a auditoria, o teste identificou um defeito real: a inicialização financeira rebaixava o campo de versão do save para 12 depois de uma nova carreira criada na versão 13. Foram removidas as duas atribuições que causavam esse rebaixamento. A exportação passou a registrar `v = 13`; a importação, a rejeição de JSON inválido e a integridade entre `src/game.js` e o script embutido em `index.html` passaram.
 
 ## Cobertura executada
 
 | Área | Resultado |
 |---|---:|
-| Regressão multi-carreira | 15 temporadas completas, 11.400 partidas |
-| Carreiras longas | 20 temporadas em duas carreiras de 10 anos, 15.200 partidas |
-| Partidas controladas ao vivo | 100 partidas, 1.414 finalizações, 260 gols, 31 substituições |
-| Personalidade de jogador | 1.000.000 avaliações de comportamento |
-| Compatibilidade treinador-clube | 1.000.000 avaliações |
-| Matriz de clubes | 40 pontos de partida (20 Série A + 20 Série B) |
-| Copa do Brasil | 3 execuções: duas copas completas (Série A e B) e uma integração com simulação de temporada; 39 partidas por copa |
+| Suíte funcional `npm test` | Aprovada |
+| E2E em Chrome headless | 62/62 verificações aprovadas |
+| Responsividade mobile | 390 px, sem overflow horizontal |
+| Responsividade desktop | 1440 px, sem overflow horizontal |
+| Exceções JavaScript / erros de console | 0 / 0 |
+| Simulação de temporada no navegador | 760 jogos das ligas concluídos; Copa integrada |
+| Transição de temporada | 2026 → 2027; 380 jogos gerados em cada divisão |
+| Carreiras longas no stress adicional | 3 execuções do teste; cada execução cobriu 20 temporadas e 15.200 partidas |
+| Copa do Brasil no stress adicional | 2 execuções extras; cada uma completou 39 partidas |
+| Regressão no stress adicional | 15 temporadas, 11.400 partidas e 1 milhão de ciclos de comportamento + 1 milhão de avaliações de compatibilidade |
+| Sistema financeiro no stress adicional | 36 meses para 60 clubes; amortização, inadimplência e Transfer Ban |
+| Copa do Brasil na suíte funcional | Série A, Série B e integração com simulação de temporada |
 | Migração de saves | 9 snapshots históricos, v2 a v9 |
-| Motor de cenários | 120 meses; 40 eventos; 11 tipos distintos; determinismo e cooldown verificados |
-| Sistema financeiro | 36 meses para 60 clubes; amortização, inadimplência e Transfer Ban verificados |
-| Navegador ponta a ponta | 59 verificações aprovadas na v10; roteiro v11 atualizado, execução pendente |
+| Integridade do código | `index.html` sincronizado com `src/game.js` |
 
-## Detalhes relevantes
+## Fluxos de navegador cobertos
 
-- As carreiras longas preservaram 20 clubes na Série A e 20 na Série B, saves válidos, limites de histórico e continuidade de evolução/mercado de treinadores.
-- A bateria de partidas ao vivo validou placar, minutos de atletas, finalizações, gols e substituições.
-- A matriz de 40 clubes verificou criação de carreira, elenco, IDs de jogadores, personalidades, contratos, treinador, projeto, finanças e calendário.
-- A Copa do Brasil usa uma regra interna simplificada: 16 equipes na preliminar, 24 com entrada direta na fase de 32, mata-mata em jogo único e pênaltis em caso de empate. O teste da competição verifica os 40 inscritos, chaveamento completo, campeão, histórico e migração de saves.
-- O teste de integração simulou os 760 jogos das duas ligas e concluiu automaticamente os 39 confrontos da Copa do Brasil em uma carreira da Série B.
-- Os nove arquivos históricos migraram para o modelo atual com projetos, perfil do treinador, gestor e sistema financeiro inicializados.
-- O motor de cenários foi verificado quanto à idempotência mensal, determinismo, cooldown, limite de histórico e limites de atributos.
-- O sistema financeiro foi verificado com amortização de empréstimo, 2 meses de inadimplência aplicando Transfer Ban e bloqueio de contratação durante a sanção.
-- O E2E da v10 foi realizado no Chromium headless em larguras de 390 px e 1440 px. Não houve overflow horizontal, exceções JavaScript ou erros de console. O roteiro agora também cobre a tela e o sorteio da Copa do Brasil, mas essa nova parte ainda não foi executada em Chromium.
-- A simulação da temporada completa no Chromium terminou em aproximadamente 0,4 s neste ambiente de teste. Esse número é referência deste ambiente, não promessa de desempenho em todo celular/computador.
-- O teste de regressão levou aproximadamente 25 s; o conjunto de partidas ao vivo, aproximadamente 3 s; as migrações históricas, menos de 1 s, no ambiente auditado.
+- Criação de carreira na Série A com Flamengo.
+- Abertura das telas de elenco, mercado, tabela, calendário, save, finanças, tática, diretoria, notícias e Libertadores.
+- Entrada na Copa do Brasil, com 40 inscritos, 8 jogos preliminares e 24 clubes com vaga direta.
+- Mudança de formação e mentalidade.
+- Navegação pelas abas do mercado.
+- Contratação de empréstimo e verificação do aumento de caixa.
+- Alternância entre Série A e Série B na tabela.
+- Exportação de save com versão interna 13, importação de volta e rejeição de JSON inválido sem perda do estado ativo.
+- Partida ao vivo com mudança tática, substituição, controle de mentalidade, estatísticas, intervalo, segundo tempo e apito final.
+- Simulação da temporada completa e geração dos calendários da temporada seguinte.
+- Verificação de layout em viewport mobile de 390 px e desktop de 1440 px.
 
-## Limites e ressalvas
+## Observações e limites
 
-- Nenhum teste prova ausência absoluta de bugs. A aprovação vale para os fluxos, estados, seeds e invariantes cobertos por esta bateria.
-- O navegador foi executado em Chromium headless neste ambiente; ainda falta validação manual em aparelhos físicos iOS/Android e navegadores diferentes.
-- O teste de 60 temporadas em um único processo ultrapassou o limite de execução do ambiente e não foi contado como aprovado. Em substituição, foram concluídas duas carreiras contínuas de 10 temporadas e a bateria multi-carreira de 15 temporadas.
-- O teste automatizado de partidas ao vivo verifica o motor e as transições de estado; a experiência visual e a responsividade precisam continuar recebendo teste manual em dispositivos reais.
+- O E2E usa Chrome headless em ambiente Linux. Ainda falta validação manual em aparelhos físicos iOS/Android e em outros navegadores.
+- O teste automatizado cobre fluxos e invariantes definidos, não prova ausência absoluta de bugs.
+- O teste de 60 temporadas em um único processo excedeu o limite de execução do ambiente em uma auditoria anterior. Como alternativa, foram concluídas carreiras contínuas de 10 anos, repetidas três vezes nesta bateria adicional.
+- Tempos medidos em CI representam o runner do GitHub e não são garantia de desempenho em todo celular ou computador.
 
 ## Integridade dos arquivos
 
-`index.html` contém um único bloco JavaScript e ele deve corresponder byte a byte, após remoção de espaços nas extremidades, com `src/game.js`. A validação de integridade está incluída no Quality Gate da v11.
-
-### Medições locais adicionais
-
-- Duas carreiras independentes de 10 temporadas: 15.200 partidas em 15,30 s, pico de memória do processo de aproximadamente 112 MB.
-- Regressão de 15 temporadas: 25,15 s, pico de aproximadamente 114 MB.
-- 100 partidas ao vivo no motor: 3,11 s, pico de aproximadamente 79 MB.
-- Matriz de 40 clubes: 1,54 s, pico de aproximadamente 96 MB.
-- Nove migrações históricas: 0,43 s, pico de aproximadamente 70 MB.
-
-Essas medições descrevem este ambiente de execução e servem para comparar versões futuras sob a mesma bateria.
+O Quality Gate executa `node --check src/game.js` e compara o conteúdo do JavaScript embutido em `index.html` com `src/game.js`. A verificação passou no commit validado.
