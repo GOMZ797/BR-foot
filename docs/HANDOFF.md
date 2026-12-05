@@ -20,13 +20,11 @@ A revisão mobile considerou:
 - Botões, abas e controles secundários com altura mínima de 44px.
 - Espaço inferior para a navegação fixa não encobrir conteúdo.
 
-A última versão jogável da branch pode ser aberta em navegador:
-https://htmlpreview.github.io/?https://github.com/GOMZ797/BR-foot/blob/feature/lineup-suggestion-and-fatigue-alerts/index.html
+A versão HTML está íntegra no repositório, mas **a distribuição para jogar ainda não está resolvida**.
 
-Código-fonte e opção Raw/baixar:
-https://github.com/GOMZ797/BR-foot/blob/feature/lineup-suggestion-and-fatigue-alerts/index.html
+O link htmlpreview.github.io usado na tentativa anterior pode apresentar tela branca porque o serviço externo não tem acesso ao repositório privado. O link github.com/blob exibe código, não executa o jogo. Não classificar a versão como jogável até entregar um endereço de hospedagem executável ou um arquivo HTML que o usuário consiga abrir no Safari.
 
-A prévia usa um serviço externo. Não inserir dados pessoais nela; exportar backups JSON. Para persistência de longo prazo, publicar o HTML em uma origem HTTPS própria e estável.
+Não tornar o repositório público nem copiar o HTML para hospedagem pública sem autorização explícita do usuário. Próximo passo: definir distribuição privada segura ou obter autorização para publicar apenas uma cópia do HTML, sem abrir o repositório-fonte.
 
 ## Correções encontradas durante a auditoria
 - A tela Elenco agora identifica um XI salvo mesmo quando o treinador muda a formação; mostra mensagem explícita e seleção segura.
