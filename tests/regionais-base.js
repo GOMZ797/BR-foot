@@ -5,7 +5,7 @@ src=src.slice(0,src.indexOf('function bootGame(){'));
 src+=`
 globalThis.__api={
  newGame,startRegionais,simulateFullRegionais,regionalStandings,ensureYouthAcademy,rolloverYouthAcademy,
- revealYouthProspect,promoteYouthProspect,dismissYouthProspect,newSeason,
+ revealYouthProspect,promoteYouthProspect,dismissYouthProspect,newSeason,simulateSeason,
  validSaveData,migrateSaveData,getS:()=>S,scrRegionais,scrAcademy
 };`;
 let seed=3141592653;
@@ -15,7 +15,7 @@ const ctx={console,Math:mockMath,Date,JSON,Intl,URL,Blob:class{},FileReader:clas
  alert(){},confirm(){return true},setTimeout,clearTimeout,requestAnimationFrame:()=>1,cancelAnimationFrame(){},
  document:{querySelector:()=>null,getElementById:()=>null,createElement:()=>({}),body:{appendChild(){}}},
  localStorage:{setItem(){},getItem(){return null},removeItem(){}},window:undefined};
-vm.createContext(ctx);vm.runInContext(src,ctx,{timeout:30000});ctx.render=()=>{};
+vm.createContext(ctx);vm.runInContext(src,ctx,{timeout:30000});ctx.render=()=>{};ctx.updateBoardAfter=()=>{};
 const A=ctx.__api;
 function assert(ok,message){if(!ok)throw new Error(message);}
 function checkRegionals(division,index){
@@ -100,6 +100,18 @@ assert(S.v===14,'migração não atualizou save para v14');
 assert(S.regionais&&S.regionais.season===S.season&&S.regionais.tournaments.length===5,'migração não criou regionais');
 assert(S.youthAcademy&&S.youthAcademy.season===S.season&&S.youthAcademy.status==='available','migração não criou base anual');
 assert(A.validSaveData(S),'save migrado inválido');
+
+A.newGame(0,'B','Temporada integrada QA');
+A.simulateSeason();S=A.getS();
+assert(!S.fired,'carreira encerrada durante a temporada integrada');
+assert(S.fixturesA.every(m=>m.played)&&S.fixturesB.every(m=>m.played),'Brasileirão incompleto na simulação integrada');
+assert(S.regionais&&S.regionais.status==='finished','simulateSeason não concluiu os regionais');
+assert(S.regionais.tournaments.every(t=>t.stage==='finished'&&t.winner&&t.final?.played),'algum regional não definiu campeão na simulação integrada');
+const integratedRegionalMatches=S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+(t.final?.played?1:0),0);
+assert(integratedRegionalMatches===218,'simulação integrada não concluiu as 218 partidas regionais');
+assert(S.copaBrasil&&S.copaBrasil.stage==='finished','Copa do Brasil não concluiu na simulação integrada');
+const integratedCupMatches=S.copaBrasil.rounds.reduce((n,r)=>n+r.fixtures.length,0);
+assert(integratedCupMatches===39,'Copa do Brasil não concluiu os 39 jogos');
 console.log(JSON.stringify({ok:true,regionalCareers:[regionA,regionB],youth:{ageRange:[16,18],promoted:true,dismissed:true,annualReset:true,history:S.youthAcademy.history.length},migration:{from:13,to:S.v,regionals:true,academy:true}},null,2));
 }
 testFile();
