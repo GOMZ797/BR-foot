@@ -6,8 +6,8 @@
 
 - [x] Registrar visão e regras de produto.
 - [x] Criar ponto único de continuidade para chats/agentes.
-- [x] Corrigir desempate no mata-mata da Libertadores (implementado na branch; depende de Quality Gate e merge).
-- [x] Presets táticos casuais com ajuste fino recolhido (implementado na branch; depende de Quality Gate e merge).
+- [~] Corrigir desempate no mata-mata da Libertadores (PR #5 aberto; aguardando Quality Gate).
+- [~] Presets táticos casuais com ajuste fino recolhido (PR #5 aberto; aguardando Quality Gate).
 - [ ] Quality Gate e PR concluídos.
 
 ## Fase 1 | Calendário único (prioridade principal proposta)
