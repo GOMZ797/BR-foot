@@ -51,6 +51,8 @@ jobs:
           done
           cat /tmp/chrome.log
           exit 1
+      - name: Validate browser test syntax
+        run: python -m py_compile tests/browser-e2e.py
       - name: Run full browser E2E flow
         run: npm run test:browser
       - name: Upload browser screenshot
@@ -93,3 +95,4 @@ jobs:
         run: |
           MATCH_STRESS_SEED=0xCAFE2026 npm run test:match-stress
           MATCH_STRESS_SEED=0xD1CE2026 npm run test:match-stress
+          MATRIX_SEED=0x1A0F007 npm run test:combination-matrix
