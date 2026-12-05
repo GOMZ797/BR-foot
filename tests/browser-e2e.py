@@ -1,0 +1,167 @@
+import requests, websocket, json, time, itertools
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+html=(ROOT/'index.html').read_text(encoding='utf-8')
+version=requests.get('http://127.0.0.1:9222/json/version').json()
+browser=websocket.create_connection(version['webSocketDebuggerUrl'],timeout=10,suppress_origin=True)
+browser.send(json.dumps({'id':1,'method':'Target.createTarget','params':{'url':'about:blank'}}))
+while True:
+ msg=json.loads(browser.recv())
+ if msg.get('id')==1:
+  target_id=msg['result']['targetId'];break
+browser.close()
+page=next(x for x in requests.get('http://127.0.0.1:9222/json/list').json() if x['id']==target_id)
+ws=websocket.create_connection(page['webSocketDebuggerUrl'],timeout=10,suppress_origin=True)
+seq=itertools.count(1); events=[]
+def cmd(method,params=None,timeout=20):
+ i=next(seq);ws.send(json.dumps({'id':i,'method':method,'params':params or {}}));end=time.time()+timeout
+ while time.time()<end:
+  msg=json.loads(ws.recv())
+  if 'method' in msg:
+   if msg['method'] in ('Runtime.exceptionThrown','Runtime.consoleAPICalled','Log.entryAdded','Page.loadEventFired'):
+    events.append(msg)
+   continue
+  if msg.get('id')==i:
+   if 'error' in msg:raise RuntimeError(msg['error'])
+   return msg.get('result',{})
+ raise TimeoutError(method)
+def ev(expr,timeout=20):
+ r=cmd('Runtime.evaluate',{'expression':expr,'returnByValue':True,'awaitPromise':True,'userGesture':True},timeout)
+ if r.get('exceptionDetails'):raise RuntimeError(r['exceptionDetails'])
+ return r.get('result',{}).get('value')
+def click(sel):return ev(f"(()=>{{const e=document.querySelector({json.dumps(sel)});if(!e)throw new Error('missing selector: '+{json.dumps(sel)});e.click();return e.innerText.slice(0,100)}})()")
+def body():return ev('document.body.innerText') or ''
+def noerr():return 'O jogo encontrou um erro' not in body()
+checks=[]
+def ck(name,ok,detail=''):
+ checks.append({'name':name,'ok':bool(ok),'detail':str(detail)[:180]})
+ if not ok: print('FAIL',name,detail)
+cmd('Runtime.enable');cmd('Log.enable');cmd('Page.enable');cmd('Emulation.setDeviceMetricsOverride',{'width':390,'height':844,'deviceScaleFactor':1,'mobile':True})
+cmd('Page.navigate',{'url':'about:blank'});time.sleep(.2)
+shim="Object.defineProperty(window,'localStorage',{configurable:true,value:(()=>{let d={};return {getItem:k=>Object.prototype.hasOwnProperty.call(d,k)?d[k]:null,setItem:(k,v)=>d[k]=String(v),removeItem:k=>delete d[k],clear:()=>d={}}})()});window.__alerts=[];window.alert=(m)=>window.__alerts.push(String(m));window.confirm=()=>true;window.requestAnimationFrame=(cb)=>{window.__rafN=(window.__rafN||0)+1;return window.__rafN};window.cancelAnimationFrame=()=>{};"
+ev(shim+'void 0');ev('document.open();document.write('+json.dumps(html,ensure_ascii=False)+');document.close();',25);time.sleep(.4)
+ck('menu_initial','BRASIL MANAGER 26' in body(),body()[:150])
+# start career via actual controls
+click('button[onclick="startSetup()"]');ck('setup_step1','PASSO 1 DE 3' in body(),body()[:120])
+click('button[onclick="chooseDivision(\'A\')"]');ck('setup_step2','PASSO 2 DE 3' in body() and 'Flamengo' in body(),body()[:150])
+click('[onclick="chooseClub(0)"]');ck('setup_step3','PASSO 3 DE 3' in body(),body()[:120])
+click('button[onclick="beginCareer()"]');time.sleep(.2);ck('career_creation','PAINEL DO CLUBE' in body() and 'Flamengo' in body(),body()[:250]);ck('career_no_error',noerr())
+# Mobile width at dashboard
+m=ev('({w:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,app:document.getElementById("app").getBoundingClientRect().width})')
+ck('mobile_no_overflow',m['doc']<=m['w']+1 and m['body']<=m['w']+1,m)
+# Core pages
+for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Série A'),('fixtures','CALENDÁRIO'),('save','SALVAR'),('finance','CAIXA E PROJEÇÃO ANUAL'),('tactics','FORMAÇÃO PADRÃO'),('board','DIRETORIA'),('news','NOTÍCIAS'),('libertadores','LIBERTADORES')]:
+ try:
+  ev(f"go('{screen}');void 0"); txt=body();ck('screen_'+screen,needle.lower() in txt.lower(),txt[:140]);ck('no_error_'+screen,noerr())
+ except Exception as e:ck('screen_'+screen,False,str(e))
+# Strategy controls: change formation and mentality
+try:
+ ev("go('tactics');void 0")
+ oldform=ev('S.clubs[S.clubId].formation')
+ target='4-4-2' if oldform!='4-4-2' else '5-3-2'
+ click(f'button[onclick="setForm(\\\'{target}\\\')"]')
+ ck('formation_change',ev('S.clubs[S.clubId].formation')==target,ev('S.clubs[S.clubId].formation'))
+ ev("document.querySelector('input[type=range]').value='37';document.querySelector('input[type=range]').dispatchEvent(new Event('input',{bubbles:true}));void 0")
+ ck('mentality_change',abs(ev('S.clubs[S.clubId].mentality')-.37)<.001,ev('S.clubs[S.clubId].mentality'))
+except Exception as e:ck('tactical_controls',False,str(e))
+# Market tabs
+try:
+ ev("go('transfers');void 0")
+ for tab in ['free','contracts','offers','targets']:
+  click(f'button[onclick="setTransTab(\\\'{tab}\\\')"]')
+  ck('market_tab_'+tab,not err_screen if False else noerr(),body()[:100])
+except Exception as e:ck('market_tabs',False,str(e))
+# Financial loan action, if credit is offered
+try:
+ ev("go('finance');void 0")
+ loans=ev('[...document.querySelectorAll("button[onclick^=\\\"takeLoan(\\\"]")].map(x=>x.getAttribute("onclick"))')
+ ck('finance_loan_offers_available',len(loans)>0,loans)
+ if loans:
+  before=ev('S.clubs[S.clubId].money'); click('button[onclick^="takeLoan("]');after=ev('S.clubs[S.clubId].money')
+  ck('loan_contract_increases_cash',after>before,{'before':before,'after':after})
+except Exception as e:ck('loan_flow',False,str(e))
+# Table competition toggle
+try:
+ ev("go('table');void 0");click('button[onclick="setComp(\'B\')"]')
+ ck('table_division_switch','Série B' in body(),body()[:100]);
+except Exception as e:ck('table_switch',False,str(e))
+# Save export and load, reject invalid JSON
+try:
+ ev("go('save');void 0");click('button[onclick="genSaveJSON()"]')
+ sv=ev("document.getElementById('saveTxt').value")
+ obj=json.loads(sv);ck('json_export_valid',obj.get('v')==12 and ev('validSaveData('+json.dumps(sv)+')') if False else (obj.get('v')==12 and ev('validSaveData(JSON.parse(document.getElementById(\"saveTxt\").value))') is True and obj.get('season')==2026),{'len':len(sv),'version':obj.get('version')})
+ ev("document.getElementById('loadTxt').value=document.getElementById('saveTxt').value;void 0");click('button[onclick="doLoad()"]')
+ ck('json_import_roundtrip','PAINEL DO CLUBE' in body() and noerr(),body()[:100])
+ ev("go('save');document.getElementById('loadTxt').value='{invalid';void 0");click('button[onclick="doLoad()"]')
+ ck('bad_json_rejected','JSON inválido' in ev('window.__alerts.join(" | ")'),ev('window.__alerts.join(" | ")'))
+ ck('state_preserved_after_bad_json','Flamengo' in body() and noerr(),body()[:100])
+except Exception as e:ck('save_load_flow',False,str(e))
+# Live: real controls, tactical changes, substitution, halftime and final whistle
+try:
+ ev("go('hub');void 0");click('button[onclick="doMatch()"]');time.sleep(.1)
+ ck('live_ui_started','Pauser' in body() or 'Pausar' in body(),body()[:180])
+ click('button[onclick="toggleLive()"]')
+ click('button[onclick="setSpeed(4)"]')
+ ev("setLiveTab('tactics');void 0")
+ ck('live_tactics_tab',ev("UI.liveTab==='tactics' && document.querySelector('h3') && document.body.innerText.toUpperCase().includes('SUBSTITUIÇÕES') && document.body.innerText.toUpperCase().includes('FORMAÇÃO ·')") is True,body()[:200])
+ oldLiveForm=ev("LV[LV.h===S.clubId?'hFormation':'aFormation']")
+ liveTarget='4-4-2' if oldLiveForm!='4-4-2' else '5-3-2'
+ click(f'button[onclick="setLiveFormation(\\\'{liveTarget}\\\')"]')
+ ck('live_formation_change',ev("LV[LV.h===S.clubId?'hFormation':'aFormation']")==liveTarget,liveTarget)
+ # Choose a non-goalkeeper to leave and a reserve to enter.
+ outs=ev('[...document.querySelectorAll("[onclick^=\\\"pickOut(\\\"]")].map(e=>e.getAttribute("onclick"))')
+ ck('substitution_candidates',len(outs)>0,outs[:2])
+ if outs:
+  click('[onclick^="pickOut("]')
+  ins=ev('[...document.querySelectorAll("[onclick^=\\\"pickIn(\\\"]")].map(e=>e.getAttribute("onclick"))')
+  ck('substitution_bench',len(ins)>0,ins[:2])
+  if ins: click('[onclick^="pickIn("]')
+  side='h' if ev('LV.h===S.clubId') else 'a'
+  ck('substitution_executed',ev(f'LV.{side}SubsLeft')==4,ev(f'LV.{side}SubsLeft'))
+ # Validate range update and stats tab
+ ev("document.getElementById('liveMentalityRange').value='55';document.getElementById('liveMentalityRange').dispatchEvent(new Event('input',{bubbles:true}));void 0")
+ ck('live_mentality_control',abs(ev("LV[LV.h===S.clubId?'hMentality':'aMentality']")-.55)<.01,ev("LV[LV.h===S.clubId?'hMentality':'aMentality']"))
+ ev("setLiveTab('stats');void 0")
+ ck('live_stats_tab','Finalizações' in body() and 'Posse' in body(),body()[:180])
+ # Run first half by ticking liveLoop with a fake 100 ms frame and 4x speed.
+ ev("LV.playing=true;LV.halftime=false;LV.secondHalf=false;LV.speed=4;LV.lastTime=0;LV.rafId=1;for(let i=1;i<300&&!LV.halftime;i++)liveLoop(i*100);void 0",15)
+ ck('halftime_reached',ev('!!LV&&LV.halftime') is True,body()[:200])
+ ck('halftime_ui','INTERVALO' in body() and 'Começar 2º tempo' in body(),body()[:250])
+ click('button[onclick="startSecondHalf()"]')
+ ck('second_half_started',ev('!!LV&&LV.secondHalf&&!LV.halftime') is True,body()[:150])
+ ev("LV.playing=true;LV.speed=4;LV.lastTime=0;LV.rafId=1;for(let i=1;i<400&&!(!LV);i++){if(!LV)break;liveLoop(i*100);}void 0",15)
+ ck('final_whistle','RESULTADO' in body() or 'NARRAÇÃO' in body(),body()[:250])
+ ck('post_match_valid',noerr(),body()[:250])
+except Exception as e:ck('live_full_workflow',False,str(e))
+# Complete remaining league season through actual game action, preserving board trust for deterministic continuation
+try:
+ ev("if(S){S.boardConfidence=100;S.clubs[S.clubId].memory.boardTrust=100;S.clubs[S.clubId].memory.consecutiveObjectiveMisses=0;}go('hub');void 0")
+ if 'Simular temporada inteira' in body():
+  t0=ev('performance.now()');click('button[onclick="simulateSeason()"]');time.sleep(.2);season_elapsed=ev('performance.now()')-t0
+  ck('full_season_finishes',ev('S.fixturesA.filter(x=>!x.played).length')==0 and ev('S.fixturesB.filter(x=>!x.played).length')==0,{'ms':season_elapsed,'season':ev('S.season'),'lib':ev('S.libertadores?.stage||null'),'fired':ev('S.fired')})
+  ck('season_end_not_error',noerr(),body()[:250])
+  # Force the end-state UI if the user is not in Libertadores or the tournament is finished.
+  ev("go('hub');void 0")
+  if ev("!!document.querySelector('button[onclick=\\\"newSeason()\\\"]')"):
+   click('button[onclick="newSeason()"]')
+   ck('new_season_transition',ev('S.season')==2027 and ev('S.fixturesA.length')==380 and ev('S.fixturesB.length')==380,{'season':ev('S.season'),'fixturesA':ev('S.fixturesA.length'),'fixturesB':ev('S.fixturesB.length')})
+  else: ck('new_season_transition',False,'new season button missing; possible Libertadores flow or fired state')
+ else:ck('full_season_finishes',False,'simulate season action missing')
+except Exception as e:ck('full_season_workflow',False,str(e))
+# Desktop viewport layout
+cmd('Emulation.setDeviceMetricsOverride',{'width':1440,'height':900,'deviceScaleFactor':1,'mobile':False})
+ev("go('hub');void 0")
+d=ev('({w:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,app:document.getElementById("app").getBoundingClientRect().width})')
+ck('desktop_no_horizontal_overflow',d['doc']<=d['w']+1 and d['body']<=d['w']+1,d)
+# Capture actual browser screenshot after game load
+ss=cmd('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})
+shot=ROOT/'tests'/'artifacts'/'dashboard-desktop.png'
+shot.parent.mkdir(parents=True,exist_ok=True)
+shot.write_bytes(__import__('base64').b64decode(ss['data']))
+# runtime errors
+exc=[e for e in events if e['method']=='Runtime.exceptionThrown']
+console_errors=[e for e in events if e['method']=='Runtime.consoleAPICalled' and e.get('params',{}).get('type')=='error']
+ck('no_uncaught_exceptions',len(exc)==0,exc[:2])
+ck('no_console_errors',len(console_errors)==0,console_errors[:2])
+print(json.dumps({'checks':checks,'passed':sum(x['ok'] for x in checks),'failed':sum(not x['ok'] for x in checks),'mobileMetrics':m,'desktopMetrics':d,'runtimeExceptions':len(exc),'consoleErrors':len(console_errors),'alerts':ev('window.__alerts')},ensure_ascii=False))
+ws.close()

@@ -1,46 +1,47 @@
 # Brasil Manager 26
 
-Simulador de gestão de futebol brasileiro, desenvolvido em HTML e JavaScript.
+Simulador de gestão de futebol brasileiro em HTML/JavaScript, atualmente organizado a partir da release **v10**.
 
-## Versão de referência
+## Abrir o jogo
 
-**v10.0.0** · Release de 4 de dezembro de 2026
+Abra `index.html` em um navegador moderno. O jogo é executado localmente, sem servidor e sem dependências de runtime.
 
-O pacote de desenvolvimento inclui:
-- Jogo executável em navegador por meio de `index.html`
-- Espelho do motor em `src/game.js`
-- Testes automatizados de regressão, partidas ao vivo, carreiras longas, clubes, cenários, finanças e migração de saves
-- Histórico de versões anteriores em `archive/`
-- Relatório de auditoria em `docs/QA-REPORT.md`
+## Estrutura
 
-## Rodar localmente
+- `index.html`: versão jogável e distribuível, com o código incorporado.
+- `src/game.js`: espelho legível do JavaScript da versão jogável.
+- `tests/`: testes de regressão, partidas ao vivo, longevidade, clubes, cenários, finanças e migração de saves.
+- `archive/`: versões anteriores preservadas para histórico e testes de compatibilidade.
+- `.github/workflows/quality.yml`: executa automaticamente `npm test` em pushes e pull requests para `main`.
 
-Requer Node.js 22 ou superior.
+`npm run check` verifica sintaxe e garante que o código incorporado em `index.html` é idêntico a `src/game.js`.
+
+## Testes locais
+
+Requer Node.js 22 ou superior:
 
 ```bash
 npm test
 ```
 
-Para abrir o jogo, basta abrir `index.html` em um navegador moderno.
+A bateria inclui simulações completas de temporadas, stress de carreira prolongada, partidas ao vivo, matriz de clubes, migração de saves e testes de finanças/eventos. Os testes usam sementes determinísticas quando apropriado para permitir repetição.
 
-## Qualidade da v10
+### Teste visual de navegador
 
-A auditoria automatizada da release v10 registrou:
-- 59 verificações de navegador aprovadas
-- 15 temporadas completas em regressão
-- Duas carreiras de 10 temporadas
-- 100 partidas controladas ao vivo
-- 9 migrações de saves históricos
-- Testes financeiros por 36 meses para 60 clubes
+O teste de interface usa Chromium com remote debugging na porta `9222` e Python:
 
-Consulte `docs/QA-REPORT.md` para escopo, resultados e limitações. Os testes não provam ausência absoluta de bugs; ainda falta validação manual em aparelhos físicos e navegadores adicionais.
+```bash
+python -m pip install -r requirements-e2e.txt
+chromium --headless --no-sandbox --disable-gpu --remote-debugging-port=9222 --user-data-dir=/tmp/bm26-chrome about:blank
+python tests/browser-e2e.py
+```
 
-## Organização de desenvolvimento
+Esse teste cobre o fluxo de carreira, telas centrais, ações táticas, empréstimo, save/load, partida ao vivo, substituições, intervalo, segundo tempo, fim de temporada e layout móvel/desktop. Ele grava uma captura local em `tests/artifacts/`.
 
-A branch `main` deve permanecer estável. Novas funcionalidades e correções devem entrar em branches próprias, passar pelo conjunto de testes e só então ser integradas.
+## Controle de versões
 
-Não adicionar saves pessoais, dados de navegador, tokens ou credenciais. O projeto não declara licença open-source neste momento.
+`main` deve permanecer sempre estável. Mudanças futuras entram em branches `feature/*` ou `fix/*`, passam pelo Quality Gate e só depois são integradas. Não sobrescrever releases anteriores: criar tags/releases versionadas.
 
-## Status do repositório
+## Privacidade e propriedade
 
-O pacote local v10 já está organizado e versionado. A publicação integral dos arquivos do jogo e da suíte de testes neste repositório ainda está pendente; este README documenta o projeto e a release de referência, mas não significa que os fontes já estejam todos publicados aqui.
+A visibilidade pode permanecer pública durante a importação inicial e ser alterada para privada depois. Não incluir saves pessoais, dados de navegador, tokens ou credenciais. Não foi adicionada licença open-source.
