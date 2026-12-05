@@ -2822,7 +2822,7 @@ function scrTactics(){
     me.mentality<0.2?'Equilibrado':me.mentality<0.6?'Ofensivo':'Muito ofensivo';
   const presets=[{value:-55,label:'🛡 Defensiva',hint:'Mais proteção atrás'},{value:0,label:'⚖ Equilibrada',hint:'Sem priorizar um lado'},{value:55,label:'⚡ Ofensiva',hint:'Mais presença no ataque'}];
   return `<div class="card">
-    <h3>Formação</h3>
+    <h3>Formação padrão</h3>
     <div class="tabs">
       ${FORMACOES.map(f=>`<button class="${me.formation===f?'on':''}" onclick="setForm('${f}')">${f}</button>`).join('')}
     </div>
