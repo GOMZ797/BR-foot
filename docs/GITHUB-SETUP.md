@@ -1,16 +1,20 @@
-# Publicar no GitHub sem misturar com o PULSO
+# Repositório oficial do Brasil Manager 26
 
-A conexão GitHub desta sessão está autenticada como `GOMZ797` e lista o repositório privado `Projeto-Pulso`, mas não expõe uma ação para criar um repositório remoto novo. Por isso, esta pasta foi preparada como repositório Git local, sem tocar no PULSO e sem configurar um remoto inexistente.
+O repositório oficial do jogo é:
 
-1. Abra https://github.com/new.
-2. Crie `Brasil-Manager-26` como **Private**. Não inicialize com README, `.gitignore` ou licença, pois o primeiro commit já está nesta pasta.
-3. Descompacte este pacote mantendo a pasta `.git` e entre na pasta `Brasil-Manager-26`.
-4. Configure o endereço remoto e envie a branch `main`:
+- https://github.com/GOMZ797/BR-foot
+- Branch estável: `main`
+- Desenvolvimento de novas funcionalidades: branches `feature/*` e `fix/*`
+- Quality Gate: `.github/workflows/quality.yml`
 
-```bash
-git remote add origin https://github.com/GOMZ797/Brasil-Manager-26.git
-git push -u origin main
-git push origin v10.0.0
-```
+O projeto PULSO está em outro repositório e não faz parte deste jogo. Nenhum arquivo ou histórico do PULSO deve ser copiado para cá.
 
-O workflow `Quality Gate` executará `npm test` em pushes e pull requests para `main`.
+## Publicação e desenvolvimento
+
+1. O código jogável fica em `index.html`.
+2. O espelho legível fica em `src/game.js`.
+3. Sempre sincronizar os dois arquivos. `npm run check` valida a integridade.
+4. Executar `npm test` antes de integrar alterações.
+5. Não sobrescrever versões anteriores em `archive/`; registrar novas versões no changelog e em tags.
+
+A visibilidade atual do repositório é definida nas configurações do GitHub e pode ser alterada pelo proprietário. Não incluir saves pessoais, tokens, credenciais ou dados do navegador.

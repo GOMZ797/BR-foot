@@ -323,13 +323,13 @@ function newGame(clubIdx,division='A',managerName=''){
   DB.B.forEach((c,i)=>{const cl=mkClub(c,i,'B');clubs[cl.id]=cl;bIds.push(cl.id);});
   SA_CLUBS.forEach((c,i)=>{const cl=mkClub(c,i,'SA');clubs[cl.id]=cl;});
   for(const id in clubs){ensureClubIdentity(clubs[id]);clubs[id].squad=genSquad(clubs[id]);clubs[id].squad.forEach(p=>{ensurePlayerContract(p);ensurePlayerPersonality(p);ensurePlayerBehavior(p);});}
-  S={v:12,clubId:division+clubIdx,managerName:String(managerName||'Treinador').trim().slice(0,28)||'Treinador',season:2026,roundA:0,roundB:0,clubs,
+  S={v:13,clubId:division+clubIdx,managerName:String(managerName||'Treinador').trim().slice(0,28)||'Treinador',season:2026,roundA:0,roundB:0,clubs,
     fixturesA:makeFixtures(aIds),fixturesB:makeFixtures(bIds),
     news:[{t:'Bem-vindo!',m:'Objetivo: terminar entre os 6 primeiros.'}],
     day:new Date(2026,3,5).getTime(),lastMatch:null,
     boardConfidence:65,objPosition:6,
     transferWindow:null,transferTargets:[],incomingOffers:[],aiTransferHistory:[],marketLastWindow:null,freeAgents:[],playerRequests:[],
-    libertadores:null,fired:false,scenarioState:{seed:((Date.now()>>>0)^((division+clubIdx).length*2654435761))>>>0,history:[],lastById:{},processedMonths:[]}};
+    copaBrasil:null,libertadores:null,fired:false,scenarioState:{seed:((Date.now()>>>0)^((division+clubIdx).length*2654435761))>>>0,history:[],lastById:{},processedMonths:[]}};
   Object.values(S.clubs).forEach(ensureClubIdentity);
   S.manager={name:S.managerName,personality:makePersonality(COACH_ARCHETYPES),reputation:55,careerYears:0};
   S.clubs[S.clubId].coach={name:S.managerName,personality:{...S.manager.personality},contractYears:2,reputation:55,philosophy:S.manager.personality.philosophy,preferredFormation:S.manager.personality.preferredFormation,adaptability:S.manager.personality.adaptability,seasonRecords:[],lastEvaluatedSeason:0};
@@ -374,6 +374,7 @@ function migrateSaveData(d){
   S.incomingOffers=Array.isArray(S.incomingOffers)?S.incomingOffers:[];
   S.freeAgents=Array.isArray(S.freeAgents)?S.freeAgents:[];S.playerRequests=Array.isArray(S.playerRequests)?S.playerRequests:[];
   S.playerRequests=S.playerRequests.slice(-1000);
+  if(!S.copaBrasil||typeof S.copaBrasil!=='object'||S.copaBrasil.season!==S.season)S.copaBrasil=null;
   S.boardConfidence=Number.isFinite(Number(S.boardConfidence))?Number(S.boardConfidence):65;
   S.objPosition=Number(S.objPosition)||6;
   for(const c of Object.values(S.clubs)){
@@ -393,7 +394,7 @@ function migrateSaveData(d){
   S.freeAgents.forEach(p=>{ensurePlayerPersonality(p);ensurePlayerBehavior(p);p.wage=Number(p.wage)||0;p.value=Number(p.value)||0;ensurePlayerContract(p);});
   if(S.clubs[S.clubId]){const active=S.clubs[S.clubId].coach||{};S.clubs[S.clubId].coach={...active,name:S.managerName,personality:{...S.manager.personality},contractYears:Number(active.contractYears)||2,reputation:Number(S.manager.reputation)||55,seasonsAtClub:Number(active.seasonsAtClub)||0};ensureClubIdentity(S.clubs[S.clubId]);}
   ensureFinancialSystem();
-  S.v=12;
+  S.v=13;
   let max=0;for(const c of Object.values(S.clubs))for(const pl of c.squad)max=Math.max(max,Number(pl.id)||0);
   for(const pl of S.freeAgents)max=Math.max(max,Number(pl.id)||0);
   pid=max+1;
@@ -1627,6 +1628,169 @@ function acceptOffer(idx){
 function rejectOffer(idx){S.incomingOffers.splice(idx,1);save();render();}
 const setTransTab=t=>{UI.transTab=t;render();};
 
+/* ================= COPA DO BRASIL =================
+   Formato simplificado para os 40 clubes brasileiros do jogo:
+   16 clubes disputam uma fase preliminar; 24 entram direto no R32.
+   Mata-mata em jogo único, com pênaltis em caso de empate.
+===================================================== */
+function copaTeamStrength(id){
+  const club=S.clubs[id],squad=club?.squad||[];
+  const average=squad.length?squad.reduce((sum,p)=>sum+(Number(p.ovr)||0),0)/squad.length:(club?.s||60);
+  return (Number(club?.s)||60)*0.7+average*0.3;
+}
+function drawCopaFixtures(ids){
+  const pool=ids.slice();
+  for(let i=pool.length-1;i>0;i--){
+    const j=ri(0,i);[pool[i],pool[j]]=[pool[j],pool[i]];
+  }
+  const fixtures=[];
+  for(let i=0;i+1<pool.length;i+=2){
+    const homeFirst=Math.random()<0.5;
+    fixtures.push({h:homeFirst?pool[i]:pool[i+1],a:homeFirst?pool[i+1]:pool[i],
+      gh:null,ga:null,pensH:null,pensA:null,winner:null,played:false});
+  }
+  return fixtures;
+}
+function startCopaBrasil(){
+  if(!S||!S.clubs)return null;
+  if(S.copaBrasil&&S.copaBrasil.season===S.season)return S.copaBrasil;
+  const entrants=Object.values(S.clubs).filter(c=>c.div==='A'||c.div==='B')
+    .sort((a,b)=>copaTeamStrength(b.id)-copaTeamStrength(a.id)||a.name.localeCompare(b.name))
+    .map(c=>c.id);
+  if(entrants.length!==40)throw new Error('A Copa do Brasil precisa de 40 clubes brasileiros ativos.');
+  const byeTeams=entrants.slice(0,24);
+  const preliminaryTeams=entrants.slice(24);
+  S.copaBrasil={version:1,season:S.season,stage:'preliminary',entrants,byeTeams,
+    fixtures:drawCopaFixtures(preliminaryTeams),rounds:[],winner:null,userEliminated:false};
+  addNews({t:'Copa do Brasil: sorteio realizado',m:'A fase preliminar terá 16 clubes. Os 24 melhores ranqueados entram direto na fase de 32.'});
+  save();
+  return S.copaBrasil;
+}
+function copaPenaltyShootout(){
+  let home=0,away=0;
+  for(let i=0;i<5;i++){
+    if(Math.random()<0.76)home++;
+    if(Math.random()<0.76)away++;
+    const remaining=4-i;
+    if(home>away+remaining||away>home+remaining)break;
+  }
+  let sudden=0;
+  while(home===away&&sudden<12){
+    if(Math.random()<0.76)home++;
+    if(Math.random()<0.76)away++;
+    sudden++;
+  }
+  if(home===away){
+    if(Math.random()<0.5)home++;else away++;
+  }
+  return {home,away};
+}
+function simulateCopaFixture(fixture){
+  if(!fixture||fixture.played)return fixture;
+  const result=simulateMatch(fixture.h,fixture.a);
+  fixture.gh=result.gh;fixture.ga=result.ga;
+  if(fixture.gh===fixture.ga){
+    const pens=copaPenaltyShootout();
+    fixture.pensH=pens.home;fixture.pensA=pens.away;
+    fixture.winner=pens.home>pens.away?fixture.h:fixture.a;
+  }else fixture.winner=fixture.gh>fixture.ga?fixture.h:fixture.a;
+  fixture.played=true;
+  return fixture;
+}
+function copaStageName(stage){
+  return {preliminary:'Fase preliminar',R32:'Fase de 32',R16:'Oitavas de final',
+    QF:'Quartas de final',SF:'Semifinal',F:'Final',finished:'Encerrada'}[stage]||stage;
+}
+function advanceCopaBrasil(){
+  const cup=S?.copaBrasil;
+  if(!cup||!cup.fixtures?.length||!cup.fixtures.every(m=>m.played))return false;
+  const stage=cup.stage;
+  const winners=cup.fixtures.map(m=>m.winner).filter(Boolean);
+  cup.rounds.push({stage,fixtures:cup.fixtures.map(m=>({...m}))});
+  if(stage==='preliminary'){
+    cup.stage='R32';
+    cup.fixtures=drawCopaFixtures([...cup.byeTeams,...winners]);
+    cup.byeTeams=[];
+  }else if(stage==='R32'){
+    cup.stage='R16';cup.fixtures=drawCopaFixtures(winners);
+  }else if(stage==='R16'){
+    cup.stage='QF';cup.fixtures=drawCopaFixtures(winners);
+  }else if(stage==='QF'){
+    cup.stage='SF';cup.fixtures=drawCopaFixtures(winners);
+  }else if(stage==='SF'){
+    cup.stage='F';cup.fixtures=drawCopaFixtures(winners);
+  }else if(stage==='F'){
+    cup.stage='finished';cup.winner=winners[0]||null;cup.fixtures=[];
+    if(cup.winner)addNews({t:'Copa do Brasil: campeão!',m:`${S.clubs[cup.winner].name} conquista a Copa do Brasil.`});
+  }
+  const remaining=cup.stage==='finished'?[cup.winner]:cup.fixtures.flatMap(m=>[m.h,m.a]);
+  cup.userEliminated=!remaining.includes(S.clubId);
+  save();
+  return true;
+}
+function simulateCopaBrasilRound(){
+  if(!S.copaBrasil)startCopaBrasil();
+  const cup=S.copaBrasil;
+  if(!cup||cup.stage==='finished')return false;
+  cup.fixtures.forEach(simulateCopaFixture);
+  return advanceCopaBrasil();
+}
+function simulateFullCopaBrasil(){
+  if(!S.copaBrasil)startCopaBrasil();
+  let safety=0;
+  while(S.copaBrasil&&S.copaBrasil.stage!=='finished'&&safety<6){
+    safety++;
+    if(!simulateCopaBrasilRound())break;
+  }
+  return S.copaBrasil?.stage==='finished';
+}
+function scrCopaBrasil(){
+  const cup=S.copaBrasil;
+  if(!cup)return `<div class="card" style="border-color:#c8a000">
+    <h3><span class="tag-lib">COPA DO BRASIL</span></h3>
+    <p class="hint">Competição nacional eliminatória com os 40 clubes das Séries A e B. Os 16 clubes de menor força disputam a fase preliminar; os outros 24 entram direto na fase de 32. Todas as fases são em jogo único, com pênaltis em caso de empate.</p>
+    <button class="btn" style="background:#c8a000;color:#111" onclick="startCopaBrasil();render()">🏆 Realizar sorteio</button>
+  </div>`;
+  const rows=cup.fixtures.map(f=>{
+    const H=S.clubs[f.h],A=S.clubs[f.a],isUser=f.h===S.clubId||f.a===S.clubId;
+    const score=f.played?`${f.gh} - ${f.ga}`:'A definir';
+    const pens=f.pensH!==null&&f.pensA!==null?` <small style="color:#f5c65a">(pên. ${f.pensH}-${f.pensA})</small>`:'';
+    return `<div class="st" style="${isUser?'background:#172b43;border-radius:8px;padding:9px 7px':''}">
+      <span style="display:flex;align-items:center;gap:6px;min-width:0">${badge(f.h,true)}<b style="font-size:11px">${esc(H.name)}</b></span>
+      <span style="font-size:11px;white-space:nowrap"><b>${score}</b>${pens}</span>
+      <span style="display:flex;align-items:center;gap:6px;min-width:0;justify-content:flex-end"><b style="font-size:11px">${esc(A.name)}</b>${badge(f.a,true)}</span>
+    </div>`;
+  }).join('');
+  const played=cup.rounds.reduce((n,r)=>n+r.fixtures.length,0);
+  if(cup.stage==='finished'){
+    const champ=S.clubs[cup.winner];
+    return `<div class="card" style="border-color:#c8a000">
+      <h3><span class="tag-lib">COPA DO BRASIL</span> · CAMPEÃO</h3>
+      <div style="text-align:center;padding:18px 0">${badge(cup.winner,false,true)}
+        <div style="font-size:20px;font-weight:950;margin-top:10px">${esc(champ.name)}</div>
+        <div style="font-size:12px;color:#f5c65a;font-weight:900;margin-top:4px">🏆 CAMPEÃO · ${cup.season}</div>
+      </div>
+      <div class="st"><span>Partidas disputadas</span><b>${played}</b></div>
+      <div class="st"><span>Fases concluídas</span><b>${cup.rounds.length}</b></div>
+    </div>
+    <div class="card"><h3>Campanha do campeão</h3>${cup.rounds.map(r=>{
+      const f=r.fixtures.find(m=>m.h===cup.winner||m.a===cup.winner);
+      return `<div class="st"><span>${copaStageName(r.stage)}</span><b>${f?`${f.gh}-${f.ga}${f.pensH!==null?` (pên. ${f.pensH}-${f.pensA})`:''}`:'Não disputada'}</b></div>`;
+    }).join('')}</div><button class="btn ghost" onclick="go('hub')">Voltar ao clube</button>`;
+  }
+  return `<div class="card" style="border-color:#c8a000">
+    <h3><span class="tag-lib">COPA DO BRASIL</span> · ${copaStageName(cup.stage)}</h3>
+    <div class="st"><span>Temporada</span><b>${cup.season}</b></div>
+    <div class="st"><span>Clubes inscritos</span><b>${cup.entrants.length}</b></div>
+    <div class="st"><span>Partidas concluídas</span><b>${played}</b></div>
+    <div class="st"><span>Seu clube</span><b>${cup.userEliminated?'Eliminado':cup.entrants.includes(S.clubId)?'Na disputa':'Não inscrito'}</b></div>
+  </div>
+  <div class="card"><h3>Confrontos · ${copaStageName(cup.stage)}</h3>${rows||'<p class="hint">Sorteio da próxima fase pendente.</p>'}</div>
+  <button class="btn" style="background:#c8a000;color:#111" onclick="simulateCopaBrasilRound();render()">⏭ Simular esta fase</button>
+  <button class="btn ghost" onclick="simulateFullCopaBrasil();render()">⏩ Simular Copa inteira</button>
+  <button class="btn ghost" onclick="go('hub')">Voltar ao clube</button>`;
+}
+
 /* ================= LIBERTADORES ================= */
 function startLibertadores(){
   const stA=standings('A');
@@ -1805,6 +1969,10 @@ function simulateSeason(){
     if(R+1===10&&!S.transferWindow)openTransferWindow('mid');
     if(R+1===35&&S.transferWindow!=='end')openTransferWindow('end');
     if(S.fired) break;
+  }
+  if(!S.fired){
+    if(!S.copaBrasil)startCopaBrasil();
+    if(S.copaBrasil&&S.copaBrasil.stage!=='finished')simulateFullCopaBrasil();
   }
   if(!S.fired&&!S.libertadores&&S.clubs[S.clubId].div==='A'){
     const st=standings('A');
@@ -2030,7 +2198,7 @@ function newSeason(){
   if(relA.includes(S.clubId)) addNews({t:'Rebaixamento',m:'Seu clube caiu para a Série B.'});
   if(promB.includes(S.clubId)) addNews({t:'Promoção!',m:'Seu clube subiu para a Série A.'});
   // Reset
-  S.season++;if(S.manager)S.manager.careerYears=(Number(S.manager.careerYears)||0)+1;S.roundA=0;S.roundB=0;S.lastMatch=null;S.libertadores=null;
+  S.season++;if(S.manager)S.manager.careerYears=(Number(S.manager.careerYears)||0)+1;S.roundA=0;S.roundB=0;S.lastMatch=null;S.copaBrasil=null;S.libertadores=null;
   renewExpiredSponsors();
   UI.comp=S.clubs[S.clubId].div;
   S.fired=false;S.transferWindow=null;S.transferTargets=[];S.incomingOffers=[];
@@ -2056,7 +2224,7 @@ function render(){
     const body={hub:scrHub,squad:scrSquad,tactics:scrTactics,table:scrTable,
       fixtures:scrFixtures,match:scrMatch,finance:scrFinance,news:scrNews,
       save:scrSaveLoad,live:scrLive,transfers:scrTransfers,
-      libertadores:scrLibertadores,board:scrBoard,fired:scrFired}[scr]||scrHub;
+      copa:scrCopaBrasil,libertadores:scrLibertadores,board:scrBoard,fired:scrFired}[scr]||scrHub;
     $('#app').innerHTML=`
     <div class="hdr">${badge(me.id)}<div class="info">
       <div class="nm">${esc(me.name)}</div>
@@ -2187,6 +2355,7 @@ function scrHub(){
     <button class="action-tile" onclick="go('tactics')"><span class="emoji">🧠</span><b>Táticas</b><small>Formação e postura</small></button>
     <button class="action-tile" onclick="go('transfers')"><span class="emoji">🔄</span><b>Mercado</b><small>Reforços e propostas</small></button>
     <button class="action-tile" onclick="go('finance')"><span class="emoji">💰</span><b>Finanças</b><small>Caixa, receitas e dívidas</small></button>
+    <button class="action-tile" onclick="go('copa')"><span class="emoji">🏆</span><b>Copa do Brasil</b><small>${S.copaBrasil?(S.copaBrasil.stage==='finished'?'Campeão definido':copaStageName(S.copaBrasil.stage)):'Mata-mata nacional'}</small></button>
   </div>
   <div class="hub-section-title">Agenda</div>${upcoming}
   <div class="row"><button class="btn ghost sm2" onclick="go('table')">🏆 Classificação</button><button class="btn ghost sm2" onclick="go('fixtures')">📅 Calendário</button></div>

@@ -1,6 +1,6 @@
 # Brasil Manager 26
 
-Simulador de gestão de futebol brasileiro em HTML/JavaScript, atualmente organizado a partir da release **v10**.
+Simulador de gestão de futebol brasileiro em HTML/JavaScript, atualmente na release **v11.0.0**.
 
 ## Abrir o jogo
 
@@ -24,7 +24,7 @@ Requer Node.js 22 ou superior:
 npm test
 ```
 
-A bateria inclui simulações completas de temporadas, stress de carreira prolongada, partidas ao vivo, matriz de clubes, migração de saves e testes de finanças/eventos. Os testes usam sementes determinísticas quando apropriado para permitir repetição.
+A bateria inclui simulações completas de temporadas, stress de carreira prolongada, partidas ao vivo, matriz de clubes, Copa do Brasil (39 jogos em seis fases), migração de saves e testes de finanças/eventos. Os testes usam sementes determinísticas quando apropriado para permitir repetição.
 
 ### Teste visual de navegador
 

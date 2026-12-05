@@ -1,5 +1,15 @@
 # Changelog
 
+## v11.0.0
+
+- Adiciona a Copa do Brasil com os 40 clubes das Séries A e B.
+- Implementa fase preliminar com 16 clubes, entrada direta de 24 clubes na fase de 32 e mata-mata até a final.
+- Empates eliminatórios são decididos por disputa de pênaltis.
+- Registra histórico das seis fases e o clube campeão no save.
+- Migra saves anteriores para a versão interna 13 sem apagar carreiras existentes.
+- Adiciona testes automatizados da competição para carreiras iniciadas na Série A e na Série B.
+
+
 ## v10
 
 - Projetos esportivos de clubes com metas e ciclo de revisão plurianual.
