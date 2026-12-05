@@ -3,12 +3,12 @@
 **Data da auditoria:** 05/12/2026  
 **Versão:** v12.0.0  
 **Versão interna do save:** `v = 14`  
-**Commit validado:** `32dbd0435cfbf436645cf2f2ce9be5a6c363efb8`  
+**Commit validado:** `5352cb1083685ba816f205343cefd01740ef826f`  
 **Arquivo jogável:** `index.html`
 
 ## Resultado executivo
 
-A v12 passou no Quality Gate do GitHub Actions. Os três jobs terminaram com sucesso: suíte funcional/simulações, E2E em Chromium e stress repetido.
+A v12 passou no Quality Gate do GitHub Actions no commit `5352cb1083685ba816f205343cefd01740ef826f`, execução `47516525513`. Os três jobs terminaram com sucesso: suíte funcional/simulações, E2E em Chromium e stress repetido.
 
 A release reúne Brasileirão Série A e B, Copa do Brasil, Libertadores, cinco copas macro-regionais e uma base simples de jovens. Os regionais abrangem os 40 clubes ativos do jogo e totalizam 218 partidas por temporada. O formato é uma simplificação de jogo baseada nas UFs dos clubes, não uma reprodução dos regulamentos oficiais de cada campeonato estadual.
 
@@ -41,7 +41,7 @@ A regra permanente de carreira foi preservada e testada: ninguém se aposenta e 
 
 O teste regional foi executado em carreiras iniciadas na Série A e na Série B. Em ambas, verificou a alocação única dos 40 clubes, a matriz de confrontos, ausência de partidas duplicadas, classificação, final, campeão, disputa de pênaltis quando necessária, salvamento e idempotência da simulação.
 
-A simulação completa de temporada integra as competições regionais e a Copa do Brasil. A virada de temporada gera novas tabelas e calendários regionais de acordo com a divisão atual dos clubes após promoção e rebaixamento.
+A simulação completa de temporada integra as competições regionais e a Copa do Brasil. O teste integrado concluiu 760 jogos das Séries A/B, 218 partidas regionais e 39 jogos da Copa do Brasil na mesma carreira. A virada de temporada gera novos calendários regionais de acordo com a divisão atual dos clubes após promoção e rebaixamento.
 
 ## Base de jovens
 
@@ -67,6 +67,7 @@ O teste foi repetido nas três execuções de carreira longa da etapa de stress.
 | Carreira de 10 anos na suíte funcional | 2 carreiras (Série A e B), 20 temporadas, 15.200 partidas |
 | Stress repetido de carreira longa | 3 execuções, 60 temporadas somadas, 45.600 partidas |
 | Copas do Brasil extras no stress | 2 execuções, 78 partidas |
+| Stress adicional regional/base | 2 execuções repetidas do teste regional, incluindo promoção, dispensa, promessa pendente, migração e temporada integrada |
 | Regressão | 15 temporadas, 11.400 partidas |
 | Ciclos de comportamento | 1.000.000 |
 | Avaliações de compatibilidade treinador/clube | 1.000.000 |
