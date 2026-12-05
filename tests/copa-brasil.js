@@ -61,7 +61,7 @@ function checkCareer(division,index){
   delete legacy.copaBrasil;
   legacy.v=12;
   A.migrateSaveData(legacy);
-  assert(A.getS().v===13,'migração não atualizou a versão do save para 13');
+  assert(A.getS().v===14,'migração não atualizou a versão do save para 14');
   assert(A.getS().copaBrasil===null,'save antigo deveria iniciar sem copa em andamento');
   assert(A.validSaveData(A.getS()),'save migrado ficou inválido');
   return {division,club:S.clubId,entrants:40,stages,totalMatches:39,champion:finished.winner,legacyMigration:true};
