@@ -1,5 +1,12 @@
 # Changelog
 
+## Próxima correção em validação
+
+- Remove aposentadoria automática: jogadores permanecem ativos mesmo após os 38 anos, inclusive no mercado livre.
+- Remove queda de overall por idade; atributos técnicos não diminuem na virada da temporada.
+- Adiciona teste de longevidade para jogadores no elenco e agentes livres.
+
+
 ## v11.0.0
 
 - Adiciona a Copa do Brasil com os 40 clubes das Séries A e B.
