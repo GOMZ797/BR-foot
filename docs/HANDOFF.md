@@ -4,44 +4,54 @@ Documento vivo. Atualizar ao fim de toda sessão que altere código, documentaç
 
 ## Última atualização
 - Data: 2026-12-05
-- Branch desta entrega: docs/project-continuity-and-ux-foundation
-- Base: main consultada nesta sessão.
-- Versão declarada no README/package: v13.0.0.
+- Branch: docs/project-continuity-and-ux-foundation
+- PR: https://github.com/GOMZ797/BR-foot/pull/6
+- Base consultada: main, release declarada v13.0.0.
 
 ## Objetivo atual
-Evoluir BR Foot para carreira brasileira mais realista, mantendo experiência casual inspirada nos padrões gerais de navegação e painéis do EA SPORTS FC 26.
+Carreira brasileira com realismo sistêmico e interface casual, usando padrões gerais de experiência do EA SPORTS FC 26 como referência, sem copiar material protegido.
 
 ## Estado desta sessão
 - [x] Repositório GOMZ797/BR-foot localizado.
-- [x] README, CHANGELOG, package.json e src/game.js consultados.
-- [x] Branch de documentação criada.
-- [x] Contexto central e roadmap preparados nesta branch.
-- [ ] Atualizar README com link para o contexto central.
-- [ ] Criar PR e confirmar Quality Gate.
-- [ ] Auditar navegação atual antes de alterar interface.
-- [ ] Consultar Actions/PRs novamente antes de alteração funcional.
+- [x] README, CHANGELOG, package.json, src/game.js e partes do index.html consultados.
+- [x] PROJECT_CONTEXT.md, docs/ROADMAP.md e docs/HANDOFF.md criados.
+- [x] README atualizado para apontar para os documentos de continuidade.
+- [x] docs/UX_REFERENCE.md criado com pesquisa oficial e proposta de agrupamento de menus.
+- [x] PR #6 aberto.
+- [x] E2E Chromium do PR passou.
+- [x] Suíte funcional/simulação do PR passou.
+- [ ] Suíte repetida de stress/pain tests ainda em execução no último polling.
+- [ ] Confirmar conclusão do Quality Gate e merge do PR.
+- [ ] Iniciar implementação de UX em branch separada após validar estado do PR.
 
-## Fatos observados
-- README identifica release v13.0.0.
-- Jogo roda localmente no navegador e mantém index.html sincronizado com src/game.js.
-- Lógica principal concentrada em src/game.js.
+## Fatos observados no código
+- O dispatcher de renderização contém rotas: hub, squad, tactics, table, fixtures, match, finance, news, save, live, transfers, copa, regionais, academy, libertadores, board e fired.
+- Navegação inferior atual: Início, Elenco, Mercado, Tabela, Jogos e Save.
+- O hub já destaca próximo compromisso, posição, pontos, moral e ações rápidas.
+- Existem telas próprias para finanças, diretoria, notícias, base, Libertadores, Copa do Brasil e regionais.
+- Alguns fluxos de contratos/mercado usam prompt/alert do navegador; avaliar fricção em mobile.
+- A lógica principal continua concentrada em src/game.js e sincronizada com index.html.
 - Sistemas: A/B, Copa do Brasil, Libertadores, cinco macro-regionais, base anual, mercado, finanças e carreira.
-- Suíte documentada inclui regressão, jogo ao vivo, dez anos, clubes, cenários, finanças, Copa do Brasil, regionais/base e migrações.
-- Documentação declara não aposentadoria e não regressão técnica por idade.
+- Regra documentada: sem aposentadoria automática e sem regressão técnica por idade.
+
+## Referência FC 26
+A EA documenta Central com tarefas prioritárias, entrada gradual, gestão de elenco/tática, treinadores de desenvolvimento, mercado/finanças, base, eventos inesperados e mercado de treinadores. Ver docs/UX_REFERENCE.md para tradução ao BR Foot e fontes oficiais.
 
 ## Próxima tarefa recomendada
-Auditoria da UX atual, sem alterar código ainda:
-1. Mapear HTML/CSS e funções de renderização/navegação.
-2. Inventariar telas e ações atuais.
-3. Identificar telas redundantes, excesso de controles e hierarquia ruim.
-4. Propor hub de carreira e painéis simples inspirados no fluxo do EA FC 26.
-5. Só depois implementar em branch própria, com E2E mobile e desktop.
+Implementar a navegação agrupada em cinco áreas, sem alterar o motor esportivo:
+1. Início.
+2. Elenco.
+3. Competições.
+4. Mercado.
+5. Clube.
+Antes de editar: inventariar ações, rotas e dependências completas. Preservar go() e rotas internas enquanto migra a navegação visível. Mover salvar/exportar para Clube/Configurações, mantendo acesso rápido.
+Critérios: E2E das rotas, save/load, jogo ao vivo e layouts 390px/1440px.
 
 ## Regras para quem assumir
-- Ler PROJECT_CONTEXT.md, docs/ROADMAP.md e este arquivo.
-- Não assumir que esta nota reflete o HEAD atual: consultar GitHub.
+- Ler PROJECT_CONTEXT.md, docs/ROADMAP.md, docs/UX_REFERENCE.md e este arquivo.
+- Consultar estado atual de main, branches, PRs e Actions; esta nota pode ficar desatualizada.
 - Não alterar main diretamente.
-- Não tratar proposta como decisão aprovada.
+- Não tratar proposta como decisão aprovada além da direção de cinco áreas registrada como proposta.
 - Não remover sistemas/regras sem mapear dependências e migrações.
 - Não declarar testes aprovados sem execução/consulta correspondente.
 - Ao terminar, atualizar este arquivo com commit/PR, arquivos, testes e próxima ação.
@@ -49,4 +59,4 @@ Auditoria da UX atual, sem alterar código ainda:
 ## Registro
 | Data | Branch/PR | Entrega | Validação |
 |---|---|---|---|
-| 2026-12-05 | docs/project-continuity-and-ux-foundation | Contexto central, roadmap e handoff inicial | Pendente |
+| 2026-12-05 | PR #6 | Contexto central, roadmap, handoff, README e referência de UX | E2E e funcional passaram; stress pendente |
