@@ -105,6 +105,8 @@ try:
  target='4-4-2' if oldform!='4-4-2' else '5-3-2'
  click(f'button[onclick="setForm(\\\'{target}\\\')"]')
  ck('formation_change',ev('S.clubs[S.clubId].formation')==target,ev('S.clubs[S.clubId].formation'))
+ click('details summary')
+ ck('tactical_advanced_reopen_after_formation',ev("document.querySelector('details').open") is True,body()[:120])
  ev("document.querySelector('details input[type=range]').value='37';document.querySelector('details input[type=range]').dispatchEvent(new Event('input',{bubbles:true}));void 0")
  ck('tactical_slider_stays_open_during_drag',ev("document.querySelector('details').open && Math.abs(S.clubs[S.clubId].mentality+.55)<.001") is True,body()[:120])
  ev("document.querySelector('details input[type=range]').dispatchEvent(new Event('change',{bubbles:true}));void 0")
