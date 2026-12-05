@@ -2542,18 +2542,25 @@ function scrHub(){
       '<div class="versus">'+(home?'CASA':'FORA')+'<br><span style="font-size:17px;color:#fff">×</span></div>'+
       '<div class="match-team">'+badge(opp.id,false,true)+'<div class="teamname">'+esc(opp.name)+'</div></div></div>'+
       '<div style="display:flex;gap:8px"><button class="btn green" style="margin:0;flex:1" onclick="doMatch()">▶ Preparar e jogar</button>'+
-      '<button class="btn ghost" style="margin:0;width:auto;padding:12px" onclick="go(\\'tactics\\')">⚙️</button></div></div>';
-  })():'<div class="match-hero"><div class="match-tag">Fim da temporada</div><h3 style="font-size:17px;color:white;margin:8px 0">'+pos+'º lugar</h3>'+
+      '<button class="btn ghost" style="margin:0;width:auto;padding:12px" onclick="go(\'tactics\')">⚙️</button></div></div>';
+  })():(()=>{
+    const hasLib=!!S.libertadores;
+    const canStartLib=me.div==='A'&&pos<=16&&!hasLib;
+    const canAdvance=(S.libertadores&&S.libertadores.stage==='finished')||me.div==='B'||(me.div==='A'&&pos>16);
+    return '<div class="match-hero"><div class="match-tag">Fim da temporada</div><h3 style="font-size:17px;color:white;margin:8px 0">'+pos+'º lugar</h3>'+
       '<p class="section-intro">A competição terminou. Revise o resultado e prepare o próximo ano.</p>'+
-      '<button class="btn" onclick="go(\\'competitions\\')">Ver competições</button>'+
-      '<button class="btn green" onclick="newSeason()">Nova temporada →</button></div>';
+      (hasLib?'<button class="btn green" onclick="go(\'libertadores\')">Ver Libertadores</button>':
+       canStartLib?'<button class="btn green" onclick="startLibertadores();go(\'libertadores\')">Iniciar torneio continental</button>':
+       me.div==='A'?'<p class="hint">Seu clube não alcançou a classificação continental nesta temporada.</p>':'')+
+      (canAdvance?'<button class="btn" onclick="newSeason()">Nova temporada →</button>':'')+'</div>';
+  })();
   const tasks=[];
   if((S.incomingOffers||[]).length)tasks.push({label:S.incomingOffers.length+' proposta(s) para responder',detail:'Há decisões pendentes no mercado',target:'transfers'});
   if(S.youthAcademy&&S.youthAcademy.status==='revealed')tasks.push({label:'Decidir sobre '+esc(S.youthAcademy.prospect?.name||'jovem da base'),detail:'Promover ou dispensar o atleta',target:'academy'});
   else if(S.youthAcademy&&S.youthAcademy.status==='available')tasks.push({label:'Observar promessa da base',detail:'Uma nova descoberta está disponível',target:'academy'});
   if(projection.buffer<0)tasks.push({label:'Revisar situação financeira',detail:'Projeção anual negativa',target:'finance'});
   if(conf<40)tasks.push({label:'Atenção à confiança da diretoria',detail:'O cargo pode estar sob pressão',target:'board'});
-  const taskHtml=tasks.length?tasks.slice(0,4).map(t=>'<div class="p"><div class="inf"><div class="pn">'+t.label+'</div><div class="ps">'+t.detail+'</div></div><button class="btn sm2 ghost" style="margin:0;width:auto" onclick="go(\\''+t.target+'\\')">Abrir</button></div>').join(''):'<p class="hint">Nenhuma pendência urgente. Foque no próximo compromisso.</p>';
+  const taskHtml=tasks.length?tasks.slice(0,4).map(t=>'<div class="p"><div class="inf"><div class="pn">'+t.label+'</div><div class="ps">'+t.detail+'</div></div><button class="btn sm2 ghost" style="margin:0;width:auto" onclick="go(\''+t.target+'\')">Abrir</button></div>').join(''):'<p class="hint">Nenhuma pendência urgente. Foque no próximo compromisso.</p>';
   const leagueFixtures=me.div==='B'?S.fixturesB:S.fixturesA;
   const nextFixtures=leagueFixtures.filter(m=>!m.played&&(m.h===me.id||m.a===me.id)).slice(0,3);
   const upcoming=nextFixtures.length?nextFixtures.map((m,i)=>{const home=m.h===me.id,opp=S.clubs[home?m.a:m.h];return '<div class="p"><div style="width:26px;color:#7e92aa;font-size:10px;font-weight:900">'+(m.r+1)+'ª</div>'+badge(opp.id,true)+'<div class="inf"><div class="pn">'+(home?'vs':'@')+' '+esc(opp.name)+'</div><div class="ps">'+(home?'Em casa':'Fora de casa')+'</div></div><div class="ps">'+(i===0?'PRÓXIMO':'AGENDADO')+'</div></div>';}).join(''):'<p class="hint">Sem partidas restantes na liga.</p>';
@@ -2566,10 +2573,10 @@ function scrHub(){
     '<div class="metric"><b>'+me.morale+'</b><span>Moral</span></div></div>'+
     '<div class="card"><h3>Prioridades</h3>'+taskHtml+'</div>'+
     '<div class="hub-section-title">Acesso rápido</div><div class="hub-actions">'+
-    '<button class="action-tile" onclick="go(\\'squad\\')"><span class="emoji">👥</span><b>Elenco</b><small>'+me.squad.length+' jogadores</small></button>'+
-    '<button class="action-tile" onclick="go(\\'competitions\\')"><span class="emoji">🏆</span><b>Competições</b><small>Tabela, jogos e copas</small></button>'+
-    '<button class="action-tile" onclick="go(\\'transfers\\')"><span class="emoji">🔄</span><b>Mercado</b><small>Reforços e propostas</small></button>'+
-    '<button class="action-tile" onclick="go(\\'club\\')"><span class="emoji">🏟️</span><b>Clube</b><small>Diretoria e finanças</small></button></div>'+
+    '<button class="action-tile" onclick="go(\'squad\')"><span class="emoji">👥</span><b>Elenco</b><small>'+me.squad.length+' jogadores</small></button>'+
+    '<button class="action-tile" onclick="go(\'competitions\')"><span class="emoji">🏆</span><b>Competições</b><small>Tabela, jogos e copas</small></button>'+
+    '<button class="action-tile" onclick="go(\'transfers\')"><span class="emoji">🔄</span><b>Mercado</b><small>Reforços e propostas</small></button>'+
+    '<button class="action-tile" onclick="go(\'club\')"><span class="emoji">🏟️</span><b>Clube</b><small>Diretoria e finanças</small></button></div>'+
     '<div class="hub-section-title">Próximos jogos</div><div class="card">'+upcoming+'</div>'+
     '<button class="btn ghost sm2" onclick="simulateSeason()">⏩ Simular temporada inteira</button>';
 }
@@ -2739,12 +2746,12 @@ function scrCompetitions(){
   const copaLabel=copa?(copa.stage==='finished'?'Campeão definido':copaStageName(copa.stage)):'Aguardando início';
   const libLabel=lib?(lib.stage==='finished'?'Torneio concluído':lib.stage==='knockout'?'Mata-mata':'Fase de grupos'):'Aguardando classificação';
   return '<div class="card"><h3>Competições</h3><p class="section-intro">Acompanhe sua campanha, calendário e disputas em andamento.</p>'+
-    '<button class="btn" onclick="go(\\'table\\')">🏆 Classificação do Brasileirão</button>'+
-    '<button class="btn ghost" onclick="go(\\'fixtures\\')">📅 Calendário e resultados</button></div>'+
+    '<button class="btn" onclick="go(\'table\')">🏆 Classificação do Brasileirão</button>'+
+    '<button class="btn ghost" onclick="go(\'fixtures\')">📅 Calendário e resultados</button></div>'+
     '<div class="card"><h3>Copas</h3>'+
-    '<div class="st"><span>Copa do Brasil</span><b>'+copaLabel+'</b></div><button class="btn sm2" onclick="go(\\'copa\\')">Abrir Copa do Brasil</button>'+
-    '<div class="st"><span>Copas regionais</span><b>'+regionalLabel+'</b></div><button class="btn sm2" onclick="go(\\'regionais\\')">Abrir regionais</button>'+
-    '<div class="st"><span>Libertadores</span><b>'+libLabel+'</b></div><button class="btn sm2" onclick="go(\\'libertadores\\')">Abrir Libertadores</button></div>';
+    '<div class="st"><span>Copa do Brasil</span><b>'+copaLabel+'</b></div><button class="btn sm2" onclick="go(\'copa\')">Abrir Copa do Brasil</button>'+
+    '<div class="st"><span>Copas regionais</span><b>'+regionalLabel+'</b></div><button class="btn sm2" onclick="go(\'regionais\')">Abrir regionais</button>'+
+    '<div class="st"><span>Libertadores</span><b>'+libLabel+'</b></div><button class="btn sm2" onclick="go(\'libertadores\')">Abrir Libertadores</button></div>';
 }
 function scrClub(){
   const me=S.clubs[S.clubId],p=financeProjection(me);
@@ -2759,10 +2766,10 @@ function scrClub(){
     '<div class="st"><span>Treinador</span><b>'+esc(me.coach?.name||S.managerName||'Treinador')+'</b></div>'+
     '<div class="st"><span>Filosofia</span><b>'+esc(me.coach?.philosophy||'Equilíbrio e gestão')+'</b></div></div>'+
     '<div class="card"><h3>Áreas do clube</h3>'+
-    '<button class="btn" onclick="go(\\'board\\')">🏛️ Diretoria e objetivos</button>'+
-    '<button class="btn ghost" onclick="go(\\'finance\\')">💰 Finanças detalhadas</button>'+
-    '<button class="btn ghost" onclick="go(\\'news\\')">📨 Notícias e mensagens</button>'+
-    '<button class="btn ghost" onclick="go(\\'save\\')">💾 Salvar / exportar carreira</button></div>';
+    '<button class="btn" onclick="go(\'board\')">🏛️ Diretoria e objetivos</button>'+
+    '<button class="btn ghost" onclick="go(\'finance\')">💰 Finanças detalhadas</button>'+
+    '<button class="btn ghost" onclick="go(\'news\')">📨 Notícias e mensagens</button>'+
+    '<button class="btn ghost" onclick="go(\'save\')">💾 Salvar / exportar carreira</button></div>';
 }
 function scrTransfers(){
   const f=S.clubs[S.clubId].finance;
