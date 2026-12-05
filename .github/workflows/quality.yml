@@ -5,9 +5,25 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   test:
+    name: Functional and simulation suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run full functional suite
+        run: npm test
+
+  browser-e2e:
+    name: Chromium browser E2E
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -17,5 +33,53 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Run syntax, integrity and simulation tests
-        run: npm test
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium and test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y chromium-browser || sudo apt-get install -y chromium
+          python -m pip install -r requirements-e2e.txt
+      - name: Launch headless Chromium
+        run: |
+          (chromium --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --remote-debugging-port=9222 --remote-allow-origins='*' about:blank > /tmp/chromium.log 2>&1 || chromium-browser --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --remote-debugging-port=9222 --remote-allow-origins='*' about:blank > /tmp/chromium.log 2>&1) &
+          for i in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:9222/json/version >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/chromium.log
+          exit 1
+      - name: Run full browser E2E flow
+        run: npm run test:browser
+      - name: Upload browser screenshot
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: brasil-manager-v11-browser-e2e
+          path: tests/artifacts/
+          if-no-files-found: warn
+
+  stress:
+    name: Repeated stress and pain tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Repeat long-career simulations
+        run: |
+          npm run test:ten-year
+          npm run test:ten-year
+          npm run test:ten-year
+      - name: Repeat competition and finance stress
+        run: |
+          npm run test:copa
+          npm run test:copa
+          npm run test:finance
+          npm run test:regression
