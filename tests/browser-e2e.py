@@ -66,7 +66,8 @@ ck('screen_regionais','CAMPEONATOS REGIONAIS' in body() and 'COPA REGIONAL SUDES
 ck('regionais_40_clubs',ev("S.regionais.tournaments.reduce((n,t)=>n+t.teams.length,0)===40") is True,ev("S.regionais.tournaments.map(t=>({id:t.id,teams:t.teams.length,groupGames:t.fixtures.length}))"))
 ck('regionais_218_matches',ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0)===218") is True,ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0)"))
 click('button[onclick="simulateFullRegionais();save();render()"]')
-ck('regionais_champions_defined',ev("S.regionais.status==='finished' && S.regionais.tournaments.every(t=>t.winner&&t.final.played)") is True,ev("S.regionais.tournaments.map(t=>({name:t.name,winner:t.winner,final:t.final}))"))
+ck('regionais_champions_defined',ev("S.regionais.status==='finished' && S.regionais.tournaments.every(t=>t.winner&&t.final.played&&t.fixtures.every(m=>m.played))") is True,ev("S.regionais.tournaments.map(t=>({name:t.name,winner:t.winner,final:t.final}))"))
+ck('regionais_matches_completed',ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.filter(m=>m.played).length+(t.final.played?1:0),0)===218") is True,ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.filter(m=>m.played).length+(t.final.played?1:0),0)"))
 # Youth academy: reveal once, then promote.
 ev("go('academy');void 0")
 ck('screen_academy','BASE DE JOVENS' in body(),body()[:140])
