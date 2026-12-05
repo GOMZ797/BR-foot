@@ -11,6 +11,7 @@ Abra `index.html` em um navegador moderno. O jogo é executado localmente, sem s
 - `index.html`: versão jogável e distribuível, com o código incorporado.
 - `src/game.js`: espelho legível do JavaScript da versão jogável.
 - `tests/`: testes de regressão, partidas ao vivo, longevidade, clubes, cenários, finanças e migração de saves.
+- Regra de carreira: jogadores não se aposentam e seus atributos técnicos não sofrem regressão por idade.
 - `archive/`: versões anteriores preservadas para histórico e testes de compatibilidade.
 - `.github/workflows/quality.yml`: executa automaticamente `npm test` em pushes e pull requests para `main`.
 
