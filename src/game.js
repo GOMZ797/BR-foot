@@ -1,4 +1,3 @@
-
 /* ================= UTILS ================= */
 const $=s=>document.querySelector(s);
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -2462,7 +2461,7 @@ function render(){
       <div class="nm">${esc(me.name)}</div>
       <div class="sb">${dateStr()} · ${me.div==='A'?'Série A':me.div==='B'?'Série B':'Sul-Americano'} · ${esc(S.managerName||'Treinador')}</div>
     </div><div class="money">${fmtM(me.money)}</div></div>
-    ${body()}
+    <main class="screen-content screen-${scr}">${body()}</main>
     ${UI.screen==='fired'?'':nav()}`;
     if(UI.screen==='live'&&LV){
       refreshLiveData();
