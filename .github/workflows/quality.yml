@@ -57,7 +57,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: brasil-manager-v11-browser-e2e
+          name: brasil-manager-v12-browser-e2e
           path: tests/artifacts/
           if-no-files-found: warn
 
@@ -81,5 +81,7 @@ jobs:
         run: |
           npm run test:copa
           npm run test:copa
+          npm run test:regionais-base
+          npm run test:regionais-base
           npm run test:finance
           npm run test:regression

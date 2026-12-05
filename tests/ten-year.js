@@ -14,6 +14,9 @@ const A=ctx.__api;
 function assert(cond,msg){if(!cond)throw new Error(msg)}
 function checkWorld(seasonNo){
  const S=A.getS(); const all=[...Object.values(S.clubs).flatMap(c=>c.squad),...(S.freeAgents||[])];
+ assert(S.regionais&&S.regionais.tournaments.length===5&&S.regionais.season===S.season,`regional state invalid season ${seasonNo}`);
+ assert(S.regionais.tournaments.every(t=>t.fixtures.length===t.teams.length*(t.teams.length-1)/2),`regional fixture matrix invalid season ${seasonNo}`);
+ assert(S.youthAcademy&&S.youthAcademy.season===S.season,`youth academy season mismatch ${seasonNo}`);
  const ids=new Set();
  for(const p of all){assert(!ids.has(p.id),`ID duplicado ${p.id} season ${seasonNo}`);ids.add(p.id);
   assert(Number.isFinite(p.morale)&&p.morale>=20&&p.morale<=99,`moral invalid ${p.name}`);

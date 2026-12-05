@@ -1,60 +1,92 @@
-# Relatório de qualidade: Brasil Manager 26 v11
+# Relatório de qualidade: Brasil Manager 26 v12
 
 **Data da auditoria:** 05/12/2026  
-**Versão auditada:** v11.0.0 (com correção de integridade do save)  
-**Versão interna do save:** `v = 13`  
-**Arquivo jogável:** `index.html`  
-**Commit validado (código anterior):** `0da7fe942706488d293ebe295cc399690352e8b7`  
-**Correção de longevidade:** PR #2, validada no Quality Gate `47514986563`
+**Versão:** v12.0.0  
+**Versão interna do save:** `v = 14`  
+**Commit validado:** `32dbd0435cfbf436645cf2f2ce9be5a6c363efb8`  
+**Arquivo jogável:** `index.html`
 
 ## Resultado executivo
 
-A bateria completa `npm test`, o E2E em Chrome headless e o conjunto repetido de stress/pain tests foram executados no GitHub Actions e terminaram com sucesso no commit acima.
+A v12 passou no Quality Gate do GitHub Actions. Os três jobs terminaram com sucesso: suíte funcional/simulações, E2E em Chromium e stress repetido.
 
-O E2E concluiu **62 de 62 verificações**, sem falhas, exceções JavaScript ou erros de console. O roteiro percorreu criação de carreira, telas principais, Copa do Brasil, táticas, mercado, empréstimo, troca de divisão, exportação/importação de save, partida ao vivo, intervalo, segundo tempo, apito final, temporada completa e início da temporada seguinte.
+A release reúne Brasileirão Série A e B, Copa do Brasil, Libertadores, cinco copas macro-regionais e uma base simples de jovens. Os regionais abrangem os 40 clubes ativos do jogo e totalizam 218 partidas por temporada. O formato é uma simplificação de jogo baseada nas UFs dos clubes, não uma reprodução dos regulamentos oficiais de cada campeonato estadual.
 
-Durante a auditoria anterior, foi corrigido o rebaixamento indevido da versão do save para 12. Nesta rodada, a regra de longevidade foi corrigida: jogadores com mais de 38 anos permanecem nos elencos e no mercado livre; a idade não causa queda de overall. O teste específico avançou um jogador de 39 para 40 anos e um agente livre de 42 para 43, verificando a permanência e a igualdade de `ovr`, `fin`, `pas`, `def`, `fis`, `vel` e `tec`. O teste passou em todas as execuções de carreira de 10 anos.
+A base oferece uma promessa de 16 a 18 anos por temporada e apenas duas decisões: promover ou dispensar. Um jovem já revelado e ainda sem decisão permanece disponível após a virada do ano.
 
-## Cobertura executada
+A regra permanente de carreira foi preservada e testada: ninguém se aposenta e atributos técnicos não caem por idade.
+
+## Resultado do Quality Gate
 
 | Área | Resultado |
 |---|---:|
 | Suíte funcional `npm test` | Aprovada |
-| E2E em Chrome headless | 62/62 verificações aprovadas |
-| Responsividade mobile | 390 px, sem overflow horizontal |
-| Responsividade desktop | 1440 px, sem overflow horizontal |
-| Exceções JavaScript / erros de console | 0 / 0 |
-| Simulação de temporada no navegador | 760 jogos das ligas concluídos; Copa integrada |
-| Transição de temporada | 2026 → 2027; 380 jogos gerados em cada divisão |
-| Carreiras longas no stress adicional | 3 execuções do teste; cada execução cobriu 20 temporadas e 15.200 partidas |
-| Copa do Brasil no stress adicional | 2 execuções extras; cada uma completou 39 partidas |
-| Regressão no stress adicional | 15 temporadas, 11.400 partidas e 1 milhão de ciclos de comportamento + 1 milhão de avaliações de compatibilidade |
-| Sistema financeiro no stress adicional | 36 meses para 60 clubes; amortização, inadimplência e Transfer Ban |
-| Copa do Brasil na suíte funcional | Série A, Série B e integração com simulação de temporada |
-| Regra de longevidade | Atleta de 39 anos e agente livre de 42 anos preservados após virada; atributos intactos |\n| Migração de saves | 9 snapshots históricos, v2 a v9 |
-| Integridade do código | `index.html` sincronizado com `src/game.js` |
+| E2E em Chromium headless | 73/73 verificações aprovadas |
+| Exceções JavaScript / erros de console no E2E | 0 / 0 |
+| Layout mobile | 390 px, sem overflow horizontal |
+| Layout desktop | 1440 px, sem overflow horizontal |
+| Integridade fonte/HTML | `index.html` sincronizado com `src/game.js` |
+| Save | Exportação/importação v14 aprovada |
+| Migração histórica | 9 snapshots, v2 a v9, aprovados |
 
-## Fluxos de navegador cobertos
+## Competições e calendário
 
-- Criação de carreira na Série A com Flamengo.
-- Abertura das telas de elenco, mercado, tabela, calendário, save, finanças, tática, diretoria, notícias e Libertadores.
-- Entrada na Copa do Brasil, com 40 inscritos, 8 jogos preliminares e 24 clubes com vaga direta.
-- Mudança de formação e mentalidade.
-- Navegação pelas abas do mercado.
-- Contratação de empréstimo e verificação do aumento de caixa.
-- Alternância entre Série A e Série B na tabela.
-- Exportação de save com versão interna 13, importação de volta e rejeição de JSON inválido sem perda do estado ativo.
-- Partida ao vivo com mudança tática, substituição, controle de mentalidade, estatísticas, intervalo, segundo tempo e apito final.
-- Simulação da temporada completa e geração dos calendários da temporada seguinte.
-- Verificação de layout em viewport mobile de 390 px e desktop de 1440 px.\n- Regra de não aposentadoria e não regressão de atributos validada em teste dedicado.
+| Sistema | Cobertura validada |
+|---|---|
+| Brasileirão Série A | 20 clubes, 380 partidas |
+| Brasileirão Série B | 20 clubes, 380 partidas |
+| Copa do Brasil | 40 clubes, seis fases, 39 partidas |
+| Libertadores | Fluxo de grupos e mata-mata coberto pelo E2E e suíte funcional |
+| Copas macro-regionais | 5 competições, 40 clubes sem duplicidade, 213 jogos de grupo + 5 finais = 218 partidas |
 
-## Observações e limites
+O teste regional foi executado em carreiras iniciadas na Série A e na Série B. Em ambas, verificou a alocação única dos 40 clubes, a matriz de confrontos, ausência de partidas duplicadas, classificação, final, campeão, disputa de pênaltis quando necessária, salvamento e idempotência da simulação.
 
-- O E2E usa Chrome headless em ambiente Linux. Ainda falta validação manual em aparelhos físicos iOS/Android e em outros navegadores.
-- O teste automatizado cobre fluxos e invariantes definidos, não prova ausência absoluta de bugs.
-- O teste de 60 temporadas em um único processo excedeu o limite de execução do ambiente em uma auditoria anterior. Como alternativa, foram concluídas carreiras contínuas de 10 anos, repetidas três vezes nesta bateria adicional.
-- Tempos medidos em CI representam o runner do GitHub e não são garantia de desempenho em todo celular ou computador.
+A simulação completa de temporada integra as competições regionais e a Copa do Brasil. A virada de temporada gera novas tabelas e calendários regionais de acordo com a divisão atual dos clubes após promoção e rebaixamento.
+
+## Base de jovens
+
+- Uma oportunidade por temporada.
+- Jogador revelado entre 16 e 18 anos.
+- Uma única revelação permitida por temporada.
+- Ações disponíveis: **promover** ou **dispensar**.
+- Promoção adiciona o jovem ao elenco e registra contrato e histórico.
+- Dispensa registra a decisão no histórico.
+- Jovem pendente é preservado se a temporada virar antes da decisão.
+- Save v13 migra para v14 sem apagar a carreira e inicializa os novos sistemas.
+
+## Longevidade dos jogadores
+
+O teste dedicado avançou um jogador de 39 para 40 anos no elenco e um agente livre de 42 para 43 anos. Ambos continuaram ativos e mantiveram exatamente os valores de `ovr`, `fin`, `pas`, `def`, `fis`, `vel` e `tec`.
+
+O teste foi repetido nas três execuções de carreira longa da etapa de stress. Não há remoção automática por idade nem queda de overall por envelhecimento.
+
+## Simulações e stress
+
+| Teste | Resultado |
+|---|---:|
+| Carreira de 10 anos na suíte funcional | 2 carreiras (Série A e B), 20 temporadas, 15.200 partidas |
+| Stress repetido de carreira longa | 3 execuções, 60 temporadas somadas, 45.600 partidas |
+| Copas do Brasil extras no stress | 2 execuções, 78 partidas |
+| Regressão | 15 temporadas, 11.400 partidas |
+| Ciclos de comportamento | 1.000.000 |
+| Avaliações de compatibilidade treinador/clube | 1.000.000 |
+| Cenários | 120 meses, 40 eventos, 11 tipos; determinismo e idempotência aprovados |
+| Finanças | 36 meses para 60 clubes; empréstimos, amortização, inadimplência e Transfer Ban |
+| Partidas ao vivo | 100 partidas de usuário na suíte, com estatísticas, minutos e substituições |
+
+## E2E de navegador
+
+As 73 verificações percorreram criação de carreira, telas centrais, Série A/B, Copa do Brasil, Libertadores, regionais, base, mercado, finanças, táticas, save/load, partida ao vivo, substituição, intervalo, segundo tempo, fim de temporada e transição para a temporada seguinte.
+
+O E2E confirmou 218 partidas regionais concluídas e os cinco campeões definidos. Na base, confirmou revelação única, idade válida e promoção ao elenco. Também conferiu a exportação/importação do save v14, rejeição de JSON inválido sem perda do estado, layout mobile/desktop e ausência de erros de runtime.
+
+## Limites conhecidos
+
+- O E2E usa Chrome headless em Linux. Ainda falta validação manual em aparelhos físicos iOS/Android e em outros navegadores.
+- Os cinco torneios são copas macro-regionais simplificadas. Não substituem os formatos oficiais de Paulistão, Carioca, Mineiro, Gaúcho e outros estaduais.
+- Os testes cobrem fluxos e invariantes definidos; não provam ausência absoluta de bugs.
+- O stress não prova desempenho em todos os aparelhos. Tempos de execução do GitHub Actions refletem o runner de CI.
 
 ## Integridade dos arquivos
 
-O Quality Gate executa `node --check src/game.js` e compara o conteúdo do JavaScript embutido em `index.html` com `src/game.js`. A verificação passou no commit validado.
+O Quality Gate executa verificação de sintaxe e compara o JavaScript embutido em `index.html` com `src/game.js`. A comparação passou no commit indicado acima.
