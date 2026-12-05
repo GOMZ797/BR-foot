@@ -2295,14 +2295,17 @@ function processAICoachMarket(tableA,tableB){
 }
 
 function rolloverYouthAcademy(nextSeason){
-  const current=ensureYouthAcademy();
-  if(!current)return null;
-  const pending=current.status==='revealed'&&current.prospect?current.prospect:null;
+  if(!S)return null;
+  // Capture the previous season before changing the season number.
+  const previous=S.youthAcademy&&typeof S.youthAcademy==='object'?S.youthAcademy:{};
+  const history=Array.isArray(previous.history)?previous.history.slice(-12):[];
+  const pending=previous.season===S.season&&previous.status==='revealed'&&previous.prospect&&typeof previous.prospect==='object'
+    ?previous.prospect:null;
   S.youthAcademy={
     season:Number(nextSeason)||((Number(S.season)||2026)+1),
     status:pending?'revealed':'available',
     prospect:pending,
-    history:(current.history||[]).slice(-12)
+    history
   };
   return S.youthAcademy;
 }
