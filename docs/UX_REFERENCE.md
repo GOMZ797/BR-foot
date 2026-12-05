@@ -20,7 +20,7 @@ Com base nas notas oficiais da EA para FC 26 e no guia oficial de Carreira:
 
 Não devemos reproduzir cada tela do EA FC como uma tela independente. A referência serve para a lógica de organização, não para inflar a quantidade de menus.
 
-### Navegação principal proposta
+### Navegação principal implementada
 
 | Área principal | O que reúne | Ações frequentes |
 |---|---|---|
@@ -30,7 +30,7 @@ Não devemos reproduzir cada tela do EA FC como uma tela independente. A referê
 | Mercado | Alvos, propostas recebidas, jogadores livres, contratos, histórico | Ofertar, aceitar/recusar, renovar |
 | Clube | Diretoria, objetivos, finanças resumidas, histórico da carreira e save | Ver metas, orçamento, salvar/exportar |
 
-**Status:** navegação em cinco áreas implementada no PR #7 e integrada ao main. A aplicação do sistema visual e a auditoria por tela seguem em andamento no PR #10.
+**Status:** navegação em cinco áreas e primeira camada do sistema visual integradas ao main pelos PRs #7 e #10. Revisão visual e auditoria funcional detalhada por tela continuam pendentes.
 
 ### Princípios de interação
 - Mostrar no máximo 3 a 5 tarefas prioritárias na Central; o restante fica em uma lista secundária.
@@ -188,10 +188,10 @@ Este mapa usa as notas oficiais de carreira do FC 26 como fonte de pesquisa. As 
 - EA SPORTS FC 26 — [Novos recursos da Carreira](https://www.ea.com/pt-br/games/ea-sports-fc/fc-26/features/fc-26-career-mode).
 - EA Help — [Guia do Modo Carreira](https://help.ea.com/en/articles/ea-sports-fc/career-mode/).
 
-## 10. Implementação visual PR #10
+## 10. Implementação visual PR #10 (integrado em 05/12/2026)
 
 - O código usa tokens próprios do BR Foot para grafite, roxo profundo, verde-lima e ciano.
 - Em telas de carreira, o conteúdo passa por um contêiner semântico `.screen-content` com identificador da rota.
 - Em mobile, a navegação permanece inferior com cinco áreas.
 - Em desktop, a navegação vira uma barra lateral e as telas de Central, Competições e Clube usam colunas quando o conteúdo permite.
-- O sistema visual é uma primeira camada; cada tela ainda precisa ser revisada com screenshots, interações e testes específicos em 390 px e 1440 px.
+- Quality Gate da branch PR #10 passou: 88 verificações E2E, zero falhas; funcional/simulação e stress também passaram. Mobile 390 px e desktop 1440 px validados sem overflow.\n- O sistema visual é uma primeira camada; cada tela ainda precisa ser revisada com screenshots, interações e testes específicos em 390 px e 1440 px.

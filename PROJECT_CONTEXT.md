@@ -96,10 +96,12 @@ Esses pontos seguem como propostas até aprovação explícita.
 
 ## Estado consolidado em 05/12/2026
 
-- PR #7 integrado em main: navegação principal agrupada em Início, Elenco, Competições, Mercado e Clube.
-- PR #9 integrado em main: desempate por pênaltis da Libertadores persistido e mostrado no chaveamento; táticas com presets Defensiva, Equilibrada e Ofensiva e ajuste fino recolhido.
-- Quality Gate pré-merge e pós-merge de PR #9 aprovado nos três jobs.
-- Main integrado no início da frente visual: `19de5a4b6e5535429a49ea7e1cdc661891378b78`.
-- PR #5 fechado como superseded; as alterações úteis foram portadas para PR #9. Não reabrir nem duplicar.
-- Em desenvolvimento: `feature/brfoot-visual-system` (PR #10 após abertura), primeira camada de identidade visual e layout responsivo.
-- Direção de cor proposta: grafite `#0B0D12`, superfícies `#151923`/`#1D2230`, roxo profundo `#37003C`, verde-lima `#C7F36B`, ciano `#55D6E8`. Valores são tokens de design BR Foot, não reprodução de interface EA/Premier League.
+- Main atual conferido em 05/12/2026: `f8d9e06c30633a3a9a67d53ba059524224e08228`.
+- PR #7 integrado: navegação principal agrupada em Início, Elenco, Competições, Mercado e Clube.
+- PR #9 integrado: desempate por pênaltis da Libertadores persistido e exibido no chaveamento; presets táticos Defensiva, Equilibrada e Ofensiva com ajuste fino recolhido.
+- PR #10 integrado: primeira camada visual própria BR Foot, navegação inferior no celular, barra lateral em desktop e painéis responsivos em blocos.
+- Quality Gate do PR #10 no commit `99298ae5df16c30aa43b3730beff2064bacef199`: funcional/simulação, stress repetido e Chromium E2E aprovados. E2E: 88 verificações, zero falhas; viewports 390 px e 1440 px.
+- O Quality Gate pós-merge do main está em execução no último registro consultado: funcional e Chromium concluídos com sucesso; stress repetido ainda em andamento. Confirmar no GitHub Actions antes de declarar pós-merge completo.
+- PR #5 foi fechado como substituído pelo PR #9. Não reabrir nem duplicar.
+- Direção visual implementada como primeira camada: grafite `#0B0D12`, superfícies `#151923`/`#1D2230`, roxo profundo `#37003C`, verde-lima `#C7F36B`, ciano `#55D6E8`.
+- Ainda não considerar concluídos: revisão visual detalhada de todas as telas, auditoria de cada botão/automação, calendário unificado, evolução contínua da base e calibração estatística do motor.
