@@ -4,7 +4,7 @@ let src=fs.readFileSync(path.join(__dirname,'../src/game.js'),'utf8');
 src=src.slice(0,src.indexOf('function bootGame(){'));
 src+=`
 globalThis.__api={
- newGame,startRegionais,simulateFullRegionais,regionalStandings,ensureYouthAcademy,
+ newGame,startRegionais,simulateFullRegionais,regionalStandings,ensureYouthAcademy,rolloverYouthAcademy,
  revealYouthProspect,promoteYouthProspect,dismissYouthProspect,newSeason,
  validSaveData,migrateSaveData,getS:()=>S,scrRegionais,scrAcademy
 };`;
@@ -35,18 +35,20 @@ function checkRegionals(division,index){
   assert(t.teams.length===expected[t.id],'quantidade incorreta em '+t.name+': '+t.teams.length);
   assert(t.fixtures.length===t.teams.length*(t.teams.length-1)/2,'jogos incorretos em '+t.name);
   assert(t.fixtures.every(m=>m.h!==m.a&&t.teams.includes(m.h)&&t.teams.includes(m.a)),'confronto inválido');
+  const uniquePairs=new Set(t.fixtures.map(m=>[m.h,m.a].sort().join('|')));
+  assert(uniquePairs.size===t.fixtures.length,'confronto repetido em '+t.name);
  }
  const groupMatches=regional.tournaments.reduce((n,t)=>n+t.fixtures.length,0);
- assert(groupMatches===213,'esperados 189 jogos de grupos, recebidos '+groupMatches);
+ assert(groupMatches===213,'esperados 213 jogos de grupos, recebidos '+groupMatches);
  const markup=A.scrRegionais();
  assert(markup.includes('Copa Regional Norte')&&markup.includes('Copa Regional Nordeste')&&markup.includes('Copa Regional Centro-Oeste')&&markup.includes('Copa Regional Sudeste')&&markup.includes('Copa Regional Sul'),'tela não mostrou todas as competições');
- assert(markup.includes('218'),'tela não informou as 194 partidas');
+ assert(markup.includes('218'),'tela não informou as 218 partidas');
  A.simulateFullRegionais();
  assert(regional.status==='finished','regionais não foram concluídos');
  assert(regional.tournaments.every(t=>t.stage==='finished'&&t.winner&&t.final?.played),'alguma regional não definiu campeão');
  assert(regional.tournaments.every(t=>t.fixtures.every(m=>m.played)),'alguma partida de grupos ficou pendente');
  const total=regional.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0);
- assert(total===218,'total anual deveria ser 194 jogos');
+ assert(total===218,'total anual deveria ser 218 jogos');
  for(const t of regional.tournaments){
   assert(t.table.length===t.teams.length,'tabela regional incompleta');
   assert(t.final.winner===t.final.h||t.final.winner===t.final.a,'campeão final inválido');
@@ -83,6 +85,14 @@ assert(A.getS().youthAcademy.history.at(-1).result==='dismissed','dispensa não 
 assert(A.dismissYouthProspect()===false,'dispensa duplicada permitida');
 A.newSeason();S=A.getS();
 assert(S.youthAcademy.status==='available'&&S.youthAcademy.history.length===2,'histórico/opção anual da base não persistiu');
+A.newGame(1,'B','Base pendente QA');
+const pending=A.revealYouthProspect(),pendingId=pending.id;
+A.newSeason();S=A.getS();
+assert(S.youthAcademy.status==='revealed'&&S.youthAcademy.prospect.id===pendingId,'promessa pendente foi descartada na virada da temporada');
+assert(A.promoteYouthProspect()===true,'promover promessa preservada falhou');
+S=A.getS();
+assert(S.youthAcademy.status==='promoted'&&S.youthAcademy.history.at(-1).id===pendingId,'promessa preservada não foi promovida corretamente');
+
 const legacy=JSON.parse(JSON.stringify(S));
 delete legacy.regionais;delete legacy.youthAcademy;legacy.v=13;
 A.migrateSaveData(legacy);S=A.getS();
