@@ -196,6 +196,7 @@ try:
  ck('substitution_candidates',len(outs)>0,outs[:2])
  if outs:
   click('[onclick^="pickOut("]')
+  ck('reserve_list_labeled','RESERVAS DISPONÍVEIS' in body(),body()[:240])
   ins=ev('[...document.querySelectorAll("[onclick^=\\\"pickIn(\\\"]")].map(e=>e.getAttribute("onclick"))')
   ck('substitution_bench',len(ins)>0,ins[:2])
   if ins: click('[onclick^="pickIn("]')
