@@ -83,25 +83,12 @@ Separar gradualmente estado/persistência, jogadores/elencos, partidas, calendá
 8. Modularizar continuamente.
 A ordem pode mudar conforme auditoria revele bloqueios.
 
-## Atualização do ciclo de 05/12/2026
 
-- PR #7 integrado: navegação em cinco áreas, tela Competições, tela Clube e Central mais enxuta.
-- Quality Gate do PR #7 aprovado no commit `bfd028a1a7ba46548e458a2fccd4baeda267a45a`: funcional/simulação, stress repetido e E2E Chromium.
-- Em desenvolvimento no PR #9: desempate correto e persistido na Libertadores, exibição do placar de pênaltis, presets táticos casuais com ajuste manual recolhido e testes específicos.
-- Próxima etapa depois do PR #9: aplicar o sistema visual BR Foot em todas as telas e fazer auditoria de controles/automação sem alterar o motor esportivo em bloco.
+## Atualização confirmada em 05/12/2026
 
-
-## Atualização da rodada visual (05/12/2026)
-
-- PR #7 e PR #9 integrados ao main; navegação, Libertadores e presets táticos passaram Quality Gate completo.
-- PR #10 aplica a primeira camada visual BR Foot: tokens, blocos, navegação lateral no desktop, navegação inferior no mobile e layout em colunas em telas adequadas.
-- A nova camada visual não muda a lógica de partidas nem o schema do save.
-- Próximo bloco após esta fase: auditoria visual/funcional por tela e automações do elenco, mercado e Central.
-
-
-## Atualização da rodada visual (05/12/2026)
-
-- PR #7 e PR #9 integrados ao main; navegação, Libertadores e presets táticos passaram Quality Gate completo.
-- PR #10 aplica a primeira camada visual BR Foot: tokens, blocos, navegação lateral no desktop, navegação inferior no mobile e layout em colunas em telas adequadas.
-- A nova camada visual não muda a lógica de partidas nem o schema do save.
-- Próximo bloco após esta fase: auditoria visual/funcional por tela e automações do elenco, mercado e Central.
+- PR #7 integrado: navegação em cinco áreas.
+- PR #9 integrado: pênaltis na Libertadores e presets táticos.
+- PR #10 integrado em `f8d9e06c30633a3a9a67d53ba059524224e08228`: primeira camada do sistema visual, navegação lateral desktop e navegação inferior mobile.
+- Quality Gate da branch PR #10 aprovado: funcional/simulação, stress e Chromium E2E; 88 checks E2E sem falhas.
+- Quality Gate pós-merge do main run `47524854206`: funcional e E2E aprovados; stress repetido em execução no último polling. Conferir status real no GitHub Actions.
+- Próxima fase: auditar a Central e Elenco e corrigir automações reais uma por vez. Depois disso, desenhar e implementar o calendário unificado.

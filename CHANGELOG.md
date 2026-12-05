@@ -1,6 +1,6 @@
 # Changelog
 
-## Em desenvolvimento
+## Atualizações recentes
 
 - Organiza a navegação da carreira em cinco áreas e simplifica a Central (PR #7, integrado em 05/12/2026).
 - Corrige desempates da Libertadores com decisão por pênaltis persistida e placar visível na chave (PR #9, integrado em 05/12/2026).
@@ -62,4 +62,4 @@
 
 Versões anteriores preservadas em `archive/` para histórico e validação de migração.
 
-- Aplica primeira camada do sistema visual BR Foot com navegação lateral em desktop, barra inferior mobile, cartões e paleta grafite/roxo/verde-lima/ciano (PR #10, em desenvolvimento).
+- Aplica a primeira camada do sistema visual BR Foot com navegação lateral desktop, barra inferior mobile, cartões e paleta grafite/roxo/verde-lima/ciano (PR #10, integrado em 05/12/2026).
