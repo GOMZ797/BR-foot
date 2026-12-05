@@ -106,6 +106,8 @@ try:
  click(f'button[onclick="setForm(\\\'{target}\\\')"]')
  ck('formation_change',ev('S.clubs[S.clubId].formation')==target,ev('S.clubs[S.clubId].formation'))
  ev("document.querySelector('details input[type=range]').value='37';document.querySelector('details input[type=range]').dispatchEvent(new Event('input',{bubbles:true}));void 0")
+ ck('tactical_slider_stays_open_during_drag',ev("document.querySelector('details').open && Math.abs(S.clubs[S.clubId].mentality+.55)<.001") is True,body()[:120])
+ ev("document.querySelector('details input[type=range]').dispatchEvent(new Event('change',{bubbles:true}));void 0")
  ck('mentality_change',abs(ev('S.clubs[S.clubId].mentality')-.37)<.001,ev('S.clubs[S.clubId].mentality'))
 except Exception as e:ck('tactical_controls',False,str(e))
 # Market tabs

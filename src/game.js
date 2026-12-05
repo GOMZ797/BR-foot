@@ -2639,7 +2639,7 @@ function scrTactics(){
     <details style="margin-top:12px">
       <summary style="cursor:pointer;font-size:11px;color:#9eb0c7;padding:6px 0">Ajuste fino (opcional)</summary>
       <p class="hint">Ajuste manual para quem quiser personalizar além dos três estilos.</p>
-      <input type="range" min="-100" max="100" value="${me.mentality*100}" oninput="setMent(this.value)">
+      <input type="range" min="-100" max="100" value="${me.mentality*100}" onchange="setMent(this.value)">
     </details>
   </div>
   <div class="card">
