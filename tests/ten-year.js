@@ -74,6 +74,28 @@ function run(){
   assert(Object.values(end.clubs).some(c=>c.memory.coachChanges>0),'AI coach market never changed coach');
   careers.push({startingDivision:division,startingClubIndex:index,careerYears:10,seasons:totalSeasons,matches:totalMatches,finalDivision:end.clubs[end.clubId].div,finalSeason:end.season,players:Object.values(end.clubs).reduce((n,c)=>n+c.squad.length,0),freeAgents:end.freeAgents.length,scenarioHistory:end.scenarioState.history.length,processedMonthLedger:end.scenarioState.processedMonths.length,coachChanges:Object.values(end.clubs).reduce((n,c)=>n+c.memory.coachChanges,0),managerYears:end.manager.careerYears,saveValid:A.validSaveData(JSON.parse(JSON.stringify(end)))});
  }
+ // Regra permanente: ninguém se aposenta e atributos técnicos nunca diminuem.
+ A.newGame(0,'A','Longevity invariance');
+ let longevity=A.getS(),longevityClub=longevity.clubs[longevity.clubId];
+ const activeVeteran=longevityClub.squad[0];
+ activeVeteran.age=39;activeVeteran.contractYears=4;
+ Object.assign(activeVeteran,{ovr:71,fin:75,pas:68,def:62,fis:80,vel:73,tec:77});
+ const freeVeteran=longevity.clubs['A1'].squad.pop();
+ freeVeteran.age=42;freeVeteran.contractYears=0;
+ Object.assign(freeVeteran,{ovr:93,fin:98,pas:96,def:94,fis:97,vel:95,tec:98});
+ longevity.freeAgents.push(freeVeteran);
+ const lockedSkills=p=>({ovr:p.ovr,fin:p.fin,pas:p.pas,def:p.def,fis:p.fis,vel:p.vel,tec:p.tec});
+ const activeSkills=lockedSkills(activeVeteran),freeSkills=lockedSkills(freeVeteran);
+ const activeId=activeVeteran.id,freeId=freeVeteran.id;
+ A.newSeason();
+ longevity=A.getS();
+ const allAfter=[...Object.values(longevity.clubs).flatMap(c=>c.squad),...(longevity.freeAgents||[])];
+ const activeAfter=allAfter.find(p=>p.id===activeId),freeAfter=allAfter.find(p=>p.id===freeId);
+ assert(!!activeAfter&&activeAfter.age===40,'jogador de 39 anos foi removido/aposentado');
+ assert(!!freeAfter&&freeAfter.age===43,'jogador livre de 42 anos foi removido/aposentado');
+ assert(JSON.stringify(lockedSkills(activeAfter))===JSON.stringify(activeSkills),'jogador veterano perdeu habilidade');
+ assert(JSON.stringify(lockedSkills(freeAfter))===JSON.stringify(freeSkills),'jogador livre veterano perdeu habilidade');
+ careers.push({rule:'no-retirement-no-skill-decay',ok:true,activeAge:activeAfter.age,freeAgentAge:freeAfter.age,skillsUnchanged:true});
  console.log(JSON.stringify({ok:true,careers,totalYears:careers.reduce((n,c)=>n+c.careerYears,0),totalMatches:careers.reduce((n,c)=>n+c.matches,0)}));
 }
 run();
