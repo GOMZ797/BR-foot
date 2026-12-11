@@ -49,3 +49,8 @@ Série C/D, estaduais completos e suspensão acumulada não estão implementados
 
 ## Regra de continuidade
 Ao terminar cada sessão, substituir o estado vigente em `PROJECT_CONTEXT.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` e `README.md`; manter documentos concisos. Não anexar diários repetitivos. Não registrar tokens, credenciais ou saves pessoais.
+
+
+## Duelo tático em revisão
+
+A branch `feature/duelo-tatico-balanceado` prossegue do PR #14. O jogador escolhe pressão alta, jogo direto, posse, bloco baixo ou equilíbrio na tela de tática e durante a partida. O motor contabiliza a continuidade da escalação, o custo físico da pressão e a reação dos técnicos ao placar aos 55, 70 e 80 minutos. Os resultados reproduzíveis estão descritos no handoff.

@@ -781,36 +781,80 @@ function recoverClubForMatch(club){
 function recordClubMatchParticipation(club,lineup){
   (lineup||pickLineup(club,club.formation||'4-3-3')).forEach(x=>recordPlayerAppearance(x.player,90,true));
 }
+function lineupContinuity(club,lineup){
+  if(!Array.isArray(club.previousStarters))return 0.5;
+  const retained=lineup.filter(x=>club.previousStarters.includes(x.id)).length;
+  return retained/11;
+}
+function lineupStrength(lineup,continuity){
+  const avg=a=>a.length?a.reduce((s,x)=>s+(Number(x.player?.ovr)||70)*(1+(Number(x.player?.form)||0)*0.05),0)/a.length:70;
+  const gk=lineup.filter(x=>x.slot.r==='GK');
+  const defs=lineup.filter(x=>x.slot.r==='DEF');
+  const mids=lineup.filter(x=>x.slot.r==='MID');
+  const atts=lineup.filter(x=>x.slot.r==='ATT');
+  let atk=avg([...atts,...mids]);
+  let def=avg([...gk,...defs,...mids.filter(x=>['VOL','ZAG'].includes(x.player.pos))]);
+  const familiarity=1+0.03*(continuity-0.5);
+  return {atk:atk*familiarity,def:def*familiarity};
+}
+const MATCH_STYLES={balanced:'Equilibrado',press:'Pressão alta',control:'Posse',block:'Bloco baixo',direct:'Jogo direto'};
+const STYLE_COUNTER={press:'control',control:'block',block:'direct',direct:'press'};
+function clubStyle(club){
+  if(Object.hasOwnProperty.call(MATCH_STYLES,club.matchStyle))return club.matchStyle;
+  return ({motivador:'press',estrategista:'control',pragmatico:'block',ofensivo:'direct'})[club.coach?.personality?.id]||'balanced';
+}
+function matchMinute(home,away,minute){
+  const edge=STYLE_COUNTER[home.style]===away.style?1:STYLE_COUNTER[away.style]===home.style?-1:0;
+  const intensity=side=>side.style==='press'?1-0.10*minute/95:1;
+  const h=home.atk*intensity(home),a=away.atk*intensity(away);
+  const homePoss=clamp(0.5+0.65*(h-a)/(h+a)+0.035*edge,0.22,0.78);
+  const side=Math.random()<homePoss?'h':'a';
+  const ratio=side==='h'?h/away.def:a/home.def;
+  const advantage=side==='h'?edge:-edge;
+  const shot=Math.random()<clamp(0.17*Math.pow(ratio,1.65)*(1+0.18*advantage),0.03,0.48);
+  const on=shot&&Math.random()<0.44;
+  const goal=on&&Math.random()<clamp(0.32*Math.pow(ratio,1.25),0.07,0.60);
+  return {side,shot,on,goal};
+}
 function simulateMatch(h,a){
   const H=S.clubs[h],A=S.clubs[a];
   recoverClubForMatch(H);recoverClubForMatch(A);
   const hParticipants=pickLineup(H,H.formation||'4-3-3'),aParticipants=pickLineup(A,A.formation||'4-3-3');
-  const rh=ratings(H,hParticipants),ra=ratings(A,aParticipants);
+  const rh=lineupStrength(hParticipants,lineupContinuity(H,hParticipants));
+  const ra=lineupStrength(aParticipants,lineupContinuity(A,aParticipants));
+  for(const [club,lineup,rating] of [[H,hParticipants,rh],[A,aParticipants,ra]]){
+    const fatigue=lineup.reduce((sum,x)=>sum+x.player.fatigue,0)/Math.max(1,lineup.length);
+    rating.atk*=(1+0.11*club.mentality)*(1-fatigue/1200);
+    rating.def*=(1-0.10*club.mentality)*(1-fatigue/1200);
+    club.previousStarters=lineup.map(x=>x.id);
+  }
   const hForm=0.90+Math.random()*0.20;
   const aForm=0.90+Math.random()*0.20;
-  const coachMods=c=>{const p=c.coach?.personality||COACH_ARCHETYPES[0];const fit=coachClubFit(c.coach,c);const compatibility=1+(fit-65)/3000;return {atk:(1+(p.tactical-50)/900+(p.risk-50)/1200)*compatibility,def:(1+(p.tactical-50)/1100-(p.risk-50)/1400)*compatibility};};
+  const coachMods=c=>{const p=c.coach?.personality||COACH_ARCHETYPES[0];const fit=coachClubFit(c.coach,c);const compatibility=1+(fit-65)/1600;return {atk:(1+(p.tactical-50)/900+(p.risk-50)/1200)*compatibility,def:(1+(p.tactical-50)/1100-(p.risk-50)/1400)*compatibility};};
   const hm=coachMods(H),am=coachMods(A);
   const hAtk=rh.atk*1.15*hForm*hm.atk;
   const aAtk=ra.atk*altitudeMod(H,false)*aForm*am.atk;
   const hDef=rh.def*hForm*hm.def,aDef=ra.def*aForm*am.def;
   let gh=0,ga=0,log=[];
   const st={posH:0,shH:0,shA:0,soH:0,soA:0,ycH:0,ycA:0};
-  let momentum=0,sentH=false,sentA=false;
+  const home={atk:hAtk,def:hDef,style:clubStyle(H)},away={atk:aAtk,def:aDef,style:clubStyle(A)};
+  home.pressMinutes=0;away.pressMinutes=0;
+  home.mentality=H.mentality;away.mentality=A.mentality;
+  let sentH=false,sentA=false;
   const refErr=Math.random()<0.25;
   const push=(m,t,c,e)=>log.push({m,t,c:c||'',...(e||{})});
   const scorer=c=>{
-    const arr=c.squad.filter(p=>p.pos!=='GK'&&!p.injured);
+    const starters=(c===H?hParticipants:aParticipants).map(x=>x.player);
+    const arr=starters.filter(p=>p.pos!=='GK');
+    if(!arr.length)return starters[0]?.name||c.name;
     const w=arr.map(p=>({p,w:p.pos==='ATA'?9:p.pos==='PON'?5:p.pos==='MEI'?3.2:p.pos==='VOL'?1.2:p.pos==='LAT'?0.9:0.7}));
     let tot=w.reduce((s,x)=>s+x.w,0),r=Math.random()*tot;
     for(const x of w){r-=x.w;if(r<=0)return x.p.name;}
     return arr[0].name;
   };
-  const shoot=(isH,minute)=>{
-    const atkR=isH?hAtk:aAtk,defR=isH?aDef:hDef;
+  const shoot=(isH,minute,on,isGoal)=>{
     const cl=S.clubs[isH?h:a];
     if(isH)st.shH++;else st.shA++;
-    const on=Math.random()<0.44;
-    const isGoal=on&&Math.random()<clamp(0.32*Math.pow(atkR/defR,1.20)*(0.7+Math.random()*0.6),0.03,0.62);
     const nm=scorer(cl);
     if(isGoal){if(isH){gh++;st.soH++;}else{ga++;st.soA++;}
       push(minute,`⚽ GOL do ${cl.name}! ${nm} marca.`,'gl');}
@@ -818,24 +862,35 @@ function simulateMatch(h,a){
       push(minute,`🧤 ${nm} finaliza, goleiro salva.`,'');}
     else push(minute,`↗️ ${nm} finaliza pra fora.`,'');
   };
-  for(let minute=1;minute<=90+ri(2,5);minute++){
-    momentum=momentum*0.93+rnd(-1,1)*0.42;
-    const mom=clamp(momentum,-1,1);
-    const pH=hAtk/(hAtk+aAtk);
-    st.posH+=pH*100/(90);
-    const fatM=minute>60?0.90:1.0;
-    if(Math.random()<clamp(0.07*Math.pow(hAtk/aDef,1.30)*(1+mom*0.20)*fatM,0.005,0.28)) shoot(true,minute);
-    if(Math.random()<clamp(0.07*Math.pow(aAtk/hDef,1.30)*(1-mom*0.20)*fatM,0.005,0.28)) shoot(false,minute);
-    if(Math.random()<(refErr?0.008:0.0045)&&minute>8){
-      const attH=Math.random()<0.5;
+  const end=90+ri(2,5);
+  for(let minute=1;minute<=end;minute++){
+    if(minute===55||minute===70||minute===80){
+      const hStyle=home.style,aStyle=away.style;
+      for(const [team,club,opponent,diff] of [[home,H,aStyle,gh-ga],[away,A,hStyle,ga-gh]]){
+        const plan=adaptedPlan(team.mentality,opponent,diff,club.coach?.personality||COACH_ARCHETYPES[0]);
+        if(plan){
+          team.atk*=(1+0.11*plan.mentality)/(1+0.11*team.mentality);
+          team.def*=(1-0.10*plan.mentality)/(1-0.10*team.mentality);
+          team.mentality=plan.mentality;team.style=plan.style;
+        }
+      }
+    }
+    if(home.style==='press')home.pressMinutes++;
+    if(away.style==='press')away.pressMinutes++;
+    const event=matchMinute(home,away,minute);
+    const attH=event.side==='h';
+    if(attH)st.posH+=100/end;
+    if(event.shot)shoot(attH,minute,event.on,event.goal);
+    if(!event.shot&&Math.random()<(refErr?0.008:0.0045)&&minute>8){
       const cl=S.clubs[attH?h:a];
       const real=Math.random()<0.72;
       const given=real?Math.random()<0.80:Math.random()<(refErr?0.20:0.12);
       if(given){
         push(minute,real?`Pênalti para ${cl.name}!`:`🟨 Pênalti polêmico para ${cl.name}.`,'ye');
+        if(attH)st.shH++;else st.shA++;
         const nm=scorer(cl);
         if(Math.random()<0.77){
-          if(attH)gh++;else ga++;
+          if(attH){gh++;st.soH++;}else{ga++;st.soA++;}
           push(minute,`⚽ ${nm} converte.`,'gl');
         }else push(minute,`❌ ${nm} desperdiça!`,'ye');
       }
@@ -845,16 +900,19 @@ function simulateMatch(h,a){
       if(home)st.ycH++;else st.ycA++;
       push(minute,`🟨 Cartão para ${S.clubs[home?h:a].name}.`,'ye');
     }
-    if(Math.random()<0.0009&&!sentH&&Math.random()<0.5){sentH=true;push(minute,`🟥 Expulso no ${H.name}!`,'rd');}
-    if(Math.random()<0.0009&&!sentA&&Math.random()<0.5){sentA=true;push(minute,`🟥 Expulso no ${A.name}!`,'rd');}
+    if(Math.random()<0.0009&&!sentH&&Math.random()<0.5){sentH=true;home.atk*=0.86;home.def*=0.86;push(minute,`🟥 Expulso no ${H.name}!`,'rd');}
+    if(Math.random()<0.0009&&!sentA&&Math.random()<0.5){sentA=true;away.atk*=0.86;away.def*=0.86;push(minute,`🟥 Expulso no ${A.name}!`,'rd');}
   }
   const result={h,a,gh,ga,log,stats:{posH:Math.round(clamp(st.posH,0,100)),shH:st.shH,shA:st.shA,soH:st.soH,soA:st.soA,ycH:st.ycH,ycA:st.ycA}};
   const Hc=S.clubs[h],Ac=S.clubs[a];
   const dh=gh-ga;
   Hc.morale=clamp(Hc.morale+(dh>0?6:dh<0?-6:1),20,99);
   Ac.morale=clamp(Ac.morale+(dh<0?6:dh>0?-6:1),20,99);
-  Hc.squad.forEach(p=>p.fatigue=clamp(p.fatigue+ri(10,18),0,100));
-  Ac.squad.forEach(p=>p.fatigue=clamp(p.fatigue+ri(10,18),0,100));
+  for(const [lineup,team] of [[hParticipants,home],[aParticipants,away]]){
+    for(const {player} of lineup){
+      player.fatigue=clamp(player.fatigue+ri(10,18)+team.pressMinutes*0.075,0,100);
+    }
+  }
   recordClubMatchParticipation(Hc,hParticipants);recordClubMatchParticipation(Ac,aParticipants);
   return result;
 }
@@ -925,16 +983,10 @@ function getLiveSide(side){
   const mentality=isH?LV.hMentality:LV.aMentality;
   const form=isH?LV.hForm:LV.aForm;
   const red=isH?LV.hRed:LV.aRed;
-  const avg=a=>a.length?a.reduce((s,x)=>s+(Number(x.player?.ovr)||70)*(1+(Number(x.player?.form)||0)*0.05),0)/a.length:70;
-  const gk=lineup.filter(x=>x.slot.r==='GK');
-  const defs=lineup.filter(x=>x.slot.r==='DEF');
-  const mids=lineup.filter(x=>x.slot.r==='MID');
-  const atts=lineup.filter(x=>x.slot.r==='ATT');
-  let atk=avg([...atts,...mids.filter(x=>['MEI','PON'].includes(x.player.pos)),...mids]);
-  let def=avg([...gk,...defs,...mids.filter(x=>['VOL','ZAG'].includes(x.player.pos))]);
+  let {atk,def}=lineupStrength(lineup,LV[side+'Continuity']);
   atk*=1+0.11*mentality;def*=1-0.10*mentality;
   const coach=club.coach?.personality||COACH_ARCHETYPES[0];
-  const coachFit=coachClubFit(club.coach,club),coachCompatibility=1+(coachFit-65)/3000;
+  const coachFit=coachClubFit(club.coach,club),coachCompatibility=1+(coachFit-65)/1600;
   atk*=(1+(coach.tactical-50)/900+(coach.risk-50)/1200)*coachCompatibility;
   def*=(1+(coach.tactical-50)/1100-(coach.risk-50)/1400)*coachCompatibility;
   const avgFat=lineup.reduce((s,x)=>s+x.player.fatigue,0)/Math.max(1,lineup.length);
@@ -945,7 +997,7 @@ function getLiveSide(side){
   else{const venue=S.clubs[LV.h];const alt=ALTITUDES[venue.city]||0;atk*=(1-(alt/3600)*0.06);}
   if(LV.weather==='rain'){atk*=0.94;def*=0.97;}
   if(LV.isDerby){atk*=1.03;def*=0.97;}
-  return{atk:clamp(atk,25,99),def:clamp(def,25,99),club,lineup,isH};
+  return{atk:clamp(atk,25,99),def:clamp(def,25,99),style:LV[side+'Style'],club,lineup,isH};
 }
 
 function initLiveParticipation(side){
@@ -958,6 +1010,11 @@ function initLiveParticipation(side){
 function recordLiveSubstitution(side,outPlayer,inPlayer,minute){
   if(!LV)return;
   const map=LV[side+'Participation']||(LV[side+'Participation']={});
+  if(LV.possessionSide===side&&LV.possessionPlayerId===outPlayer.id){
+    LV.possessionPlayerId=inPlayer.id;
+    LV.possessionPlayerName=inPlayer.name;
+    LV.possessionLabel=S.clubs[LV[side]].abbr+' · '+inPlayer.name+' · reposição';
+  }
   const out=map[outPlayer.id];
   if(out&&out.active){out.minutes+=Math.max(0,minute-out.enteredAt);out.active=false;}
   map[inPlayer.id]={player:inPlayer,enteredAt:minute,minutes:0,started:false,active:true};
@@ -978,8 +1035,7 @@ function doMatch(){
   LV={
     h:nm.h,a:nm.a,gh:0,ga:0,log:[],curMin:0,lastSimMin:0,halftime:false,secondHalf:false,finished:false,
     stoppage:2+ri(0,3),
-    ballX:50,ballY:50,targetX:50,targetY:50,attackSide:'h',
-    possessionSide:null,possessionPlayerId:null,possessionPlayerName:'',possessionLabel:'A bola ainda está no meio-campo',attackProgress:8,
+    ballX:50,ballY:50,targetX:50,targetY:50,attackSide:'h',possessionPlayerId:null,possessionSide:null,attackProgress:8,hStyle:clubStyle(homeClub),aStyle:clubStyle(awayClub),
     shotActive:false,shotTimer:0,goalFlash:0,trail:[],
     playing:true,speed:0.5,rafId:null,lastTime:0,fixture:nm,
     hFormation:homeClub.formation,aFormation:awayClub.formation,
@@ -997,7 +1053,13 @@ function doMatch(){
     weather:pick(['sunny','sunny','sunny','rain','heat']),
     isDerby:isDerby(nm.h,nm.a)
   };
-  initLiveParticipation('h');initLiveParticipation('a');
+  LV.aLineup.forEach((x,i)=>x.slot=FORMATIONS_POS[awayClub.formation].a[i]);
+  for(const side of ['h','a']){
+    const club=S.clubs[LV[side]],lineup=LV[side+'Lineup'];
+    LV[side+'Continuity']=lineupContinuity(club,lineup);
+    LV[side+'Starters']=lineup.map(x=>x.id);
+    initLiveParticipation(side);
+  }
   UI.screen='live';UI.liveTab='events';SUB_STATE=null;
   const kickoffH=getLiveSide('h'),kickoffA=getLiveSide('a');
   updateLivePossession(0,clamp(0.5+(kickoffH.atk-kickoffA.atk)*0.004+(LV.hMentality-LV.aMentality)*0.06,0.30,0.70),false);
@@ -1019,14 +1081,14 @@ function chooseLiveCarrier(side,progress){
   for(const x of weights){roll-=x.w;if(roll<=0)return x.item;}
   return weights[0]?.item||null;
 }
-function updateLivePossession(minute,homePossessionChance,countMinute=true){
+function updateLivePossession(minute,homePossessionChance,countMinute=true,event=null){
   if(!LV)return;
   const previous=LV.possessionSide;
   const retainChance=previous?clamp(0.70+(previous==='h'?homePossessionChance-0.5:0.5-homePossessionChance)*0.6,0.58,0.82):0;
-  const side=!previous?(Math.random()<homePossessionChance?'h':'a'):(Math.random()<retainChance?previous:(previous==='h'?'a':'h'));
+  const side=event?event.side:!previous?(Math.random()<homePossessionChance?'h':'a'):(Math.random()<retainChance?previous:(previous==='h'?'a':'h'));
   LV.possessionSide=side;LV.attackSide=side;if(countMinute)LV.hPoss+=side==='h'?1:0;
   LV.attackProgress=previous!==side?ri(5,18):clamp((Number(LV.attackProgress)||8)+ri(2,13),0,100);
-  const carrier=chooseLiveCarrier(side,LV.attackProgress);if(!carrier)return;
+  const carrier=event?.shot?pickScorerSide(side):chooseLiveCarrier(side,LV.attackProgress);if(!carrier)return;
   LV.possessionPlayerId=carrier.id;LV.possessionPlayerName=carrier.player.name;
   const club=S.clubs[side==='h'?LV.h:LV.a];
   const phase=LV.attackProgress<22?'saída de bola':LV.attackProgress<62?'construção no meio-campo':'chegada ao ataque';
@@ -1038,20 +1100,19 @@ function updateLivePossession(minute,homePossessionChance,countMinute=true){
     const action=LV.attackProgress>68?'acelera a jogada no último terço':LV.attackProgress>30?'troca passes e procura espaço':'organiza a saída de bola';
     pushLog(minute,`⚽ ${carrier.player.name} ${action}.`);
   }
+  return carrier;
 }
 
 function simulateMinute(m){
   if(!LV||m<1||m>90+LV.stoppage) return;
+  if(m===55||m===70||m===80) aiReact(m);
   const h=getLiveSide('h'),a=getLiveSide('a');
-  if(m===60||m===70||m===80) aiReact(m);
-  const pH=clamp(0.5+(h.atk-a.atk)*0.004+(LV.hMentality-LV.aMentality)*0.06,0.30,0.70);
-  updateLivePossession(m,pH);
-  const SC=0.07;
-  const fatM=m>60?0.90:1.0;
-  if(Math.random()<SC*Math.pow(h.atk/a.def,1.30)*fatM) resolveShot('h',h,a,m);
-  if(Math.random()<SC*Math.pow(a.atk/h.def,1.30)*fatM) resolveShot('a',a,h,m);
-  const penRate=LV.refErr?0.008:0.0045;
-  if(Math.random()<penRate&&m>8) handlePenalty(Math.random()<0.5?'h':'a',m);
+  const event=matchMinute(h,a,m);
+  const side=event.side,attacker=side==='h'?h:a;
+  LV.shotActive=false;
+  const carrier=updateLivePossession(m,0,true,event);
+  if(event.shot)resolveShot(side,attacker,m,event,carrier);
+  else if(m>8&&Math.random()<(LV.refErr?0.008:0.0045)) handlePenalty(side,m);
   const cardRate=LV.refLenient?0.006:0.014;
   if(Math.random()<cardRate){
     const side=Math.random()<0.5?'h':'a';
@@ -1071,34 +1132,49 @@ function simulateMinute(m){
       const inj=pick(cands);
       inj.player.fatigue=clamp(inj.player.fatigue+50,0,100);
       pushLog(m,`🚑 ${inj.player.name} cai lesionado.`,'ye');
-      if(side==='a'&&LV.aSubsLeft>0) aiSub('a',m);
+      if(LV[side]!==S.clubId&&LV[side+'SubsLeft']>0)aiSub(side,m);
     }
   }
-  [...LV.hLineup,...LV.aLineup].forEach(x=>{
-    x.player.fatigue=clamp(x.player.fatigue+(LV.weather==='heat'?0.22:0.15),0,100);
-  });
+  for(const side of ['h','a']){
+    const cost=(LV.weather==='heat'?0.22:0.15)*(LV[side+'Style']==='press'?1.5:1);
+    LV[side+'Lineup'].forEach(x=>x.player.fatigue=clamp(x.player.fatigue+cost,0,100));
+  }
 }
 
+function adaptedPlan(mentality,opponent,diff,coach){
+  if(!diff||!coach.adaptability||Math.random()>=coach.adaptability/100)return null;
+  const target=diff<0?0.55:-0.35;
+  const counter=Object.keys(STYLE_COUNTER).find(key=>STYLE_COUNTER[key]===opponent);
+  return {mentality:(mentality+target)/2,style:diff<0?(counter||'direct'):'block'};
+}
 function aiReact(m){
   const ai=LV.h===S.clubId?'a':'h';
-  if(!LV[ai+'IReact']&&m>=60){
-    LV[ai+'IReact']=true;
-    const diff=ai==='h'?LV.gh-LV.ga:LV.ga-LV.gh;
-    if(diff<0) LV[ai+'Mentality']=Math.min(1,LV[ai+'Mentality']+0.6);
-    else if(diff>0) LV[ai+'Mentality']=Math.max(-0.4,LV[ai+'Mentality']-0.3);
+  const diff=ai==='h'?LV.gh-LV.ga:LV.ga-LV.gh;
+  const coach=S.clubs[LV[ai]].coach?.personality||COACH_ARCHETYPES[0];
+  const old=LV[ai+'Style'],opponent=LV[(ai==='h'?'a':'h')+'Style'];
+  const plan=adaptedPlan(LV[ai+'Mentality'],opponent,diff,coach);
+  if(plan){
+    LV[ai+'Mentality']=plan.mentality;LV[ai+'Style']=plan.style;
+    if(plan.style!==old)pushLog(m,S.clubs[LV[ai]].abbr+' muda para '+MATCH_STYLES[plan.style]+'.');
   }
-  if(m>=75&&LV[ai+'SubsLeft']>0&&Math.random()<0.5) aiSub(ai,m);
+  aiSub(ai,m);
 }
 function aiSub(side,m){
   if(LV[side+'SubsLeft']<=0) return;
   const club=S.clubs[side==='h'?LV.h:LV.a];
   const lineup=side==='h'?LV.hLineup:LV.aLineup;
   const inLine=new Set(lineup.map(x=>x.id));
-  const bench=club.squad.filter(p=>!inLine.has(p.id)&&p.fatigue<50&&!p.injured);
-  if(!bench.length) return;
-  const fresh=bench.sort((a,b)=>b.ovr-a.ovr)[0];
-  const slot=lineup.filter(x=>x.slot.r!=='GK'&&x.player.pos===fresh.pos).sort((a,b)=>b.player.fatigue-a.player.fatigue)[0];
-  if(!slot) return;
+  const bench=club.squad.filter(p=>!inLine.has(p.id)&&!LV[side+'Participation'][p.id]&&!p.injured);
+  let fresh,slot,best=0;
+  for(const current of lineup){
+    if(current.slot.r==='GK')continue;
+    for(const player of bench){
+      if(current.player.pos!==player.pos)continue;
+      const gain=player.ovr-current.player.ovr+(current.player.fatigue-player.fatigue)*0.30;
+      if(gain>best){best=gain;fresh=player;slot=current;}
+    }
+  }
+  if(!slot)return;
   const idx=lineup.indexOf(slot);
   recordLiveSubstitution(side,slot.player,fresh,m);
   lineup[idx]={slot:slot.slot,player:fresh,id:fresh.id};
@@ -1119,16 +1195,13 @@ function pickScorerSide(side){
   const tot=w.reduce((s,x)=>s+x.v,0);
   let r=Math.random()*tot;
   for(const x of w){r-=x.v;if(r<=0)return x.x;}
-  return w[0];
+  return w[0].x;
 }
 
-function resolveShot(side,atkSide,defSide,m){
+function resolveShot(side,atkSide,m,event,slot){
   const isH=side==='h';
   if(isH) LV.hShots++;else LV.aShots++;
-  const on=Math.random()<0.44;
-  const conv=clamp(0.32*Math.pow(atkSide.atk/defSide.def,1.20)*(0.7+Math.random()*0.6),0.03,0.62);
-  const isGoal=on&&Math.random()<conv;
-  const slot=pickScorerSide(side);
+  const {on,goal:isGoal}=event;
   const nm=slot.player.name;
   if(on){if(isH)LV.hOnTarget++;else LV.aOnTarget++;}
   const gx=rnd(35,65),gy=isH?rnd(1,6):rnd(94,99);
@@ -1151,7 +1224,9 @@ function handlePenalty(side,m){
   if(given){
     pushLog(m,real?`Pênalti para o ${cl.name}!`:`🟨 Polêmica! Pênalti duvidoso para ${cl.name}.`,'ye');
     const slot=pickScorerSide(side);
+    LV[side+'Shots']++;
     const conv=Math.random()<0.77;
+    LV[side+'OnTarget']++;
     const gx=rnd(40,60),gy=side==='h'?rnd(1,5):rnd(95,99);
     if(conv){
       if(side==='h')LV.gh++;else LV.ga++;
@@ -1162,6 +1237,10 @@ function handlePenalty(side,m){
 function pushLog(m,t,c,extra){
   const ev={m,t,c:c||'',...(extra||{})};
   LV.log.push(ev);
+  if(ev.type?.startsWith('shot_')){
+    LV.possessionPlayerId=null;LV.possessionSide=null;LV.possessionPlayerName='';
+    LV.possessionLabel=ev.type==='shot_goal'?'Gol':ev.type==='shot_save'?'Defesa do goleiro':'Bola fora';
+  }
   processVisualEvent(ev);
 }
 function processVisualEvent(ev){
@@ -1186,7 +1265,7 @@ function processVisualEvent(ev){
 function scrLive(){
   if(!LV) return `<div class="card"><h3>Sem partida</h3><button class="btn" onclick="go('hub')">Voltar</button></div>`;
   const H=S.clubs[LV.h],A=S.clubs[LV.a];
-  const posH=LV.lastSimMin?Math.round((LV.hPoss/LV.lastSimMin)*100):50;
+  const posH=(LV.lastSimMin?Math.round(100*LV.hPoss/LV.lastSimMin):50);
   const minText=LV.curMin>90?`90+${Math.floor(LV.curMin-90)}`:`${Math.floor(LV.curMin)}`;
   const wx={sunny:'☀️',rain:'🌧️',heat:'🔥'}[LV.weather]||'☀️';
   return `
@@ -1240,7 +1319,8 @@ function getSubstitutionCandidates(outSlot,club,lineup){
   if(!outSlot||!club||!Array.isArray(club.squad))return [];
   const onField=new Set((lineup||[]).map(x=>x.id));
   const role=outSlot.slot?.r||playerRoleGroup(outSlot.player?.pos);
-  return club.squad.filter(p=>!onField.has(p.id)&&!p.injured&&playerRoleGroup(p.pos)===role)
+  const side=club===S.clubs[LV.h]?'h':'a';
+  return club.squad.filter(p=>!onField.has(p.id)&&!LV[side+'Participation'][p.id]&&!p.injured&&playerRoleGroup(p.pos)===role)
     .sort((a,b)=>(b.ovr-a.ovr)||(a.fatigue-b.fatigue));
 }
 function renderLiveTactics(){
@@ -1257,7 +1337,9 @@ function renderLiveTactics(){
     <div class="tabs formation-grid live-formation-grid">
       ${FORMACOES.map(f=>`<button class="${formation===f?'on':''}" onclick="setLiveFormation('${f}')">${f}</button>`).join('')}
     </div>
-    <h3 style="margin-top:14px">Postura tática</h3>
+    <h3>Estilo de jogo</h3>
+    <div class="tabs">${Object.entries(MATCH_STYLES).map(([key,label])=>`<button class="${LV[userSide+'Style']===key?'on':''}" onclick="setMatchStyle('${key}',true)">${label}</button>`).join('')}</div>
+    <h3 style="margin-top:14px">Postura</h3>
     <input id="liveMentalityRange" type="range" min="-100" max="100" value="${mentality*100}" oninput="setLiveMentality(this.value)">
     <div id="liveMentality" style="text-align:center;font-size:12px;font-weight:800;margin-top:6px">${mName}</div>
   </div>
@@ -1298,7 +1380,7 @@ function renderSubPanel(lineup,subsLeft){
 function renderLiveStats(){
   const H=S.clubs[LV.h],A=S.clubs[LV.a];
   return `<div class="card">
-    <div class="st"><span>Posse</span><b id="liveStatPoss">${(LV.lastSimMin?Math.round((LV.hPoss/LV.lastSimMin)*100):50)}% - ${100-(LV.lastSimMin?Math.round((LV.hPoss/LV.lastSimMin)*100):50)}%</b></div>
+    <div class="st"><span>Posse</span><b id="liveStatPoss">${(LV.lastSimMin?Math.round(100*LV.hPoss/LV.lastSimMin):50)}% - ${100-((LV.lastSimMin?Math.round(100*LV.hPoss/LV.lastSimMin):50))}%</b></div>
     <div class="st"><span>Finalizações</span><b id="liveStatShots">${LV.hShots} - ${LV.aShots}</b></div>
     <div class="st"><span>No alvo</span><b id="liveStatOnTarget">${LV.hOnTarget} - ${LV.aOnTarget}</b></div>
     <div class="st"><span>Amarelos</span><b id="liveStatYellow">${LV.hYellow} - ${LV.aYellow}</b></div>
@@ -1313,6 +1395,12 @@ function setLiveFormation(f){
   LV[side+'Formation']=f;
   const onField=LV[side+'Lineup'].map(x=>x.player);
   LV[side+'Lineup']=assignSlots(FORMATIONS_POS[f][side],onField);
+  render();
+}
+function setMatchStyle(style,live=false){
+  if(!Object.hasOwnProperty.call(MATCH_STYLES,style))return;
+  if(live)LV[(LV.h===S.clubId?'h':'a')+'Style']=style;
+  else{S.clubs[S.clubId].matchStyle=style;save();}
   render();
 }
 function setLiveMentality(v){
@@ -1356,7 +1444,7 @@ function initLiveCanvas(){
 function refreshLiveData(){
   if(!LV||!S)return;
   const H=S.clubs[LV.h],A=S.clubs[LV.a];
-  const poss=clamp(LV.lastSimMin?Math.round((LV.hPoss/LV.lastSimMin)*100):50,0,100);
+  const poss=clamp((LV.lastSimMin?Math.round(100*LV.hPoss/LV.lastSimMin):50),0,100);
   const set=(id,value)=>{const el=document.getElementById(id);if(el)el.textContent=value;};
   set('livePossession',LV.possessionLabel||'Disputa pela posse no meio-campo');
   const width=(id,value)=>{const el=document.getElementById(id);if(el)el.style.width=`${value}%`;};
@@ -1393,7 +1481,7 @@ function liveLoop(t){
   }
   if(LV.shotActive){
     LV.shotTimer-=dt;
-    if(LV.shotTimer<=0){LV.shotActive=false;LV.ballX=50;LV.ballY=50;LV.targetX=50;LV.targetY=50;}
+    if(LV.shotTimer<=0){LV.shotActive=false;}
   }
   const lerp=LV.shotActive?9:3;
   LV.ballX+=(LV.targetX-LV.ballX)*Math.min(1,dt*lerp);
@@ -1452,12 +1540,13 @@ function drawTeamCircles(ctx,side,W,H){
   const shiftX=(LV.ballX-50)*0.18;
   for(let i=0;i<lineup.length;i++){
     const item=lineup[i];const p=item.slot;
-    const px=clamp((p.x+shiftX)/100*W,10,W-10);
-    const py=clamp((p.y+shiftY)/100*H,10,H-10);
+    const carrier=item.id===LV.possessionPlayerId&&side===LV.possessionSide;
+    const px=clamp((carrier?LV.ballX:p.x+shiftX)/100*W,10,W-10);
+    const py=clamp((carrier?LV.ballY:p.y+shiftY)/100*H,10,H-10);
+    if(carrier){ctx.strokeStyle="#ffdf55";ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,10,0,2*Math.PI);ctx.stroke();}
     const r=p.r==='GK'?7:6;
     ctx.fillStyle='rgba(0,0,0,0.35)';
     ctx.beginPath();ctx.arc(px+1,py+1,r+1,0,Math.PI*2);ctx.fill();
-    if(item.id===LV.possessionPlayerId){ctx.strokeStyle='#ffe36e';ctx.lineWidth=3;ctx.beginPath();ctx.arc(px,py,r+5,0,Math.PI*2);ctx.stroke();}
     ctx.fillStyle=color;ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();
     ctx.strokeStyle=border;ctx.lineWidth=1.5;ctx.stroke();
     ctx.fillStyle='#fff';ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),px,py);
@@ -1481,11 +1570,12 @@ function finishLive(){
   LV.finished=true;
   pushLog(90+LV.stoppage,`🏁 Fim de jogo: ${S.clubs[LV.h].name} ${LV.gh} x ${LV.ga} ${S.clubs[LV.a].name}.`);
   if(LV.rafId){cancelAnimationFrame(LV.rafId);LV.rafId=null;}
+  for(const side of ['h','a'])S.clubs[LV[side]].previousStarters=LV[side+'Starters'];
   const nm=LV.fixture;
   nm.gh=LV.gh;nm.ga=LV.ga;nm.played=true;
   finishLiveParticipation('h',90+LV.stoppage);finishLiveParticipation('a',90+LV.stoppage);
   S.lastMatch={h:LV.h,a:LV.a,gh:LV.gh,ga:LV.ga,log:LV.log,
-    stats:{posH:LV.lastSimMin?Math.round((LV.hPoss/LV.lastSimMin)*100):50,
+    stats:{posH:(LV.lastSimMin?Math.round(100*LV.hPoss/LV.lastSimMin):50),
       shH:LV.hShots,shA:LV.aShots,soH:LV.hOnTarget,soA:LV.aOnTarget,
       ycH:LV.hYellow,ycA:LV.aYellow}};
   const R=nm.r;
@@ -2735,7 +2825,8 @@ function scrTactics(){
   </div>
   <div class="card">
     <h3>Estilo de jogo</h3>
-    <div class="tabs" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px">
+    <div class="tabs">${Object.entries(MATCH_STYLES).map(([key,label])=>`<button class="${clubStyle(me)===key?'on':''}" onclick="setMatchStyle('${key}')">${label}</button>`).join('')}</div>
+    <h3>Postura</h3><div class="tabs">
       ${presets.map(p=>`<button class="${Math.abs(me.mentality-p.value/100)<0.12?'on':''}" style="padding:10px 4px;font-size:11px" onclick="setMent(${p.value})">${p.label}<small style="display:block;font-size:9px;opacity:.75;margin-top:3px">${p.hint}</small></button>`).join('')}
     </div>
     <div style="text-align:center;font-size:12px;font-weight:800;margin-top:10px">Atual: ${mName}</div>

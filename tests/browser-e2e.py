@@ -265,13 +265,13 @@ for route in xr_routes:
  except Exception as e:ck('iphone_xr_portrait_'+route,False,str(e))
 ev("go('hub');void 0")
 nav_metrics=ev("(()=>{const n=document.querySelector('.nav');return n?{bottom:n.getBoundingClientRect().bottom,height:n.getBoundingClientRect().height,buttons:[...n.querySelectorAll('button')].map(b=>({w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height}))}:null})()")
-ck('iphone_xr_nav_touch_targets',!!nav_metrics&&nav_metrics.buttons.length===5&&nav_metrics.buttons.every(b=>b.w>=44&&b.h>=44)&&nav_metrics.bottom<=896,nav_metrics)
+ck('iphone_xr_nav_touch_targets',nav_metrics and len(nav_metrics['buttons'])==5 and all(b['w']>=44 and b['h']>=44 for b in nav_metrics['buttons']) and nav_metrics['bottom']<=896,nav_metrics)
 ev("go('tactics');void 0")
 secondary_targets=ev("([...document.querySelectorAll('.tabs button,.live-ctrl button,.btn.sm2')].filter(b=>b.getBoundingClientRect().width>0).map(b=>({label:b.innerText.trim().slice(0,32),height:b.getBoundingClientRect().height})))")
-ck('iphone_xr_secondary_touch_targets',secondary_targets.length>0&&secondary_targets.every(b=>b.height>=44),secondary_targets)
+ck('iphone_xr_secondary_touch_targets',secondary_targets and all(b['height']>=44 for b in secondary_targets),secondary_targets)
 ev("go('hub');void 0")
 app_padding=ev("parseFloat(getComputedStyle(document.getElementById('app')).paddingBottom)")
-ck('iphone_xr_content_clear_of_bottom_nav',app_padding>=nav_metrics.height,{'appPadding':app_padding,'navHeight':nav_metrics.height})
+ck('iphone_xr_content_clear_of_bottom_nav',app_padding>=nav_metrics['height'],{'appPadding':app_padding,'navHeight':nav_metrics['height']})
 font_metrics=ev("(()=>{const e=document.createElement('input');e.type='text';document.body.appendChild(e);const n=parseFloat(getComputedStyle(e).fontSize);e.remove();return n})()")
 ck('iphone_xr_no_input_auto_zoom',font_metrics>=16,font_metrics)
 # Backup download must create a JSON file; intercept the anchor to avoid an actual CI download.
@@ -312,3 +312,4 @@ print(json.dumps(summary,ensure_ascii=False))
 ws.close()
 if summary['failed']:
  raise SystemExit(1)
+

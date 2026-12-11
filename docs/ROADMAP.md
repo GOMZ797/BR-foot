@@ -32,3 +32,8 @@ Carreira brasileira de futebol com motor sistêmico e interface casual. Profundi
 
 ## Restrições
 Não implementar agora Série C/D, estaduais completos, suspensão acumulada ou novos sistemas de calendário. Não aposentar jogadores nem reduzir atributos por idade. Não reduzir cobertura de teste para conseguir CI verde. Atualizar HTML e fonte em conjunto; manter saves legados.
+
+
+## Em revisão · 11/12/2026
+
+Calibração do motor na carreira, com matriz 5×5 e controle independente de reação tática. Antes do aceite da interface, conferir posse, pausa, horário das trocas e leitura do campo no Safari do iPhone XR. O calendário unificado segue como entrega separada.
