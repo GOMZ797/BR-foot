@@ -70,3 +70,12 @@ Não tornar o repositório público nem copiar o HTML para hospedagem pública s
 
 ## Instrução para a próxima sessão
 Ler este arquivo, `PROJECT_CONTEXT.md`, `docs/ROADMAP.md` e `docs/UX_REFERENCE.md`; conferir o estado atual do PR e Actions. Não refazer trabalho registrado, não usar resultado de SHA antigo como aprovação do HEAD novo, e substituir o handoff ao encerrar.
+
+
+## Calibração do duelo tático · 11/12/2026
+
+Branch `feature/duelo-tatico-balanceado` sobre `feature/live-match-substitution-ux` (PR #14). A versão jogável está em `index.html`. O teste reproduzível é `npm run test:balance`.
+
+Duas séries de 2.000 partidas por cenário, alternando o mando, totalizam 108.000 jogos rápidos. Em 4.000 jogos por cenário, o 71 venceu 531 em equilíbrio, 237 com pressão contra jogo direto, 974 com jogo direto contra pressão e 1.326 com o mesmo encaixe mais onze titulares repetidos e treinador tático 84 contra 62. O 85 venceu 1.565 nesse último cenário. A matriz mantém os estilos fixos. Nos dois lotes de 1.000 pares ao vivo, a reação do treinador do 71 partindo de um encaixe ruim rendeu +0,095 e +0,087 ponto por partida. Conferida a posse em 374.056 minutos simulados. Reproduzir com a semente padrão e com `BALANCE_SEED=294846977 npm run test:balance`. Os resultados medem o modelo do jogo.
+
+O modo rápido e o ao vivo compartilham a decisão de posse, finalização e conversão em jogo corrido. Os modos ainda diferem em substituições, arbitragem e clima. O entrosamento usa a quantidade de titulares repetidos da última partida. Verificar a experiência no Safari do iPhone XR antes de fechar o aceite de interface.
