@@ -3,6 +3,7 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs');
 const path=require('node:path');
 const code=fs.readFileSync(path.join(__dirname,'../src/game.js'),'utf8').split('function bootGame(){')[0];
+const batchSeed=Number(process.env.BALANCE_SEED||0x9e3779b9)>>>0;
 let seed=123456;
 const math=Object.create(Math);
 math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
@@ -26,7 +27,7 @@ function makeClub(id,rating,style){
   return club;
 }
 function fixtures(i,home,away){
-  seed=(0x9e3779b9^Math.imul(i+1,2654435761))>>>0;
+  seed=(batchSeed^Math.imul(i+1,2654435761))>>>0;
   return i%2?[away,home]:[home,away];
 }
 function record(row,gf,ga){
@@ -63,7 +64,7 @@ const neutral=matrix.balanced.balanced[0];
 assert(Math.abs(equal[0]-equal[2])/runs<0.07);
 assert(matrix.direct.press[0]>neutral&&matrix.press.direct[0]<neutral);
 assert(Math.max(...Object.values(matrix).flatMap(row=>Object.values(row).map(v=>v[0])))/runs<0.40);
-console.log(JSON.stringify({runsPerCell:runs,order:['wins','draws','losses'],matrix,equal,prepared}));
+console.log(JSON.stringify({batchSeed,runsPerCell:runs,order:['wins','draws','losses'],matrix,equal,prepared}));
 // Compare the same underdog coach with and without tactical changes.
 // Both variants retain substitution decisions. Restart each minute's random stream
 // so an extra log or a substituted player cannot shift every subsequent minute.
@@ -85,7 +86,7 @@ for(let i=0;i<liveRuns;i++){
     const live=game.live();
     const end=90+live.stoppage;
     for(let minute=1;minute<=end;minute++){
-      seed=(Math.imul(i+1,0x9e3779b1)^Math.imul(minute,0x85ebca77))>>>0;
+      seed=(batchSeed^0x9e3779b9^Math.imul(i+1,0x9e3779b1)^Math.imul(minute,0x85ebca77))>>>0;
       game.simulateMinute(minute);
       if(live.possessionPlayerId!==null){
         assert(live[live.possessionSide+'Lineup'].some(x=>x.id===live.possessionPlayerId));

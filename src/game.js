@@ -811,9 +811,9 @@ function matchMinute(home,away,minute){
   const side=Math.random()<homePoss?'h':'a';
   const ratio=side==='h'?h/away.def:a/home.def;
   const advantage=side==='h'?edge:-edge;
-  const shot=Math.random()<clamp(0.17*Math.pow(ratio,1.65)*(1+0.18*advantage),0.03,0.48);
+  const shot=Math.random()<clamp(0.15*Math.pow(ratio,1.65)*(1+0.18*advantage),0.03,0.48);
   const on=shot&&Math.random()<0.44;
-  const goal=on&&Math.random()<clamp(0.32*Math.pow(ratio,1.25),0.07,0.60);
+  const goal=on&&Math.random()<clamp(0.30*Math.pow(ratio,1.25),0.07,0.60);
   return {side,shot,on,goal};
 }
 function simulateMatch(h,a){
@@ -832,7 +832,7 @@ function simulateMatch(h,a){
   const aForm=0.90+Math.random()*0.20;
   const coachMods=c=>{const p=c.coach?.personality||COACH_ARCHETYPES[0];const fit=coachClubFit(c.coach,c);const compatibility=1+(fit-65)/1600;return {atk:(1+(p.tactical-50)/900+(p.risk-50)/1200)*compatibility,def:(1+(p.tactical-50)/1100-(p.risk-50)/1400)*compatibility};};
   const hm=coachMods(H),am=coachMods(A);
-  const hAtk=rh.atk*1.15*hForm*hm.atk;
+  const hAtk=rh.atk*1.08*hForm*hm.atk;
   const aAtk=ra.atk*altitudeMod(H,false)*aForm*am.atk;
   const hDef=rh.def*hForm*hm.def,aDef=ra.def*aForm*am.def;
   let gh=0,ga=0,log=[];
@@ -993,7 +993,7 @@ function getLiveSide(side){
   atk*=1-avgFat/1200;def*=1-avgFat/1200;
   atk*=Math.pow(0.85,red);def*=Math.pow(0.85,red);
   atk*=form;def*=form;
-  if(isH) atk*=1.15;
+  if(isH) atk*=1.08;
   else{const venue=S.clubs[LV.h];const alt=ALTITUDES[venue.city]||0;atk*=(1-(alt/3600)*0.06);}
   if(LV.weather==='rain'){atk*=0.94;def*=0.97;}
   if(LV.isDerby){atk*=1.03;def*=0.97;}
