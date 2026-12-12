@@ -10,6 +10,11 @@ O jogo deve permitir avançar rapidamente na carreira e oferecer gestão detalha
 - [x] Considerar entrosamento, importância, desgaste e posição. Exibir orientação da comissão, recuperação individual e lesões por sobrecarga.
 - [ ] Validar partidas rápidas e ao vivo, temporadas A/B, folgas, rotação, saves legados, backup, retomada, layout mobile e desktop. Conferir Safari no iPhone XR físico e o Quality Gate da integração antes de fechar a versão.
 
+## v15 — primeiro incremento em branch separada
+
+- [x] Receber por empréstimo com divisão salarial, opção de compra e devolução automática.
+- [ ] Validar a integração e avançar para propostas concorrentes, contratos e negociação.
+
 ## Próximas entregas aprovadas
 
 | Versão | Funcionalidades | Critério para encerrar |

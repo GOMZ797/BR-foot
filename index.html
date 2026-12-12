@@ -673,11 +673,24 @@ function makeFixtures(ids){
   [...out].forEach(m=>out.push({r:m.r+half,h:m.a,a:m.h,gh:null,ga:null,played:false}));
   return out;
 }
+function validPlayerLoans(d){
+  if(d.playerLoans==null)return true;
+  if(!Array.isArray(d.playerLoans))return false;
+  const ids=new Set();
+  for(const loan of d.playerLoans){
+    if(!loan||ids.has(loan.id)||loan.owner===d.clubId||!Object.hasOwn(d.clubs,loan.owner))return false;
+    const player=d.clubs[d.clubId].squad.find(p=>p?.id===loan.id);
+    if(!player||d.clubs[loan.owner].squad.some(p=>p?.id===loan.id))return false;
+    if(!Number.isSafeInteger(loan.price)||loan.price<=0||loan.ownerWage!==Math.floor(player.wage/2))return false;
+    ids.add(loan.id);
+  }
+  return true;
+}
 function validSaveData(d){
   return !!(d&&typeof d==='object'&&d.clubs&&typeof d.clubs==='object'&&
     d.clubId&&d.clubs[d.clubId]&&Array.isArray(d.clubs[d.clubId].squad)&&
     Object.values(d.clubs).every(c=>c&&Array.isArray(c.squad))&&
-    Array.isArray(d.fixturesA)&&Array.isArray(d.fixturesB));
+    Array.isArray(d.fixturesA)&&Array.isArray(d.fixturesB)&&validPlayerLoans(d));
 }
 function migrateSaveData(d){
   S=d;
@@ -818,7 +831,75 @@ function annualFinanceIncome(club){
   const membership=0.055e6*Math.pow(level,1.5)*df*audience;
   return {sponsorship:master+secondary,master,secondary,media,matchday,membership,total:master+secondary+media+matchday+membership};
 }
-function clubPayroll(club){return club.squad.reduce((sum,p)=>sum+(Number(p.wage)||0),0);}
+function clubPayroll(club){
+  let total=club.squad.reduce((sum,p)=>sum+(Number(p.wage)||0),0);
+  for(const loan of S.playerLoans||[]){
+    if(loan.owner===club.id)total+=loan.ownerWage;
+    if(club.id===S.clubId)total-=loan.ownerWage;
+  }
+  return total;
+}
+function playerLoan(id){
+  return S.playerLoans?.find(loan=>loan.id===id);
+}
+function canLend(owner,p){
+  return owner.id!==S.clubId&&!p.injured&&p.contractYears>=2&&owner.squad.length>18&&
+    owner.squad.filter(other=>other.pos===p.pos&&!other.injured).length>AI_POSITION_MIN[p.pos];
+}
+function canCoverNewWage(club,monthlyWage,fee=0){
+  // The annual projection reserves two additional months and 12% for operations.
+  return financeProjection(club).buffer>=fee+monthlyWage*14*1.12;
+}
+function borrowPlayer(id){
+  const target=S.transferTargets.find(t=>t.playerId===id);
+  if(!S.transferWindow||!target||playerLoan(id))return alert('Empréstimo indisponível.');
+  const owner=S.clubs[target.clubId],me=S.clubs[S.clubId];
+  const p=owner.squad.find(player=>player.id===id);
+  if(!p||!canLend(owner,p))return alert('O clube precisa manter o jogador no elenco.');
+  if(me.finance.transferBanMonths>0||me.squad.length>=30)return alert('Registro bloqueado ou elenco cheio.');
+  if(!Number.isSafeInteger(target.askPrice)||target.askPrice<=0)return alert('Preço de compra inválido.');
+  const share=Math.ceil(p.wage/2);
+  if(!canCoverNewWage(me,share))return alert('O orçamento não comporta a parcela salarial.');
+  if(!confirm('Receber '+p.name+' até o fim da temporada? Sua parte do salário é '+fmtCash(share)+'/mês (50%). Opção de compra de '+fmtCash(target.askPrice)+' em Contratos.'))return;
+  S.playerLoans??=[];
+  S.playerLoans.push({id,owner:owner.id,ownerWage:p.wage-share,price:target.askPrice});
+  owner.squad=owner.squad.filter(other=>other.id!==id);
+  clearPlayerTransferRequest(p);
+  me.squad.push(p);
+  S.transferTargets=S.transferTargets.filter(t=>t.playerId!==id);
+  addNews({t:'Empréstimo confirmado',m:p.name+' chegou de '+owner.name+' até o final da temporada.'});
+  UI.transTab='contracts';
+  save();
+  render();
+}
+function buyLoanedPlayer(id){
+  const loan=playerLoan(id),me=S.clubs[S.clubId];
+  const p=me.squad.find(player=>player.id===id);
+  if(!loan||!p)return;
+  if(me.finance.transferBanMonths>0)return alert('Registro bloqueado por sanção.');
+  if(me.money<loan.price||!canCoverNewWage(me,loan.ownerWage,loan.price))
+    return alert('Caixa ou orçamento insuficiente para a compra e o salário integral.');
+  if(!confirm('Comprar '+p.name+' por '+fmtCash(loan.price)+' e assumir '+fmtCash(p.wage)+'/mês pelo contrato restante?'))return;
+  me.money-=loan.price;
+  S.clubs[loan.owner].money+=loan.price;
+  S.playerLoans=S.playerLoans.filter(item=>item.id!==id);
+  addNews({t:'Compra definitiva',m:p.name+' fica no clube por '+fmtCash(loan.price)+'.'});
+  save();
+  render();
+}
+function returnLoanedPlayers(){
+  const me=S.clubs[S.clubId];
+  for(const loan of S.playerLoans||[]){
+    const p=me.squad.find(player=>player.id===loan.id);
+    if(!p)continue;
+    const owner=S.clubs[loan.owner];
+    me.squad=me.squad.filter(player=>player.id!==p.id);
+    clearPlayerTransferRequest(p);
+    owner.squad.push(p);
+    addNews({t:'Fim de empréstimo',m:p.name+' voltou ao '+owner.name+'.'});
+  }
+  S.playerLoans=[];
+}
 function clubOperatingCost(club){return clubPayroll(club)*0.12+club.s*12000;}
 function clubLoanInstallments(club){return club.finance.loans.reduce((sum,l)=>sum+(l.installment||0),0);}
 function clubDebt(club){
@@ -2091,7 +2172,7 @@ function runAITransferWindow(kind){
   for(const buyer of buyers){
     if(deals>=dealLimit)break;
     if(buyer.id===S.clubId||buyer.finance?.transferBanMonths>0)continue;
-    if(buyer.squad.length>=28)continue;
+    if(buyer.squad.length+(S.playerLoans||[]).filter(l=>l.owner===buyer.id).length>=28)continue;
     const budget=aiClubTransferBudget(buyer);
     if(budget<300000)continue;
     const candidates=aiMarketCandidates(buyer,clubs,moved);
@@ -2139,7 +2220,7 @@ function openTransferWindow(kind){
   const me=S.clubs[S.clubId];
   const rich=Object.values(S.clubs).filter(c=>c.id!==S.clubId&&c.s>me.s-8).sort(()=>Math.random()-0.5).slice(0,12);
   for(const club of rich){
-    const eligible=me.squad.filter(p=>p.ovr>club.s-3&&p.value<club.money*0.5&&!p.injured&&p.age<33&&!S.incomingOffers.some(o=>o.playerId===p.id));
+    const eligible=me.squad.filter(p=>!playerLoan(p.id)&&p.ovr>club.s-3&&p.value<club.money*0.5&&!p.injured&&p.age<33&&!S.incomingOffers.some(o=>o.playerId===p.id));
     const hasRequest=eligible.some(p=>p.transferRequest);
     if(Math.random()>(hasRequest?0.78:0.48)||club.finance?.transferBanMonths>0) continue;
     const requested=eligible.filter(p=>p.transferRequest);
@@ -2184,6 +2265,7 @@ function acceptOffer(idx){
   if(buyer.finance?.transferBanMonths>0) return alert(`${buyer.name} está sob Transfer Ban e não pode registrar jogadores.`);
   if(buyer.money<o.amount)return alert(`${buyer.name} não tem caixa suficiente para concluir a proposta.`);
   const player=me.squad.find(p=>p.id===o.playerId);if(!player) return;
+  if(playerLoan(player.id))return alert("O jogador pertence a outro clube.");
   if(!confirm(`Vender ${player.name} (${player.ovr}) por ${fmtM(o.amount)}?`)) return;
   me.squad=me.squad.filter(p=>p.id!==player.id);
   clearPlayerTransferRequest(player);buyer.squad.push(player);
@@ -2991,6 +3073,7 @@ function signFreeAgent(idx){
 function renewPlayerContract(playerId){
   const me=S.clubs[S.clubId],p=me.squad.find(x=>x.id===playerId);
   if(!p)return;
+  if(playerLoan(playerId))return alert("Exerça a opção de compra antes de renovar.");
   const years=Number(prompt(`Renovar contrato de ${p.name}.\\nDuração em temporadas (1 a 4):`,'2'));
   if(!Number.isFinite(years)||years<1||years>4)return;
   const wage=Number(prompt(`Salário mensal atual: ${fmtM(p.wage)}\\nNovo salário mensal em reais:`,String(Math.round(p.wage*1.12))));
@@ -3031,7 +3114,13 @@ function renderFreeAgents(){
 function renderContracts(){
   const me=S.clubs[S.clubId];
   const players=me.squad.slice().sort((a,b)=>(a.contractYears||0)-(b.contractYears||0));
-  return `<div class="card"><h3>Contratos do elenco</h3><p class="hint">A duração é contada em temporadas. Contratos vencidos liberam o jogador ao fim da temporada.</p>${players.map(p=>`<div class="off"><div class="pos ${p.pos}">${p.pos}</div><div class="inf"><div class="pn">${esc(p.name)} · ${p.ovr} OVR</div><div class="ps">${p.contractYears||0} temporada(s) restantes · ${fmtM(p.wage)}/mês</div></div><button class="btn sm2 ghost" style="margin:0;width:auto" onclick="renewPlayerContract(${p.id})">Renovar</button></div>`).join('')}</div>`;
+  const borrowed=players.filter(p=>playerLoan(p.id)).map(p=>{
+    const loan=playerLoan(p.id);
+    return `<div class="card"><h3>${esc(p.name)} · Empréstimo</h3>
+      <p class="hint">Retorno ao ${esc(S.clubs[loan.owner].name)} no fim da temporada. Sua parcela mensal é ${fmtCash(p.wage-loan.ownerWage)} (50%).</p>
+      <button class="btn" onclick="buyLoanedPlayer(${p.id})">Comprar por ${fmtM(loan.price)}</button></div>`;
+  }).join('');
+  return `${borrowed}<div class="card"><h3>Contratos do elenco</h3><p class="hint">A duração é contada em temporadas. Contratos vencidos liberam o jogador ao fim da temporada.</p>${players.filter(p=>!playerLoan(p.id)).map(p=>`<div class="off"><div class="pos ${p.pos}">${p.pos}</div><div class="inf"><div class="pn">${esc(p.name)} · ${p.ovr} OVR</div><div class="ps">${p.contractYears||0} temporada(s) restantes · ${fmtM(p.wage)}/mês</div></div><button class="btn sm2 ghost" style="margin:0;width:auto" onclick="renewPlayerContract(${p.id})">Renovar</button></div>`).join('')}</div>`;
 }
 
 function recordClubSeasonHistory(tableA,tableB){
@@ -3149,6 +3238,7 @@ function newSeason(){
   for(const club of Object.values(S.clubs))delete club.lastMatchDay;
   processMonthlyFinances(S.day);
   // Contratos são encerrados antes do envelhecimento e da recomposição dos elencos.
+  returnLoanedPlayers();
   processContractYear();
   // Idade + evolução positiva; veteranos nunca perdem atributos.
   for(const k in S.clubs){
@@ -3416,7 +3506,7 @@ function scrSquad(){
   return `<div class="row"><button class="btn ghost sm2" onclick="go('tactics')">🧠 Táticas</button><button class="btn ghost sm2" onclick="go('academy')">🌱 Base de jovens</button></div>${requests.length?`<div class="card" style="border-color:#9b713a"><h3>⚠️ Insatisfação no elenco (${requests.length})</h3>${requests.map(p=>`<div class="st"><span>${esc(p.name)} · ${p.personality?.label||'Jogador'}</span><b>${esc(p.requestReason||'Quer sair')}</b></div>`).join('')}<p class="hint">Recuperar espaço em campo pode fazer o jogador retirar o pedido.</p></div>`:''}${lineupCard}<div class="card">
     <h3>Elenco · ${sq.length} jogadores</h3>
     <div style="font-size:11px;color:#7c8aa0;margin-bottom:6px">
-      Folha mensal: <b style="color:#e9edf2">${fmtCash(sq.reduce((s,p)=>s+p.wage,0))}</b>
+      Folha mensal: <b style="color:#e9edf2">${fmtCash(clubPayroll(me))}</b>
     </div>
     ${sq.map(p=>`<div class="p">
       <div class="pos ${p.pos}">${p.pos}</div>
@@ -3645,7 +3735,8 @@ function renderTargets(){
         <div class="ps">${esc(S.clubs[t.clubId].name)} · ${player.age}a · ${fmtM(t.askPrice)}</div>
       </div>
       <button class="btn sm2" style="margin:0;padding:8px 12px;width:auto;font-size:12px" onclick="doOffer(${i})">Ofertar</button>
-    </div>`;
+    </div>
+    ${canLend(S.clubs[t.clubId],player)?`<button class="btn ghost sm2" onclick="borrowPlayer(${player.id})">Empréstimo · 50% do salário · ${fmtM(Math.ceil(player.wage/2))}/mês</button>`:''}`;
   }).join('')}</div>`;
 }
 function renderOffers(){

@@ -8,6 +8,12 @@ O calendário compacto, o duelo tático e as partidas ao vivo usam a seleção p
 
 O Chromium local aprovou 173 verificações. Os testes de calendário e rotação cobrem duas divisões, recuperação, transição de save legado, substituição por lesão e retorno. Verifique o Quality Gate pelo SHA remoto antes de declarar a integração validada.
 
+## v15 em desenvolvimento — feature/v15-emprestimos
+
+Esta branch parte do PR #20 (0c5b561). A primeira entrega do mercado permite receber jogadores até a virada da temporada e comprar pelo preço fixado na janela. As folhas dividem o salário em partes iguais, com eventual real excedente a cargo do clube que recebe. Sem compra, devolva o atleta antes da contagem anual do contrato. As sanções e o orçamento se aplicam às duas operações.
+
+Validação local com 175 verificações Chromium e testes de empréstimo, folha, sanção, recarga, compra e devolução. Em quatro simulações com a semente 425, uma por estratégia, o atleta retornou ao clube de origem na virada. Teste de uso físico do Safari no iPhone XR ainda pendente para a v14.
+
 ## Próxima ação
 
-Verifique a retomada da carreira após fechar e reabrir o Safari em iPhone XR físico, incluindo exportação e importação de backup. Essa validação continua pendente. Confira a versão declarada e a publicação antes de marcar a v14 como lançada. A primeira entrega da v15 é o empréstimo de jogador com salário compartilhado, opção de compra, retorno no fim da temporada e conciliação das folhas dos dois clubes. Diferencie esse fluxo do crédito bancário existente.
+Confira o PR #20 e o PR de empréstimos pelo SHA atual. Antes de publicar a v14, teste retomada e backup no Safari físico. Continue a v15 por propostas simultâneas. Parta de openTransferWindow, acceptOffer e counterOffer. Permita mais de um comprador interessado no mesmo atleta, encerre as propostas concorrentes após fechar a venda, valide os orçamentos e teste recarga durante a negociação. Confira a integração e a versão publicada antes de alterar o estado do roadmap.

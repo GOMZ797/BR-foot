@@ -157,6 +157,20 @@ try:
   click(f'button[onclick="setTransTab(\\\'{tab}\\\')"]')
   ck('market_tab_'+tab,not err_screen if False else noerr(),body()[:100])
 except Exception as e:ck('market_tabs',False,str(e))
+# Use a temporary window to exercise the rendered loan and purchase buttons.
+ev('''window.loanTestState=JSON.stringify(S);
+S.transferWindow='mid';
+S.clubs[S.clubId].money=1e9;
+const lender=Object.values(S.clubs).find(c=>c.div==='A'&&c.id!==S.clubId&&c.squad.some(p=>canLend(c,{...p,contractYears:3})));
+const loanee=lender.squad.find(p=>canLend(lender,{...p,contractYears:3}));
+loanee.contractYears=3;
+S.transferTargets=[{playerId:loanee.id,clubId:lender.id,askPrice:5000000}];
+setTransTab('targets');void 0''')
+click('button[onclick^="borrowPlayer("]')
+ck('loan_in_contracts',ev('S.playerLoans.length===1 && UI.transTab==="contracts"'),body()[:160])
+click('button[onclick^="buyLoanedPlayer("]')
+ck('buy_loan_once',ev('S.playerLoans.length===0 && S.clubs[S.clubId].money===995000000'),body()[:160])
+ev('S=JSON.parse(window.loanTestState);delete window.loanTestState;save();void 0')
 # Financial loan action, if credit is offered
 try:
  ev("go('finance');void 0")
