@@ -44,7 +44,7 @@ Os saves são locais no navegador via `localStorage`, com exportação/importaç
 - Node.js 22 para testes locais; o jogo não requer servidor nem dependência de runtime.
 
 ## Limites conhecidos
-Série C/D, estaduais completos e suspensão acumulada não estão implementados. Os regionais são cinco competições macro-regionais. Libertadores e outros sistemas ainda usam simplificações documentadas no código. O calendário ainda não é uma cronologia unificada de todos os torneios.
+Série C/D, estaduais completos e suspensão acumulada não estão implementados. Os regionais são cinco competições macro-regionais. Libertadores e outros sistemas ainda usam simplificações documentadas no código. A agenda compacta reúne os torneios em 72 datas. A carreira legada adota a agenda na primeira virada com abertura de janeiro ainda disponível.
 
 ## Regra de continuidade
 Ao terminar cada sessão, substituir o estado vigente em `PROJECT_CONTEXT.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` e `README.md`; manter documentos concisos. Não anexar diários repetitivos. Não registrar tokens, credenciais ou saves pessoais.
