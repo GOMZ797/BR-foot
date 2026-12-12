@@ -1,8 +1,9 @@
-import requests, websocket, json, time, itertools
+import requests, websocket, json, time, itertools, os
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 html=(ROOT/'index.html').read_text(encoding='utf-8')
-version=requests.get('http://127.0.0.1:9222/json/version').json()
+cdp_url=os.environ.get('BR_FOOT_CDP_URL','http://127.0.0.1:9222')
+version=requests.get(f'{cdp_url}/json/version',timeout=10).json()
 browser=websocket.create_connection(version['webSocketDebuggerUrl'],timeout=10,suppress_origin=True)
 browser.send(json.dumps({'id':1,'method':'Target.createTarget','params':{'url':'about:blank'}}))
 while True:
@@ -10,7 +11,7 @@ while True:
  if msg.get('id')==1:
   target_id=msg['result']['targetId'];break
 browser.close()
-page=next(x for x in requests.get('http://127.0.0.1:9222/json/list').json() if x['id']==target_id)
+page=next(x for x in requests.get(f'{cdp_url}/json/list',timeout=10).json() if x['id']==target_id)
 ws=websocket.create_connection(page['webSocketDebuggerUrl'],timeout=10,suppress_origin=True)
 seq=itertools.count(1); events=[]
 def cmd(method,params=None,timeout=20):
@@ -46,6 +47,12 @@ click('button[onclick="startSetup()"]');ck('setup_step1','PASSO 1 DE 3' in body(
 click('button[onclick="chooseDivision(\'A\')"]');ck('setup_step2','PASSO 2 DE 3' in body() and 'Flamengo' in body(),body()[:150])
 click('[onclick="chooseClub(0)"]');ck('setup_step3','PASSO 3 DE 3' in body(),body()[:120])
 click('button[onclick="beginCareer()"]');time.sleep(.2);ck('career_creation','PAINEL DO CLUBE' in body() and 'Flamengo' in body(),body()[:250]);ck('career_no_error',noerr())
+ck('agenda_opener', 'Regional · Rodada 1' in body(), body()[:250])
+click('button[onclick="simulateDate()"]')
+ck('agenda_short_rest', '3 dias desde o último jogo' in body() and '8 pontos' in body(), body()[:400])
+ev("go('fixtures');void 0")
+ck('agenda_next_match', 'Regional · Rodada 2' in body() and 'Copa do Brasil' in body() and 'Libertadores' in body(), body()[:400])
+ev("go('hub');void 0")
 # Primary navigation groups detailed screens into five casual career areas.
 nav_labels=ev('[...document.querySelectorAll(".nav button")].map(x=>x.innerText.trim())')
 ck('primary_nav_five_areas',len(nav_labels)==5 and any('Início' in x for x in nav_labels) and any('Elenco' in x for x in nav_labels) and any('Competições' in x for x in nav_labels) and any('Mercado' in x for x in nav_labels) and any('Clube' in x for x in nav_labels),nav_labels)
@@ -66,6 +73,37 @@ for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Séri
  try:
   ev(f"go('{screen}');void 0"); txt=body();ck('screen_'+screen,needle.lower() in txt.lower(),txt[:140]);ck('no_error_'+screen,noerr())
  except Exception as e:ck('screen_'+screen,False,str(e))
+# Squad automation: suggested XI is visible, can be applied, and persists.
+ev("go('squad');void 0")
+squad_text=body().upper(); ck('squad_lineup_suggestion_visible','ESCALAÇÃO SUGERIDA' in squad_text and 'APLICAR ESCALAÇÃO SUGERIDA' in squad_text,squad_text[:260])
+ck('default_lineup_plan',ev("document.querySelector('#lineupPlan').value")=='balanced')
+for plan in ['strongest','develop','rotate','balanced']:
+ ev(f"document.querySelector('#lineupPlan').value='{plan}';document.querySelector('#lineupPlan').dispatchEvent(new Event('change'));void 0")
+ ck('lineup_plan_'+plan,ev("JSON.parse(localStorage.getItem(KEY)).clubs[S.clubId].lineupPlan")==plan and ev("document.querySelector('#lineupPlan').value")==plan)
+suggested_ids=ev("S.clubs[S.clubId].startingXI?.ids || []")
+click('button[onclick="applySuggestedLineup()"]')
+ck('squad_lineup_applied',ev("Array.isArray(S.clubs[S.clubId].startingXI?.ids) && S.clubs[S.clubId].startingXI.ids.length===11") is True,ev("S.clubs[S.clubId].startingXI"))
+saved_ids=ev("S.clubs[S.clubId].startingXI.ids")
+ck('squad_lineup_unique',len(set(saved_ids))==11,saved_ids)
+ck('squad_lineup_available',ev("S.clubs[S.clubId].startingXI.ids.every(id=>S.clubs[S.clubId].squad.some(p=>p.id===id&&!p.injured))") is True,saved_ids)
+injury_id=saved_ids[0]
+ev(f"S.clubs[S.clubId].squad.find(p=>p.id==={injury_id}).injured=true;render();void 0")
+ck('squad_injury_fallback_visible','ATLETA INDISPONÍVEL' in body().upper(),body()[-250:])
+ck('squad_injury_fallback_safe',ev("pickLineup(S.clubs[S.clubId],S.clubs[S.clubId].formation).length===11 && pickLineup(S.clubs[S.clubId],S.clubs[S.clubId].formation).every(x=>!x.player.injured)") is True,ev("S.clubs[S.clubId].startingXI.ids"))
+click('button[onclick="applySuggestedLineup()"]')
+ck('squad_injury_replacement_saved',ev("S.clubs[S.clubId].startingXI.ids.length===11 && S.clubs[S.clubId].startingXI.ids.every(id=>S.clubs[S.clubId].squad.some(p=>p.id===id&&!p.injured))") is True,ev("S.clubs[S.clubId].startingXI.ids"))
+# Changing the default formation must invalidate the saved XI visibly and safely.
+ev("go('tactics');void 0")
+current_formation=ev("S.clubs[S.clubId].formation")
+new_formation='4-4-2' if current_formation!='4-4-2' else '4-3-3'
+click("button[onclick=\"setForm('" + new_formation + "')\"]")
+ev("go('squad');void 0")
+ck('squad_formation_change_warning','A FORMAÇÃO MUDOU' in body().upper(),body()[-260:])
+ck('squad_formation_fallback_safe',ev("S.clubs[S.clubId].startingXI.formation!==S.clubs[S.clubId].formation && pickLineup(S.clubs[S.clubId],S.clubs[S.clubId].formation).length===11 && pickLineup(S.clubs[S.clubId],S.clubs[S.clubId].formation).every(x=>!x.player.injured)") is True,ev("({saved:S.clubs[S.clubId].startingXI.formation,current:S.clubs[S.clubId].formation})"))
+click('button[onclick="applySuggestedLineup()"]')
+ck('squad_formation_replacement_saved',ev("S.clubs[S.clubId].startingXI.formation===S.clubs[S.clubId].formation && S.clubs[S.clubId].startingXI.ids.length===11") is True,ev("S.clubs[S.clubId].startingXI"))
+click('button[onclick="clearSavedLineup()"]')
+ck('squad_lineup_reset',ev("!S.clubs[S.clubId].startingXI") is True,ev("S.clubs[S.clubId].startingXI"))
 # National cup: 40 Brazilian clubs, with preliminary stage and 24 byes
 ev("go('copa');void 0")
 ck('screen_copa','COPA DO BRASIL' in body(),body()[:140])
@@ -150,11 +188,16 @@ except Exception as e:ck('save_load_flow',False,str(e))
 # Live: real controls, tactical changes, substitution, halftime and final whistle
 try:
  ev("go('hub');void 0");click('button[onclick="doMatch()"]');time.sleep(.1)
- ck('live_ui_started','Pauser' in body() or 'Pausar' in body(),body()[:180])
+ ck('live_ui_started','Pausar' in body(),body()[:180])
+ ck('live_possession_visible','POSSE DA BOLA' in body(),body()[:250])
+ ck('live_possession_identifies_player',ev("!!LV.possessionPlayerName && document.getElementById('livePossession').innerText.includes(LV.possessionPlayerName)") is True,body()[:250])
+ ck('slower_default_speed',ev('LV.speed===0.5') is True,ev('LV.speed'))
  click('button[onclick="toggleLive()"]')
  click('button[onclick="setSpeed(4)"]')
  ev("setLiveTab('tactics');void 0")
  ck('live_tactics_tab',ev("UI.liveTab==='tactics' && document.querySelector('h3') && document.body.innerText.toUpperCase().includes('SUBSTITUIÇÕES') && document.body.innerText.toUpperCase().includes('FORMAÇÃO ·')") is True,body()[:200])
+ ck('starter_reserve_labels','TITULARES EM CAMPO' in body() and 'TITULARES' in body(),body()[:220])
+ ck('formation_touch_targets',ev("[...document.querySelectorAll('.live-formation-grid button')].length>0 && [...document.querySelectorAll('.live-formation-grid button')].every(b=>b.getBoundingClientRect().height>=48)") is True,ev("[...document.querySelectorAll('.live-formation-grid button')].map(b=>b.getBoundingClientRect().height)"))
  oldLiveForm=ev("LV[LV.h===S.clubId?'hFormation':'aFormation']")
  liveTarget='4-4-2' if oldLiveForm!='4-4-2' else '5-3-2'
  click(f'button[onclick="setLiveFormation(\\\'{liveTarget}\\\')"]')
@@ -164,6 +207,7 @@ try:
  ck('substitution_candidates',len(outs)>0,outs[:2])
  if outs:
   click('[onclick^="pickOut("]')
+  ck('reserve_list_labeled','RESERVAS DISPONÍVEIS' in body(),body()[:240])
   ins=ev('[...document.querySelectorAll("[onclick^=\\\"pickIn(\\\"]")].map(e=>e.getAttribute("onclick"))')
   ck('substitution_bench',len(ins)>0,ins[:2])
   if ins: click('[onclick^="pickIn("]')
@@ -216,6 +260,59 @@ ss=cmd('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})
 shot=ROOT/'tests'/'artifacts'/'dashboard-desktop.png'
 shot.parent.mkdir(parents=True,exist_ok=True)
 shot.write_bytes(__import__('base64').b64decode(ss['data']))
+
+# iPhone XR target: 414 x 896 CSS pixels, DPR 2. Test all major routes in portrait.
+cmd('Emulation.setDeviceMetricsOverride',{'width':414,'height':896,'deviceScaleFactor':2,'mobile':True})
+ev("go('hub');void 0")
+xr=ev('({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,app:document.getElementById("app").getBoundingClientRect().width})')
+ck('iphone_xr_portrait_viewport',xr['w']==414 and xr['h']==896 and xr['dpr']==2,xr)
+xr_routes=['hub','squad','competitions','club','tactics','table','fixtures','match','finance','news','save','transfers','copa','regionais','academy','libertadores','board','fired']
+for route in xr_routes:
+ try:
+  ev("go("+json.dumps(route)+");void 0")
+  metrics=ev('''(()=>{const offenders=[...document.querySelectorAll('#app *')].filter(e=>{const r=e.getBoundingClientRect(),s=getComputedStyle(e);return r.width>0&&s.position!=='fixed'&&(r.left < -1 || r.right > innerWidth+1)}).slice(0,4).map(e=>({tag:e.tagName,cls:String(e.className).slice(0,50),left:e.getBoundingClientRect().left,right:e.getBoundingClientRect().right}));return {doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,offenders}})()''')
+  ck('iphone_xr_portrait_'+route,metrics['doc']<=414 and metrics['body']<=414 and len(metrics['offenders'])==0,metrics)
+  ck('iphone_xr_no_error_'+route,noerr(),body()[:120])
+ except Exception as e:ck('iphone_xr_portrait_'+route,False,str(e))
+ev("go('hub');void 0")
+nav_metrics=ev("(()=>{const n=document.querySelector('.nav');return n?{bottom:n.getBoundingClientRect().bottom,height:n.getBoundingClientRect().height,buttons:[...n.querySelectorAll('button')].map(b=>({w:b.getBoundingClientRect().width,h:b.getBoundingClientRect().height}))}:null})()")
+ck('iphone_xr_nav_touch_targets',nav_metrics and len(nav_metrics['buttons'])==5 and all(b['w']>=44 and b['h']>=44 for b in nav_metrics['buttons']) and nav_metrics['bottom']<=896,nav_metrics)
+ev("go('tactics');void 0")
+secondary_targets=ev("([...document.querySelectorAll('.tabs button,.live-ctrl button,.btn.sm2')].filter(b=>b.getBoundingClientRect().width>0).map(b=>({label:b.innerText.trim().slice(0,32),height:b.getBoundingClientRect().height})))")
+ck('iphone_xr_secondary_touch_targets',secondary_targets and all(b['height']>=44 for b in secondary_targets),secondary_targets)
+ev("go('hub');void 0")
+app_padding=ev("parseFloat(getComputedStyle(document.getElementById('app')).paddingBottom)")
+ck('iphone_xr_content_clear_of_bottom_nav',app_padding>=nav_metrics['height'],{'appPadding':app_padding,'navHeight':nav_metrics['height']})
+font_metrics=ev("(()=>{const e=document.createElement('input');e.type='text';document.body.appendChild(e);const n=parseFloat(getComputedStyle(e).fontSize);e.remove();return n})()")
+ck('iphone_xr_no_input_auto_zoom',font_metrics>=16,font_metrics)
+# Backup download must create a JSON file; intercept the anchor to avoid an actual CI download.
+ev("go('save');window.__oldAnchorClick=HTMLAnchorElement.prototype.click;HTMLAnchorElement.prototype.click=function(){window.__downloaded={name:this.download,href:this.href}};void 0")
+download_ok=ev("downloadSaveJSON()")
+ck('iphone_xr_backup_file_generated',download_ok is True and ev("!!window.__downloaded&&window.__downloaded.name.endsWith('.json')") is True,ev("window.__downloaded"))
+ev("HTMLAnchorElement.prototype.click=window.__oldAnchorClick;void 0")
+# FileReader import roundtrip with the current save must preserve schema and career identity.
+import_result=ev("(async()=>{const before=S.managerName,backup=JSON.stringify(S),input={files:[new File([backup],'br-foot-backup.json',{type:'application/json'})],value:'br-foot-backup.json'};importSaveFile(input);await new Promise(r=>setTimeout(r,180));return {sameManager:S.managerName===before,valid:validSaveData(S),version:S.v,alert:window.__alerts.slice(-1)[0]||''}})()",10)
+ck('iphone_xr_backup_file_import',import_result['sameManager'] and import_result['valid'] and import_result['version']==15,import_result)
+# Storage quota/security failure must be visible during the career and clear after recovery.
+ev("window.__oldStorageSet=localStorage.setItem;localStorage.setItem=function(){throw new Error('QuotaExceededError')};save();render();void 0")
+ck('iphone_xr_storage_failure_warning',ev("SAVE_WARNING.includes('Safari') && document.body.innerText.includes('Abrir backups')") is True,body()[-260:])
+ev("localStorage.setItem=window.__oldStorageSet;save();render();void 0")
+ck('iphone_xr_storage_recovery',ev("SAVE_WARNING==='' && !document.body.innerText.includes('Abrir backups')") is True,body()[-180:])
+# Landscape viewport for one-handed navigation and short screen height.
+cmd('Emulation.setDeviceMetricsOverride',{'width':896,'height':414,'deviceScaleFactor':2,'mobile':True})
+ev("go('hub');void 0")
+xr_land=ev('({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth})')
+ck('iphone_xr_landscape_viewport',xr_land['w']==896 and xr_land['h']==414 and xr_land['dpr']==2 and xr_land['doc']<=896 and xr_land['body']<=896,xr_land)
+for route in ['hub','squad','table','fixtures','match','live','save','transfers','copa','regionais','academy','libertadores','finance','board']:
+ try:
+  ev("go("+json.dumps(route)+");void 0")
+  metrics=ev("({doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,navBottom:document.querySelector('.nav')?.getBoundingClientRect().bottom||0})")
+  ck('iphone_xr_landscape_'+route,metrics['doc']<=896 and metrics['body']<=896 and metrics['navBottom']<=414,metrics)
+ except Exception as e:ck('iphone_xr_landscape_'+route,False,str(e))
+# Return the emulation to desktop before final diagnostics.
+cmd('Emulation.setDeviceMetricsOverride',{'width':1440,'height':900,'deviceScaleFactor':1,'mobile':False})
+ev("go('hub');void 0")
+
 # runtime errors
 exc=[e for e in events if e['method']=='Runtime.exceptionThrown']
 console_errors=[e for e in events if e['method']=='Runtime.consoleAPICalled' and e.get('params',{}).get('type')=='error']

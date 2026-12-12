@@ -44,13 +44,15 @@ jobs:
       - name: Launch headless Chrome
         run: |
           CHROME="$(which google-chrome || which chrome)"
-          "$CHROME" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --remote-debugging-port=9222 --remote-allow-origins='*' about:blank > /tmp/chrome.log 2>&1 &
+          "$CHROME" --headless --no-sandbox --disable-gpu --disable-dev-shm-usage --remote-debugging-port=9222 --user-data-dir="$(mktemp -d)" about:blank > /tmp/chrome.log 2>&1 &
           for i in $(seq 1 30); do
             if curl -fsS http://127.0.0.1:9222/json/version >/dev/null; then exit 0; fi
             sleep 1
           done
           cat /tmp/chrome.log
           exit 1
+      - name: Validate browser test syntax
+        run: python -m py_compile tests/browser-e2e.py
       - name: Run full browser E2E flow
         run: npm run test:browser
       - name: Upload browser screenshot
@@ -64,7 +66,7 @@ jobs:
   stress:
     name: Repeated stress and pain tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -85,3 +87,12 @@ jobs:
           npm run test:regionais-base
           npm run test:finance
           npm run test:regression
+      - name: Stress two million lineup decisions across all clubs
+        run: |
+          LINEUP_STRESS_SEED=0xB12F007 npm run test:lineup-stress
+          LINEUP_STRESS_SEED=0xA17E2026 npm run test:lineup-stress
+      - name: Simulate two hundred thousand complete matches with two seeds
+        run: |
+          MATCH_STRESS_SEED=0xCAFE2026 npm run test:match-stress
+          MATCH_STRESS_SEED=0xD1CE2026 npm run test:match-stress
+          MATRIX_SEED=0x1A0F007 npm run test:combination-matrix

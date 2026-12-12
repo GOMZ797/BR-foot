@@ -1,52 +1,32 @@
-# Brasil Manager 26
+# BR Foot | Brasil Manager 26
 
-Simulador de gestão de futebol brasileiro em HTML/JavaScript, atualmente na release **v13.0.0**.
+Jogo de carreira e gestão de futebol brasileiro em um único HTML. Versão estável declarada: **v13.0.0**.
 
-> **Para continuar o desenvolvimento em qualquer conversa:** leia primeiro [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md), depois [docs/ROADMAP.md](docs/ROADMAP.md) e [docs/HANDOFF.md](docs/HANDOFF.md). Esses arquivos são a fonte de continuidade do projeto e devem ser atualizados ao fim de cada sessão.
+## Jogar
 
-## Abrir o jogo
+Abra uma cópia de `index.html` em um navegador. Se o navegador bloquear arquivos locais, execute `python3 -m http.server 3000 --bind 127.0.0.1` no checkout e abra `/index.html` no servidor local. O jogo é autocontido. Para retomar uma carreira, use a mesma origem ou exporte e importe o backup JSON.
 
-Abra `index.html` em um navegador moderno. O jogo é executado localmente, sem servidor e sem dependências de runtime.
+## Conteúdo
+Brasileirão A/B, Copa do Brasil, Libertadores simplificada, cinco regionais, mercado, finanças, diretoria, base de jovens, partidas ao vivo e carreira longa.
 
-## Estrutura
+## Projeto
+- `index.html`: jogo distribuível e autocontido.
+- `src/game.js`: espelho do JavaScript incorporado; deve ser idêntico.
+- `tests/`: suíte funcional, simulações, stress, migração e Chromium E2E.
+- `PROJECT_CONTEXT.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`: continuidade atual; substituir o estado em cada sessão em vez de acrescentar diários.
 
-- `index.html`: versão jogável e distribuível, com o código incorporado.
-- `src/game.js`: espelho legível do JavaScript da versão jogável.
-- `tests/`: testes de regressão, partidas ao vivo, longevidade, clubes, cenários, finanças e migração de saves.
-- Competições: Brasileirão A/B, Copa do Brasil, Libertadores e cinco copas macro-regionais com os 40 clubes das duas divisões. O histórico de campeões regionais permanece no save.
-- Base: revelação anual orientada pela carência do elenco, com potencial estimado, confiança de observação e evolução limitada pelo teto individual.
-- Regra de carreira: jogadores não se aposentam e seus atributos técnicos não sofrem regressão por idade.
-- `archive/`: versões anteriores preservadas para histórico e testes de compatibilidade.
-- `.github/workflows/quality.yml`: executa automaticamente `npm test` em pushes e pull requests para `main`.
-
-`npm run check` verifica sintaxe e garante que o código incorporado em `index.html` é idêntico a `src/game.js`.
-
-## Testes locais
-
+## Testes
 Requer Node.js 22 ou superior:
-
 ```bash
 npm test
+npm run test:lineup-stress
+npm run test:match-stress
+npm run test:combination-matrix
 ```
 
-A bateria inclui simulações completas de temporadas, stress de carreira prolongada, partidas ao vivo, matriz de clubes, Copa do Brasil (39 jogos em seis fases), cinco copas regionais (218 jogos ao todo), promoção e dispensa de jovens, migração de saves e testes de finanças/eventos. Os testes usam sementes determinísticas quando apropriado para permitir repetição.
+Para o E2E, instale `requirements-e2e.txt` em um ambiente virtual Python e inicie o Chromium headless com um perfil descartável. O runner usa CDP em `http://127.0.0.1:9222`. Quando essa porta for reservada, use outra porta livre no Chromium e informe o endereço em `BR_FOOT_CDP_URL` ao executar `npm run test:browser` com o ambiente virtual ativo.
 
-### Teste visual de navegador
+O Quality Gate oficial possui três jobs: funcional/simulação, Chromium E2E e stress. Para iPhone XR, os testes de navegador emulam 414×896 e 896×414 CSS px com DPR 2. Isso não substitui teste em Safari real.
 
-O teste de interface usa Chromium com remote debugging na porta `9222` e Python:
-
-```bash
-python -m pip install -r requirements-e2e.txt
-chromium --headless --no-sandbox --disable-gpu --remote-debugging-port=9222 --user-data-dir=/tmp/bm26-chrome about:blank
-python tests/browser-e2e.py
-```
-
-Esse teste cobre o fluxo de carreira, telas centrais, ações táticas, empréstimo, save/load, partida ao vivo, substituições, intervalo, segundo tempo, fim de temporada e layout móvel/desktop. Ele grava uma captura local em `tests/artifacts/`.
-
-## Controle de versões
-
-`main` deve permanecer sempre estável. Mudanças futuras entram em branches `feature/*` ou `fix/*`, passam pelo Quality Gate e só depois são integradas. Não sobrescrever releases anteriores: criar tags/releases versionadas.
-
-## Privacidade e propriedade
-
-A visibilidade pode permanecer pública durante a importação inicial e ser alterada para privada depois. Não incluir saves pessoais, dados de navegador, tokens ou credenciais. Não foi adicionada licença open-source.
+## Desenvolvimento
+`main` permanece estável. Trabalhar em branches `feature/*` ou `fix/*`, revisar o diff e só integrar após Quality Gate. Não incluir credenciais, tokens ou saves pessoais.
