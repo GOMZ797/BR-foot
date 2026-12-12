@@ -27,7 +27,7 @@ A revisão mobile considerou:
 
 Confirmar o Quality Gate da integração no GitHub. Em um iPhone XR físico, verificar início de carreira, escalação, partida ao vivo e retomada do save após fechar e reabrir o Safari. Para distribuir o HTML, usar uma origem de acesso autorizada e estável. Exportar backup JSON antes de trocar de origem.
 
-O calendário unificado segue como próxima entrega estrutural. Datas, descanso e conflitos ainda precisam de regras aprovadas. Série C/D, estaduais e mudanças de formato das copas seguem como decisões separadas.
+A [proposta de calendário unificado](CALENDARIO.md) define janelas, descanso, avanço e migração. A implementação começa pelo motor de datas e pelos testes de conflitos após revisão das regras. Série C/D, estaduais e mudanças de formato das copas seguem como decisões separadas.
 
 ## Calibração do duelo tático · 11/12/2026
 

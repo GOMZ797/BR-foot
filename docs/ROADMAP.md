@@ -14,7 +14,7 @@ Carreira brasileira de futebol com motor sistêmico e interface casual. Profundi
 | Navegação em cinco áreas e sistema visual | Integrados na main | Revisão visual e funcional por uso real |
 | Escalação inteligente | PRs #12, #14 e #15 reunidos localmente | Quality Gate da integração e teste físico |
 | Compatibilidade iPhone XR | HTML mobile aprimorado | Validar Safari real, save e toque |
-| Calendário unificado | Não iniciado | Especificar datas, descanso e conflitos |
+| Calendário unificado | Proposta documentada | Revisar as [regras de datas, descanso e conflitos](CALENDARIO.md) |
 
 ## Prioridade imediata
 1. Testar no iPhone XR o HTML atual, sem adicionar novos sistemas.
@@ -25,7 +25,7 @@ Carreira brasileira de futebol com motor sistêmico e interface casual. Profundi
 
 ## Próximas fases, depois da estabilização
 - Auditar Central e Elenco: botões, feedback, lesões, rotação, save/load e erros de estado.
-- Definir calendário unificado de liga e copas com descanso, conflitos, viagens, datas e virada da temporada.
+- Implementar o calendário de liga e copas após revisar a [especificação](CALENDARIO.md).
 - Avaliar Série C/D, estaduais e formato da Libertadores como decisões de produto separadas.
 - Evoluir base de jovens e balanceamento com métricas.
 - Modularizar aos poucos, sem reescrita total.
