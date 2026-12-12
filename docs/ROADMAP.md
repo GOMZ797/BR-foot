@@ -1,94 +1,26 @@
-# BR Foot — Roadmap
+# BR Foot — roadmap aprovado, v14 a v20
 
-## Direção aprovada
-- [x] Carreira brasileira com sistemas esportivos conectados.
-- [x] EA SPORTS FC 26 como referência principal de experiência de carreira, menus e painéis.
-- [x] Interface casual: profundidade por trás, decisões simples na superfície.
-- [x] Preservar não aposentadoria e não regressão técnica por idade.
-- [x] Documentação central no GitHub para continuidade entre conversas.
+O jogo deve permitir avançar rapidamente na carreira e oferecer gestão detalhada a quem quiser. Consulte [a passagem de bastão](HANDOFF.md) para saber qual branch retomar. A versão estável declarada é v13.0.0.
 
-## Fase 0 — Continuidade e diagnóstico
-Status: Concluído no main em 05/12/2026.
-- [x] Criar ponto de entrada para qualquer chat.
-- [x] Registrar estado conhecido, regras, decisões e limites de IP.
-- [x] Registrar roadmap e passagem de bastão.
-- [x] Atualizar README com links para contexto, roadmap e handoff.
-- [x] Criar docs/UX_REFERENCE.md com pesquisa oficial do FC 26 e mapeamento inicial.
-- [x] Quality Gate de PR #7 e #9 aprovado nos três jobs; Quality Gate pós-merge do main também passou.
+## v14 — Gestão do elenco e calendário · em desenvolvimento
 
-## Fase 1 — Auditoria da experiência de carreira (UX)
-Status: Em desenvolvimento. Auditoria e navegação agrupada implementadas; acabamento visual e auditoria completa dos controles ainda pendentes.
-Objetivo: reorganizar a experiência em torno de um hub de carreira inspirado no modo Carreira do EA FC 26, sem copiar sua interface.
+- [x] Reunir escalação, interface mobile e duelo tático na branch do PR #16.
+- [x] Especificar o calendário no PR #17 e implementar no #18 as 72 datas com intervalo mínimo de três dias e seis rodadas extras de meio de semana.
+- [ ] Consolidar a sequência numa entrega para main. Implementar Força máxima, Equilibrada, Rotação e Desenvolvimento. Usar Equilibrada por padrão, respeitar o XI salvo e cobrir indisponibilidades.
+- [ ] Considerar entrosamento, importância, desgaste e posição. Exibir orientação da comissão, recuperação individual e lesões por sobrecarga.
+- [ ] Validar partidas rápidas e ao vivo, temporadas A/B, folgas, rotação, saves legados, backup, retomada, layout mobile e desktop. Conferir Safari no iPhone XR físico e o Quality Gate da integração antes de fechar a versão.
 
-Proposta de cinco áreas principais:
-1. Início: Central, tarefas, notícias, próximo jogo e objetivos.
-2. Elenco: escalação, banco, táticas, treino simples, comissão e base.
-3. Competições: tabela, calendário, resultados e copas.
-4. Mercado: alvos, propostas, livres, contratos e histórico.
-5. Clube: diretoria, objetivos, finanças resumidas, histórico e save.
+## Próximas entregas aprovadas
 
-A organização em cinco áreas foi integrada no PR #7. A aplicação do sistema visual e a auditoria por tela seguem no PR #10. Mapeamento de sistemas e critérios ficam em docs/UX_REFERENCE.md.
+| Versão | Funcionalidades | Critério para encerrar |
+|---|---|---|
+| v15 · Mercado e economia | Empréstimos com divisão salarial e opção de compra, propostas concorrentes, contrapropostas, multas, luvas, renovações, empresários, pedidos de saída, valorização, IA por necessidade, patrocínios, receitas e despesas | Simular janelas e virada anual com contratos, retorno ou compra, orçamentos e folhas reconciliados após recarga. |
+| v16 · Formação | Categorias de base, olheiros, potencial estimado, treino coletivo e individual, especialização, evolução por minutos, desempenho e estrutura, promoção e acompanhamento de emprestados | Seguir jovens da descoberta ao profissional por várias temporadas, respeitando potencial e longevidade. |
+| v17 · Competições | Séries C/D, estaduais, Copa do Brasil ampliada, Libertadores, Sul-Americana, Supercopa, Recopa e Mundial | Documentar formatos e vagas antes de programar. Simular acessos, quedas, classificações, calendário e histórico sem conflitos ou duplicatas. |
+| v18 · IA e carreira | Identidade e reação dos treinadores, planejamento de contratações, reputação nacional e internacional, propostas, demissão com continuidade, rivalidades e ciclos dos clubes | Retomar a carreira em outro clube e validar adversários e histórico após várias temporadas. |
+| v19 · Imersão | Central, notícias, entrevistas, personalidade, moral, relações, ídolos, recordes, troféus, rankings, estatísticas e identidade visual original | Auditar os controles e concluir os fluxos de carreira por toque e desktop com feedback e persistência. |
+| v20 · Lançamento | Balanceamento estatístico, auditoria de automações, desempenho, tamanho e migração de saves, navegadores, distribuição e documentação | Publicar versão identificada com testes reproduzíveis, instruções de acesso e recuperação de backup. |
 
-Regras:
-- Não criar tela separada para cada variável interna.
-- Usar cartões e ações contextuais.
-- Mostrar detalhes progressivamente.
-- Não exigir configurar sistemas para continuar a carreira.
-- Toda ação tem consequência clara e feedback imediato.
+## Como avançar
 
-Critérios de aceite:
-- [x] Mapear rotas de tela no dispatcher.
-- [x] Identificar navegação inferior atual e áreas existentes.
-- [x] Comparar fluxo com padrões gerais documentados oficialmente pela EA.
-- [x] Propor arquitetura de navegação agrupada.
-- [ ] Revisar inventário completo de ações e dependências.
-- [x] Implementar navegação agrupada preservando rotas internas (PR #7 integrado em 05/12/2026).
-- [ ] Validar o novo sistema visual em 390px e 1440px.
-- [x] E2E cobrindo navegação principal, telas agrupadas e rotas internas; [ ] ampliar cobertura visual e auditoria por tela.
-- [x] Quality Gate do PR #7 aprovado: funcional, stress e Chromium E2E. [ ] Revalidar no próximo ciclo e ampliar auditoria.
-
-## Fase 2 — Calendário e integração das competições
-Status: Proposto; prioridade técnica recomendada.
-Definir datas/rodadas, conflitos, descanso, viagens, recuperação, adiamentos, congestionamento, virada da temporada, classificação e histórico.
-Aceite: regras aprovadas; testes de conflitos/jogos duplicados, descanso/fadiga, virada anual e temporadas completas em múltiplas seeds.
-
-## Fase 3 — Pirâmide nacional
-Status: Proposto; formato pendente.
-Avaliar Série C/D, número de clubes, promoção/rebaixamento e vagas em copas. Não implementar antes de definir formato e impacto no calendário.
-
-## Fase 4 — Competições
-Status: Proposto; decisões pendentes.
-Avaliar estaduais reais ou recorte inicial; substituir macro-regionais apenas após decisão; rever Copa do Brasil e qualificação/formato da Libertadores; preservar saves.
-
-## Fase 5 — Base e desenvolvimento
-Status: Proposto.
-Evoluir o fluxo anual para observação, potencial estimado, desenvolvimento por idade/minutos/treinador/estrutura e decisões simples: manter, emprestar, promover ou dispensar. Categorias só se agregarem sem microgerenciamento.
-
-## Fase 6 — Realismo e balanceamento
-Status: Proposto.
-Medir resultados/gols, zebras, campanhas improváveis, evolução/valor, finanças, transferências, acessos/rebaixamentos, fadiga, moral e lesões em muitas temporadas. Definir métricas antes de ajustar o motor.
-
-## Fase 7 — Modularização
-Status: Proposto.
-Separar gradualmente estado/persistência, jogadores/elencos, partidas, calendário/competições, mercado/finanças e interface. Sem reescrita total; testes de caracterização e index.html sempre sincronizado.
-
-## Ordem recomendada
-1. Continuidade e leitura do estado atual.
-2. Agrupamento casual em cinco áreas implementado.
-3. Aplicar sistema visual original e auditar os fluxos por tela.
-4. Especificar calendário unificado.
-5. Implementar calendário com testes.
-6. Expandir pirâmide e competições.
-7. Evoluir base e balanceamento.
-8. Modularizar continuamente.
-A ordem pode mudar conforme auditoria revele bloqueios.
-
-
-## Atualização confirmada em 05/12/2026
-
-- PR #7 integrado: navegação em cinco áreas.
-- PR #9 integrado: pênaltis na Libertadores e presets táticos.
-- PR #10 integrado em `f8d9e06c30633a3a9a67d53ba059524224e08228`: primeira camada do sistema visual, navegação lateral desktop e navegação inferior mobile.
-- Quality Gate da branch PR #10 aprovado: funcional/simulação, stress e Chromium E2E; 88 checks E2E sem falhas.
-- Quality Gate pós-merge do main run `47524854206`: funcional e E2E aprovados; stress repetido em execução no último polling. Conferir status real no GitHub Actions.
-- Próxima fase: auditar a Central e Elenco e corrigir automações reais uma por vez. Depois disso, desenhar e implementar o calendário unificado.
+Trabalhe em incrementos testáveis. Cada entrega exige fluxo normal da interface, tratamento de erros, persistência, regressão e documentação atualizada. Confira a integração antes de iniciar a versão seguinte. Mantenha os resultados em números observados e registre separadamente implementação, testes, merge e lançamento.
