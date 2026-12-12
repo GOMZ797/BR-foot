@@ -1,94 +1,39 @@
-# BR Foot — Roadmap
+# BR Foot | Roadmap vigente
+
+Atualizado em 12/12/2026. Este documento mostra somente o plano atual. O histórico detalhado está no Git.
 
 ## Direção aprovada
-- [x] Carreira brasileira com sistemas esportivos conectados.
-- [x] EA SPORTS FC 26 como referência principal de experiência de carreira, menus e painéis.
-- [x] Interface casual: profundidade por trás, decisões simples na superfície.
-- [x] Preservar não aposentadoria e não regressão técnica por idade.
-- [x] Documentação central no GitHub para continuidade entre conversas.
+Carreira brasileira de futebol com motor sistêmico e interface casual. Profundidade nas consequências do jogo, simplicidade nos comandos. Preservar saves e longevidade dos atletas.
 
-## Fase 0 — Continuidade e diagnóstico
-Status: Concluído no main em 05/12/2026.
-- [x] Criar ponto de entrada para qualquer chat.
-- [x] Registrar estado conhecido, regras, decisões e limites de IP.
-- [x] Registrar roadmap e passagem de bastão.
-- [x] Atualizar README com links para contexto, roadmap e handoff.
-- [x] Criar docs/UX_REFERENCE.md com pesquisa oficial do FC 26 e mapeamento inicial.
-- [x] Quality Gate de PR #7 e #9 aprovado nos três jobs; Quality Gate pós-merge do main também passou.
+## Estado das frentes
+| Frente | Estado | Próximo critério |
+|---|---|---|
+| Brasileirão A/B, Copa do Brasil, Libertadores | Implementados com formatos simplificados | Ajustar apenas após teste de jogo |
+| Cinco copas macro-regionais | Implementadas | Decidir futuramente se serão substituídas por estaduais |
+| Base anual de jovens | Implementação inicial | Evoluir sem microgerenciamento |
+| Navegação em cinco áreas e sistema visual | Integrados na main | Revisão visual e funcional por uso real |
+| Escalação inteligente | PRs #12, #14 e #15 reunidos localmente | Quality Gate da integração e teste físico |
+| Compatibilidade iPhone XR | HTML mobile aprimorado | Validar Safari real, save e toque |
+| Calendário unificado | Não iniciado | Especificar datas, descanso e conflitos |
 
-## Fase 1 — Auditoria da experiência de carreira (UX)
-Status: Em desenvolvimento. Auditoria e navegação agrupada implementadas; acabamento visual e auditoria completa dos controles ainda pendentes.
-Objetivo: reorganizar a experiência em torno de um hub de carreira inspirado no modo Carreira do EA FC 26, sem copiar sua interface.
+## Prioridade imediata
+1. Testar no iPhone XR o HTML atual, sem adicionar novos sistemas.
+2. Corrigir apenas bugs comprovados na utilização real.
+3. Executar Chromium E2E e Quality Gate oficial no SHA final.
+4. Revisar a branch de integração com a main após os três jobs aprovados.
+5. Consolidar uma versão estável para o usuário jogar.
 
-Proposta de cinco áreas principais:
-1. Início: Central, tarefas, notícias, próximo jogo e objetivos.
-2. Elenco: escalação, banco, táticas, treino simples, comissão e base.
-3. Competições: tabela, calendário, resultados e copas.
-4. Mercado: alvos, propostas, livres, contratos e histórico.
-5. Clube: diretoria, objetivos, finanças resumidas, histórico e save.
+## Próximas fases, depois da estabilização
+- Auditar Central e Elenco: botões, feedback, lesões, rotação, save/load e erros de estado.
+- Definir calendário unificado de liga e copas com descanso, conflitos, viagens, datas e virada da temporada.
+- Avaliar Série C/D, estaduais e formato da Libertadores como decisões de produto separadas.
+- Evoluir base de jovens e balanceamento com métricas.
+- Modularizar aos poucos, sem reescrita total.
 
-A organização em cinco áreas foi integrada no PR #7. A aplicação do sistema visual e a auditoria por tela seguem no PR #10. Mapeamento de sistemas e critérios ficam em docs/UX_REFERENCE.md.
-
-Regras:
-- Não criar tela separada para cada variável interna.
-- Usar cartões e ações contextuais.
-- Mostrar detalhes progressivamente.
-- Não exigir configurar sistemas para continuar a carreira.
-- Toda ação tem consequência clara e feedback imediato.
-
-Critérios de aceite:
-- [x] Mapear rotas de tela no dispatcher.
-- [x] Identificar navegação inferior atual e áreas existentes.
-- [x] Comparar fluxo com padrões gerais documentados oficialmente pela EA.
-- [x] Propor arquitetura de navegação agrupada.
-- [ ] Revisar inventário completo de ações e dependências.
-- [x] Implementar navegação agrupada preservando rotas internas (PR #7 integrado em 05/12/2026).
-- [ ] Validar o novo sistema visual em 390px e 1440px.
-- [x] E2E cobrindo navegação principal, telas agrupadas e rotas internas; [ ] ampliar cobertura visual e auditoria por tela.
-- [x] Quality Gate do PR #7 aprovado: funcional, stress e Chromium E2E. [ ] Revalidar no próximo ciclo e ampliar auditoria.
-
-## Fase 2 — Calendário e integração das competições
-Status: Proposto; prioridade técnica recomendada.
-Definir datas/rodadas, conflitos, descanso, viagens, recuperação, adiamentos, congestionamento, virada da temporada, classificação e histórico.
-Aceite: regras aprovadas; testes de conflitos/jogos duplicados, descanso/fadiga, virada anual e temporadas completas em múltiplas seeds.
-
-## Fase 3 — Pirâmide nacional
-Status: Proposto; formato pendente.
-Avaliar Série C/D, número de clubes, promoção/rebaixamento e vagas em copas. Não implementar antes de definir formato e impacto no calendário.
-
-## Fase 4 — Competições
-Status: Proposto; decisões pendentes.
-Avaliar estaduais reais ou recorte inicial; substituir macro-regionais apenas após decisão; rever Copa do Brasil e qualificação/formato da Libertadores; preservar saves.
-
-## Fase 5 — Base e desenvolvimento
-Status: Proposto.
-Evoluir o fluxo anual para observação, potencial estimado, desenvolvimento por idade/minutos/treinador/estrutura e decisões simples: manter, emprestar, promover ou dispensar. Categorias só se agregarem sem microgerenciamento.
-
-## Fase 6 — Realismo e balanceamento
-Status: Proposto.
-Medir resultados/gols, zebras, campanhas improváveis, evolução/valor, finanças, transferências, acessos/rebaixamentos, fadiga, moral e lesões em muitas temporadas. Definir métricas antes de ajustar o motor.
-
-## Fase 7 — Modularização
-Status: Proposto.
-Separar gradualmente estado/persistência, jogadores/elencos, partidas, calendário/competições, mercado/finanças e interface. Sem reescrita total; testes de caracterização e index.html sempre sincronizado.
-
-## Ordem recomendada
-1. Continuidade e leitura do estado atual.
-2. Agrupamento casual em cinco áreas implementado.
-3. Aplicar sistema visual original e auditar os fluxos por tela.
-4. Especificar calendário unificado.
-5. Implementar calendário com testes.
-6. Expandir pirâmide e competições.
-7. Evoluir base e balanceamento.
-8. Modularizar continuamente.
-A ordem pode mudar conforme auditoria revele bloqueios.
+## Restrições
+Não implementar agora Série C/D, estaduais completos, suspensão acumulada ou novos sistemas de calendário. Não aposentar jogadores nem reduzir atributos por idade. Não reduzir cobertura de teste para conseguir CI verde. Atualizar HTML e fonte em conjunto; manter saves legados.
 
 
-## Atualização confirmada em 05/12/2026
+## Em revisão · 11/12/2026
 
-- PR #7 integrado: navegação em cinco áreas.
-- PR #9 integrado: pênaltis na Libertadores e presets táticos.
-- PR #10 integrado em `f8d9e06c30633a3a9a67d53ba059524224e08228`: primeira camada do sistema visual, navegação lateral desktop e navegação inferior mobile.
-- Quality Gate da branch PR #10 aprovado: funcional/simulação, stress e Chromium E2E; 88 checks E2E sem falhas.
-- Quality Gate pós-merge do main run `47524854206`: funcional e E2E aprovados; stress repetido em execução no último polling. Conferir status real no GitHub Actions.
-- Próxima fase: auditar a Central e Elenco e corrigir automações reais uma por vez. Depois disso, desenhar e implementar o calendário unificado.
+Calibração do motor na carreira, com matriz 5×5 e controle independente de reação tática. Antes do aceite da interface, conferir posse, pausa, horário das trocas e leitura do campo no Safari do iPhone XR. O calendário unificado segue como entrega separada.
