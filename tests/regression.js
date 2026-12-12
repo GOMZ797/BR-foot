@@ -1,7 +1,7 @@
 const fs=require('fs'),vm=require('vm'),path=require('path');
 let src=fs.readFileSync(path.join(__dirname,'../src/game.js'),'utf8');
 src=src.slice(0,src.indexOf('function bootGame(){'));
-src += `\nglobalThis.__api={newGame,makeFixtures,simulateMatch,runAITransferWindow,newSeason,processMonthlyFinances,processPlayerBehaviorMonth,recordPlayerAppearance,ensurePlayerBehavior,ensureClubIdentity,ensureClubProject,coachClubFit,recordClubSeasonHistory,processAICoachMarket,standings,validSaveData,migrateSaveData,clearPlayerTransferRequest,addFreeAgent,ensurePlayerPersonality,aiMarketCandidates,getS:()=>S,setS:x=>S=x,scrHub,scrBoard,getLiveSide,aiSub,processAICoachMarket,getPid:()=>pid,makePersonality,generateCoach,addNews,monthKey,serialMonth,playedMatchesForClub,getDB:()=>DB,getUserId:()=>S.clubId,getUI:()=>UI,getLV:()=>LV,scrClub,scrCompetitions,doMatch,simulateMinute,finishLive,recordLiveSubstitution,initLiveParticipation,finishLiveParticipation,MAX_NEWS};`;
+src += `\nglobalThis.__api={newGame,makeFixtures,simulateMatch,runAITransferWindow,newSeason,processMonthlyFinances,processPlayerBehaviorMonth,recordPlayerAppearance,ensurePlayerBehavior,ensureClubIdentity,ensureClubProject,coachClubFit,recordClubSeasonHistory,processAICoachMarket,standings,validSaveData,migrateSaveData,clearPlayerTransferRequest,addFreeAgent,ensurePlayerPersonality,aiMarketCandidates,getS:()=>S,setS:x=>S=x,scrHub,scrBoard,getLiveSide,aiSub,processAICoachMarket,getPid:()=>pid,makePersonality,generateCoach,addNews,monthKey,serialMonth,playedMatchesForClub,getDB:()=>DB,getUserId:()=>S.clubId,getUI:()=>UI,getLV:()=>LV,scrClub,scrCompetitions,doMatch,simulateMinute,finishLive,recordLiveSubstitution,initLiveParticipation,finishLiveParticipation,MAX_NEWS,scrSquad,pickLineup,applySuggestedLineup,clearSavedLineup};`;
 let seed=123456789;
 const mockMath=Object.create(Math); mockMath.random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0; return seed/4294967296;};
 const document={querySelector:()=>null,getElementById:()=>null,createElement:()=>({}),body:{appendChild(){}}};
@@ -76,6 +76,33 @@ function run() {
  assert(!target.transferRequest,'request not recovered');
  // Verify live and hub screens render the new strategic data.
  const hubMarkup=A.scrHub(),clubMarkup=A.scrClub(),boardMarkup=A.scrBoard();assert(hubMarkup.includes('Prioridades')&&hubMarkup.includes('Competições'),'hub casual markup missing');assert(clubMarkup.includes('Projeto esportivo')&&clubMarkup.includes('Formação preferida'),'club strategic markup missing');assert(boardMarkup.includes('Memória do clube')&&boardMarkup.includes('Treinador atual'),'board memory markup missing');
+ // Suggested lineup: exclude injured players, apply/persist the XI, and safely replace unavailable players.
+ A.newGame(0,'A','Lineup Suggestion Test');S=A.getS();club=S.clubs[S.clubId];
+ club.squad.forEach(p=>{p.injured=false;p.fatigue=10;});
+ const injuredForLineup=club.squad.find(p=>p.pos!=='GK');injuredForLineup.injured=true;
+ const suggestedXI=A.pickLineup(club,club.formation,true);
+ assert(suggestedXI.length===11,'suggested lineup did not return 11 players');
+ assert(new Set(suggestedXI.map(x=>x.id)).size===11,'suggested lineup contains duplicate players');
+ assert(!suggestedXI.some(x=>x.player.injured),'suggested lineup included an injured player');
+ assert(A.applySuggestedLineup()===true,'applying the suggested lineup failed');
+ const savedXI=JSON.parse(JSON.stringify(club.startingXI));
+ assert(savedXI.formation===club.formation&&savedXI.ids.length===11,'saved lineup was not persisted on club');
+ assert(A.pickLineup(club,club.formation).every((x,i)=>x.id===savedXI.ids[i]),'match lineup does not honor the saved starting XI');
+ const selectedBeforeInjury=savedXI.ids[0],savedPlayer=club.squad.find(p=>p.id===selectedBeforeInjury);
+ savedPlayer.injured=true;
+ const fallbackXI=A.pickLineup(club,club.formation);
+ assert(fallbackXI.length===11&&!fallbackXI.some(x=>x.player.injured),'saved lineup did not replace an injured player');
+ club.formation=club.formation==='4-4-2'?'4-3-3':'4-4-2';
+  const formationMismatchMarkup=A.scrSquad();
+  assert(formationMismatchMarkup.includes('A formação mudou desde a última escalação salva'),'formation mismatch was not explained in the squad screen');
+ const changedFormationXI=A.pickLineup(club,club.formation);
+ assert(changedFormationXI.length===11,'formation change left a partial lineup');
+ A.doMatch();const lineupMatch=A.getLV();const userMatchLineup=lineupMatch.h===S.clubId?lineupMatch.hLineup:lineupMatch.aLineup;
+ assert(userMatchLineup.map(x=>x.id).join(',')===changedFormationXI.map(x=>x.id).join(','),'match did not use the saved/safe lineup');
+ vm.runInContext('LV=null;',ctx);
+ assert(A.clearSavedLineup()===true&&!club.startingXI,'clearing the saved lineup failed');
+ const lineupScreen=A.scrSquad();
+ assert(lineupScreen.includes('Escalação sugerida')&&lineupScreen.includes('Aplicar escalação sugerida'),'squad screen does not expose the lineup action');
  // Verify the coach's traits influence both match engines.
  A.doMatch();let live=A.getLV();const liveSide=live.h===S.clubId?'h':'a';const coachClub=S.clubs[S.clubId];const oldP={...coachClub.coach.personality};coachClub.coach.personality={...oldP,tactical:20,risk:20,development:20,manManagement:20};const beforeCoach=A.getLiveSide(liveSide);coachClub.coach.personality={...oldP,tactical:98,risk:98,development:98,manManagement:98};const afterCoach=A.getLiveSide(liveSide);assert(Math.abs(beforeCoach.atk-afterCoach.atk)>0.000001||Math.abs(beforeCoach.def-afterCoach.def)>0.000001,'live coach profile has no effect');vm.runInContext('LV=null;',ctx);coachClub.coach.personality=oldP;
  // Verify club objective and coach fit are valid across project types.

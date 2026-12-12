@@ -1,5 +1,12 @@
 # Changelog
 
+## Entrega em integração
+
+- Permite revisar e salvar o XI sugerido, com aviso de desgaste e substituição segura quando uma escalação salva fica inválida.
+- Melhora os controles por toque e o backup JSON da carreira.
+- Mostra posse, velocidade e reservas durante a partida ao vivo.
+- Adiciona cinco estilos táticos e calibra os efeitos do encaixe, do mando e das reações dos treinadores.
+
 ## Atualizações recentes
 
 - Organiza a navegação da carreira em cinco áreas e simplifica a Central (PR #7, integrado em 05/12/2026).

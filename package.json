@@ -12,9 +12,13 @@
     "test:scenarios": "node tests/scenarios.js",
     "test:finance": "node tests/finance.js",
     "test:migrations": "node tests/migrations.js",
-    "test": "npm run check && npm run test:regression && npm run test:live && npm run test:ten-year && npm run test:clubs && npm run test:scenarios && npm run test:finance && npm run test:copa && npm run test:regionais-base && npm run test:migrations",
+    "test": "npm run check && node tests/calendar.js && npm run test:regression && npm run test:live && npm run test:ten-year && npm run test:clubs && npm run test:scenarios && npm run test:finance && npm run test:copa && npm run test:regionais-base && npm run test:migrations && npm run test:balance",
     "test:browser": "python tests/browser-e2e.py",
     "test:copa": "node tests/copa-brasil.js",
-    "test:regionais-base": "node tests/regionais-base.js"
+    "test:regionais-base": "node tests/regionais-base.js",
+    "test:lineup-stress": "node tests/lineup-stress.js",
+    "test:match-stress": "node tests/match-engine-stress.js",
+    "test:combination-matrix": "node tests/combination-matrix.js",
+    "test:balance": "node tests/tactical-balance.js"
   }
 }

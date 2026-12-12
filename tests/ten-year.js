@@ -99,6 +99,6 @@ function run(){
  assert(JSON.stringify(lockedSkills(activeAfter))===JSON.stringify(activeSkills),'jogador veterano perdeu habilidade');
  assert(JSON.stringify(lockedSkills(freeAfter))===JSON.stringify(freeSkills),'jogador livre veterano perdeu habilidade');
  careers.push({rule:'no-retirement-no-skill-decay',ok:true,activeAge:activeAfter.age,freeAgentAge:freeAfter.age,skillsUnchanged:true});
- console.log(JSON.stringify({ok:true,careers,totalYears:careers.reduce((n,c)=>n+c.careerYears,0),totalMatches:careers.reduce((n,c)=>n+c.matches,0)}));
+ console.log(JSON.stringify({ok:true,careers,totalYears:careers.filter(c=>Number.isFinite(c.careerYears)).reduce((n,c)=>n+c.careerYears,0),totalMatches:careers.filter(c=>Number.isFinite(c.matches)).reduce((n,c)=>n+c.matches,0)}));
 }
 run();
