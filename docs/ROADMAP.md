@@ -2,18 +2,22 @@
 
 O jogo deve permitir avançar rapidamente na carreira e oferecer gestão detalhada a quem quiser. Consulte [a passagem de bastão](HANDOFF.md) para saber qual branch retomar. A versão estável declarada é v13.0.0.
 
-## v14 — Gestão do elenco e calendário · em desenvolvimento
+## v14 — Gestão do elenco e calendário · integrada à main pelo PR #20
 
 - [x] Reunir escalação, interface mobile e duelo tático na branch do PR #16.
 - [x] Especificar o calendário no PR #17 e implementar no #18 as 72 datas com intervalo mínimo de três dias e seis rodadas extras de meio de semana.
 - [x] Consolidar a sequência numa entrega para main. Implementar Força máxima, Equilibrada, Rotação e Desenvolvimento. Usar Equilibrada por padrão, respeitar o XI salvo e cobrir indisponibilidades.
 - [x] Considerar entrosamento, importância, desgaste e posição. Exibir orientação da comissão, recuperação individual e lesões por sobrecarga.
-- [ ] Validar partidas rápidas e ao vivo, temporadas A/B, folgas, rotação, saves legados, backup, retomada, layout mobile e desktop. Conferir Safari no iPhone XR físico e o Quality Gate da integração antes de fechar a versão.
+- [x] Validar partidas rápidas e ao vivo, temporadas A/B, folgas, rotação, saves legados e layout em Chromium. O Quality Gate da integração passou em `645fad0`.
+- [ ] Validar retomada e backup no Safari de um iPhone XR físico e confirmar a publicação antes de fechar a versão.
 
-## v15 — primeiro incremento em branch separada
+## v15 — Mercado e economia · em desenvolvimento no [PR #21](https://github.com/GOMZ797/BR-foot/pull/21)
 
 - [x] Receber por empréstimo com divisão salarial, opção de compra e devolução automática.
-- [ ] Validar a integração e avançar para propostas concorrentes, contratos e negociação.
+- [x] Comparar ofertas pelo mesmo atleta e negociar separadamente. Manter o preço revisado após recarga, validar caixa, folha e limites dos elencos e encerrar as ofertas concorrentes ao vender.
+- [ ] Implementar renovações com luvas e multa rescisória. Conferir o custo real da renovação e da contratação de livres, com recarga e virada anual.
+- [ ] Aprofundar empresários, pedidos de saída, valorização e planejamento da IA. Revisar patrocínios e o equilíbrio de receitas e despesas.
+- [ ] Validar a integração da v15 com o Quality Gate completo e confirmar a publicação.
 
 ## Próximas entregas aprovadas
 
