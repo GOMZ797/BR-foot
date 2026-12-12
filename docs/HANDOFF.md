@@ -1,13 +1,25 @@
 # Retomada do BR Foot
 
-Leia [AGENTS.md](../AGENTS.md) e o [roadmap](ROADMAP.md). O PR #19 registrou a continuidade na main em a3d2d61. A branch feature/v14-gestao-elenco reúne os PRs #16, #17 e #18 por ancestralidade. Confira a integração desta branch antes de iniciar outro PR. Evite reaplicar os PRs #12, #14 e #15, já incluídos no #16.
+Leia [AGENTS.md](../AGENTS.md), [PROJECT_CONTEXT.md](../PROJECT_CONTEXT.md) e o [roadmap](ROADMAP.md). Confira as branches e os PRs no GitHub antes de editar.
 
-## Estado da v14
+## Onde continuar
 
-O calendário compacto, o duelo tático e as partidas ao vivo usam a seleção por posição, desgaste, entrosamento e importância. No Elenco, a seleção automática oferece quatro estratégias. O XI salvo prevalece enquanto a formação for compatível e os titulares estiverem aptos. Use a ação de voltar à seleção automática para rodar o elenco a cada jogo.
+- A `main` em `645fad0` recebeu a v14 pelo [PR #20](https://github.com/GOMZ797/BR-foot/pull/20). O [Quality Gate da integração](https://github.com/GOMZ797/BR-foot/actions/runs/48993861557) passou nos três jobs. Os incrementos antigos de calendário, escalação, interface e duelo tático já estão incluídos. Evite reaplicá-los.
+- Retome a v15 na ponta de `feature/v15-emprestimos`, no [PR #21](https://github.com/GOMZ797/BR-foot/pull/21) para `main`. Se já estiver integrado, parta da `main` atualizada. A revisão `7b7df15` contém os empréstimos e passou no [Quality Gate anterior](https://github.com/GOMZ797/BR-foot/actions/runs/48993922151). A revisão de código `4849bff` acrescenta propostas concorrentes. Confira os três jobs para o SHA atual do PR com `gh pr checks 21` e verifique novamente após o merge.
+- A versão estável declarada continua v13.0.0. Para fechar a v14, ainda faltam o teste físico de retomada e backup no Safari do iPhone XR e a confirmação da publicação.
 
-O Chromium local aprovou 173 verificações. Os testes de calendário e rotação cobrem duas divisões, recuperação, transição de save legado, substituição por lesão e retorno. Verifique o Quality Gate pelo SHA remoto antes de declarar a integração validada.
+## O que preservar na v15
+
+Empréstimos dividem o salário igualmente. O clube que recebe assume o real excedente se o valor for ímpar. A opção de compra tem preço fixo. Devolva o atleta antes da contagem anual do contrato se a opção não for exercida.
+
+Em Mercado → Propostas, os compradores aparecem por atleta, com o maior valor primeiro. A contraproposta aceita atualiza o preço e aguarda a decisão do treinador. Só a venda confirmada move o jogador e encerra as demais ofertas por ele. A rodada 35 substitui a janela da rodada 10. A rodada 38 encerra a última janela. O save v15 continua aceitando propostas com os três campos originais.
+
+## Evidências locais de 4849bff
+
+- `npm test` inclui `tests/player-loans.js`, `tests/competing-offers.js`, migrações, finanças, partidas rápidas e ao vivo e carreiras longas. A suíte passou com o script embutido idêntico a `src/game.js`.
+- Chromium passou em 182 verificações, sem erros de console ou exceções. O fluxo abre Propostas pelo Início, negocia, recarrega, confirma a venda e recusa uma oferta bloqueada. A captura de tela fica em `tests/artifacts/market-offers-mobile.png`.
+- `node tests/market-windows.js` simula duas carreiras por clube das Séries A e B sem intervir no mercado. Das 80 carreiras, 80 alcançaram a rodada 10 e 66 chegaram à 35. Das 146 janelas, 129 tiveram concorrência. As 867 propostas passaram na validação ao abrir a janela. Esses números descrevem a amostra.
 
 ## Próxima ação
 
-Verifique a retomada da carreira após fechar e reabrir o Safari em iPhone XR físico, incluindo exportação e importação de backup. Essa validação continua pendente. Confira a versão declarada e a publicação antes de marcar a v14 como lançada. A primeira entrega da v15 é o empréstimo de jogador com salário compartilhado, opção de compra, retorno no fim da temporada e conciliação das folhas dos dois clubes. Diferencie esse fluxo do crédito bancário existente.
+Continue pelos contratos da v15. Revise `renewPlayerContract`, `signFreeAgent`, `renderContracts` e `processContractYear` em `src/game.js`. Comece pela renovação com salário e duração, luvas e multa rescisória. Mostre o custo antes de confirmar. Valide o aumento real da folha e as luvas no caixa e na projeção. Na contratação de livres, confira o salário efetivamente escolhido. Preserve os contratos antigos e a restrição a renovar emprestados. Teste cancelamento, falta de verba, recarga sem cobrança duplicada e vencimento na virada. Sincronize `index.html`, rode a suíte e o Chromium e atualize este documento no mesmo PR.

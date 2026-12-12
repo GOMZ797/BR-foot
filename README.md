@@ -6,6 +6,18 @@ Jogo de carreira e gestão de futebol brasileiro em um único HTML. Versão est�
 
 Abra uma cópia de `index.html` em um navegador. Se o navegador bloquear arquivos locais, execute `python3 -m http.server 3000 --bind 127.0.0.1` no checkout e abra `/index.html` no servidor local. O jogo é autocontido. Para retomar uma carreira, use a mesma origem ou exporte e importe o backup JSON.
 
+## Gestão do elenco
+
+Em Elenco, escolha Força máxima, Equilibrada, Rotação ou Desenvolvimento. Para recalcular os titulares em cada data, use a seleção automática. Aplicar uma sugestão fixa o XI salvo.
+
+## Mercado da v15 em desenvolvimento
+
+Em Mercado → Alvos, durante a janela, procure jogadores elegíveis para empréstimo. O clube recebe o atleta até o fim da temporada e paga metade do salário. Em Contratos, exerça a opção de compra antes da virada ou aguarde a devolução automática.
+
+Em Mercado → Propostas, compare os compradores de cada jogador. **Negociar** permite pedir um valor em milhões, como `5,25`. Se o clube concordar, a proposta revisada fica salva até você decidir ou a janela terminar. Se recusar, as ofertas dos outros clubes continuam disponíveis. **Aceitar** pede confirmação antes de vender e encerrar as demais ofertas por aquele atleta.
+
+A primeira janela abre após a rodada 10. A rodada 35 substitui as propostas e a 38 encerra as negociações.
+
 ## Conteúdo
 Brasileirão A/B, Copa do Brasil, Libertadores simplificada, cinco regionais, mercado, finanças, diretoria, base de jovens, partidas ao vivo e carreira longa.
 
@@ -19,6 +31,7 @@ Brasileirão A/B, Copa do Brasil, Libertadores simplificada, cinco regionais, me
 Requer Node.js 22 ou superior:
 ```bash
 npm test
+node tests/market-windows.js
 npm run test:lineup-stress
 npm run test:match-stress
 npm run test:combination-matrix

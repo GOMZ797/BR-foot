@@ -6,10 +6,9 @@ Atualizado em 12/12/2026. Este arquivo substitui a fotografia anterior do projet
 BR Foot (Brasil Manager 26) é um jogo local de carreira e gestão de futebol brasileiro, executado em um único arquivo HTML. Diretriz: **realismo no motor, simplicidade na mão do jogador**. EA SPORTS FC 26 é referência de categorias e experiência, não de código, telas, textos, marcas ou assets.
 
 ## Estado do projeto
-- Versão estável declarada: v13.0.0 na `main`.
+- A versão estável declarada é v13.0.0. A v14 foi integrada à `main` pelo PR #20 em `645fad0` e aguarda validação física no Safari e publicação.
 - Repositório oficial: https://github.com/GOMZ797/BR-foot
-- Branch da v14: `feature/v14-gestao-elenco` reúne os PRs #16 a #19. Consulte AGENTS.md e o roadmap antes de retomar.
-- Entrega em validação: escalação sugerida, controles mobile, partidas ao vivo e equilíbrio tático dos PRs #12, #14 e #15.
+- A v15 continua em `feature/v15-emprestimos` no [PR #21](https://github.com/GOMZ797/BR-foot/pull/21). Consulte o [handoff](docs/HANDOFF.md) e o [roadmap](docs/ROADMAP.md) antes de retomar.
 - O HTML da branch é autocontido: CSS e JavaScript embutidos, sem scripts/ativos externos. O espelho `src/game.js` deve permanecer idêntico ao script de `index.html`.
 
 ## Sistemas atuais
@@ -49,7 +48,8 @@ Série C/D, estaduais completos e suspensão acumulada não estão implementados
 ## Regra de continuidade
 Ao terminar cada sessão, substituir o estado vigente em `PROJECT_CONTEXT.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` e `README.md`; manter documentos concisos. Não anexar diários repetitivos. Não registrar tokens, credenciais ou saves pessoais.
 
+## Mercado da v15
 
-## Duelo tático em revisão
+A janela da rodada 10 é substituída na 35 e o mercado fecha na 38. Empréstimos dividem a folha e reservam uma vaga no clube de origem até a compra ou devolução. O gerador consulta até 12 clubes com alvos acessíveis por janela. Cada clube faz no máximo uma oferta, com limite de três compradores por jogador. A IA considera necessidade por posição, perfil, pedido de saída e verba disponível.
 
-A branch `feature/duelo-tatico-balanceado` prossegue do PR #14. O jogador escolhe pressão alta, jogo direto, posse, bloco baixo ou equilíbrio na tela de tática e durante a partida. O motor contabiliza a continuidade da escalação, o custo físico da pressão e a reação dos técnicos ao placar aos 55, 70 e 80 minutos. Os resultados reproduzíveis estão descritos no handoff.
+A contraproposta aceita preserva o preço anterior e espera confirmação. Recusar encerra apenas aquela negociação. Na venda, confira novamente caixa, verba da IA, projeção com salário, sanções, empréstimos e vagas. Transfira o contrato vigente uma vez e encerre todas as ofertas pelo atleta. O formato de save continua v15 e a migração aceita ofertas sem preço anterior.
