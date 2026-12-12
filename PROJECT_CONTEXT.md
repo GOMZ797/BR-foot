@@ -8,7 +8,7 @@ BR Foot (Brasil Manager 26) é um jogo local de carreira e gestão de futebol br
 ## Estado do projeto
 - Versão estável declarada: v13.0.0 na `main`.
 - Repositório oficial: https://github.com/GOMZ797/BR-foot
-- Branch de integração: `feature/integrar-entregas-br-foot` sobre a main `8d58c66`.
+- Branch da v14: `feature/v14-gestao-elenco` reúne os PRs #16 a #19. Consulte AGENTS.md e o roadmap antes de retomar.
 - Entrega em validação: escalação sugerida, controles mobile, partidas ao vivo e equilíbrio tático dos PRs #12, #14 e #15.
 - O HTML da branch é autocontido: CSS e JavaScript embutidos, sem scripts/ativos externos. O espelho `src/game.js` deve permanecer idêntico ao script de `index.html`.
 

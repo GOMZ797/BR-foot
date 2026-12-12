@@ -1,11 +1,13 @@
 # Retomada do BR Foot
 
-Comece por [AGENTS.md](../AGENTS.md) e pelo [roadmap aprovado](ROADMAP.md). Em 12/12/2026, main estava em 8d58c66. Confira o estado atual dos PRs antes de escolher a base.
+Leia [AGENTS.md](../AGENTS.md) e o [roadmap](ROADMAP.md). O PR #19 registrou a continuidade na main em a3d2d61. A branch feature/v14-gestao-elenco reúne os PRs #16, #17 e #18 por ancestralidade. Confira a integração desta branch antes de iniciar outro PR. Evite reaplicar os PRs #12, #14 e #15, já incluídos no #16.
 
-## Próxima ação — v14
+## Estado da v14
 
-Localize o PR de gestão do elenco que contém 8dfb9d9. Se existir, continue a partir dele e confira seus testes. Caso contrário, parta de feature/agenda-compacta (#18) e implemente as quatro estratégias de escalação, recuperação individual e risco de sobrecarga. Teste a escalação salva e a automática nas duas modalidades.
+O calendário compacto, o duelo tático e as partidas ao vivo usam a seleção por posição, desgaste, entrosamento e importância. No Elenco, a seleção automática oferece quatro estratégias. O XI salvo prevalece enquanto a formação for compatível e os titulares estiverem aptos. Use a ação de voltar à seleção automática para rodar o elenco a cada jogo.
 
-O PR #18 inclui o calendário do #17 e a integração #16, que contém #12, #14 e #15. Evite reaplicar commits já incluídos. O #16 passou nos três jobs do run 48981598772. A agenda passou localmente por npm test e 168 verificações no Chromium. Confira o SHA final na execução de integração. Resta validar a retomada no Safari do iPhone XR físico.
+O Chromium local aprovou 173 verificações. Os testes de calendário e rotação cobrem duas divisões, recuperação, transição de save legado, substituição por lesão e retorno. Verifique o Quality Gate pelo SHA remoto antes de declarar a integração validada.
 
-A carreira mantém atletas ativos e atributos técnicos ao envelhecer. O calendário compacto e as versões v14 a v20 estão aprovados. A etapa seguinte à v14 começa com empréstimos de jogadores na v15.
+## Próxima ação
+
+Verifique a retomada da carreira após fechar e reabrir o Safari em iPhone XR físico, incluindo exportação e importação de backup. Essa validação continua pendente. Confira a versão declarada e a publicação antes de marcar a v14 como lançada. A primeira entrega da v15 é o empréstimo de jogador com salário compartilhado, opção de compra, retorno no fim da temporada e conciliação das folhas dos dois clubes. Diferencie esse fluxo do crédito bancário existente.

@@ -76,6 +76,10 @@ for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Séri
 # Squad automation: suggested XI is visible, can be applied, and persists.
 ev("go('squad');void 0")
 squad_text=body().upper(); ck('squad_lineup_suggestion_visible','ESCALAÇÃO SUGERIDA' in squad_text and 'APLICAR ESCALAÇÃO SUGERIDA' in squad_text,squad_text[:260])
+ck('default_lineup_plan',ev("document.querySelector('#lineupPlan').value")=='balanced')
+for plan in ['strongest','develop','rotate','balanced']:
+ ev(f"document.querySelector('#lineupPlan').value='{plan}';document.querySelector('#lineupPlan').dispatchEvent(new Event('change'));void 0")
+ ck('lineup_plan_'+plan,ev("JSON.parse(localStorage.getItem(KEY)).clubs[S.clubId].lineupPlan")==plan and ev("document.querySelector('#lineupPlan').value")==plan)
 suggested_ids=ev("S.clubs[S.clubId].startingXI?.ids || []")
 click('button[onclick="applySuggestedLineup()"]')
 ck('squad_lineup_applied',ev("Array.isArray(S.clubs[S.clubId].startingXI?.ids) && S.clubs[S.clubId].startingXI.ids.length===11") is True,ev("S.clubs[S.clubId].startingXI"))

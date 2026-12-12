@@ -567,6 +567,7 @@ function ensurePlayerBehavior(player){
 function recordPlayerAppearance(player,minutes,started){
   if(!player||minutes<=0)return;
   ensurePlayerBehavior(player);
+  player.lastMinutes=minutes;
   player.careerAppearances++;player.careerMinutes+=Math.max(1,Math.round(minutes));
   player.seasonAppearances++;player.seasonMinutes+=Math.max(1,Math.round(minutes));
   if(started)player.seasonStarts++;
@@ -1108,7 +1109,16 @@ function recoverClubForMatch(club,day){
     if(previous===day)return;
     club.lastMatchDay=day;
   }
-  club.squad.forEach(p=>p.fatigue=clamp((Number(p.fatigue)||0)-recovery,0,100));
+  for(const p of club.squad){
+    if(day!=null&&Number.isFinite(p.fitOnDay)&&day>=p.fitOnDay){
+      p.injured=false;
+      delete p.fitOnDay;
+    }
+    const load=day==null||previous==null?0:clamp((p.lastMinutes||0)/90,0,1);
+    const penalty=Math.round(load*Math.max(0,7-days));
+    p.fatigue=clamp((Number(p.fatigue)||0)-recovery+penalty,0,100);
+    p.lastMinutes=0;
+  }
 }
 function recordClubMatchParticipation(club,lineup){
   (lineup||pickLineup(club,club.formation||'4-3-3')).forEach(x=>recordPlayerAppearance(x.player,90,true));
@@ -1258,10 +1268,64 @@ function scoreForSlot(slotType,player){
     ATT:{ATA:15,PON:12,MEI:5,VOL:-10,ZAG:-20,LAT:-10,GK:-50}};
   return base+(b[slotType]?.[player.pos]??-20);
 }
+const LINEUP_PLANS={
+  strongest:{name:'Força máxima',fatigue:0.02,description:'Prioriza a qualidade técnica, mesmo com desgaste.'},
+  balanced:{name:'Equilibrada',fatigue:0.12,description:'Combina qualidade, condição física e entrosamento.'},
+  rotate:{name:'Rotação',fatigue:0.32,description:'Poupa os mais cansados e dá espaço ao banco.'},
+  develop:{name:'Desenvolvimento',fatigue:0.15,description:'Dá preferência a jovens de até 22 anos com potencial.'}
+};
+function lineupPlan(club){
+  return Object.hasOwn(LINEUP_PLANS,club.lineupPlan)?club.lineupPlan:'balanced';
+}
+function setLineupPlan(key){
+  if(!Object.hasOwn(LINEUP_PLANS,key))return;
+  S.clubs[S.clubId].lineupPlan=key;
+  save();
+  render();
+}
+function selectionAdjustments(club){
+  const plan=lineupPlan(club);
+  const slot=S.agenda&&SEASON_SLOTS[S.agenda.index];
+  const decisive=slot&&(slot.kind==='cup'||(slot.kind==='lib'&&slot.round>6)||
+    (slot.kind==='regional'&&slot.round===18)||(slot.kind==='league'&&slot.round>=36));
+  const fatigueWeight=LINEUP_PLANS[plan].fatigue*(decisive&&plan==='balanced'?0.65:1);
+  return club.squad.map(p=>{
+    const continuity=club.previousStarters?.includes(p.id)?(decisive?2:1):0;
+    const youth=plan==='develop'&&p.age<=22?5+clamp((p.potential??p.ovr)-p.ovr,0,15)*0.4:0;
+    const freshness=plan==='rotate'&&!continuity?3:0;
+    return (Number(p.morale??65)-65)*0.025+(Number(p.form)||0)*0.8+
+      (Number(p.personality?.professionalism??65)-65)*0.006+continuity+youth+freshness-
+      (Number(p.fatigue)||0)*fatigueWeight;
+  });
+}
+function overloadRisk(player){
+  return clamp((player.fatigue-60)/500,0,0.08);
+}
+function checkOverload(club,day){
+  for(const p of club.squad){
+    const exposure=Math.min(1,(p.lastMinutes||0)/90);
+    const risk=overloadRisk(p)*exposure;
+    if(!risk||p.injured||Math.random()>=risk)continue;
+    if(club.squad.filter(other=>!other.injured).length<=11)break;
+    if(p.pos==='GK'&&!club.squad.some(other=>other!==p&&other.pos==='GK'&&!other.injured))continue;
+    p.injured=true;
+    const days=ri(4,10);
+    p.fitOnDay=day+days;
+    if(club.id===S.clubId)addNews({t:'Lesão por sobrecarga',m:p.name+' precisa de '+days+' dias de recuperação.'});
+  }
+}
+function rotationAdvice(club,lineup){
+  const tired=lineup.filter(x=>x.player.fatigue>60);
+  if(tired.length)return 'Risco de sobrecarga para '+tired.map(x=>esc(x.player.name)).join(', ')+'. Considere a rotação.';
+  if(S.agenda?.interval<=4&&S.agenda?.interval>0)return 'Intervalo curto. Use o banco para controlar o desgaste.';
+  return 'Os titulares estão dentro do limite de desgaste.';
+}
 function pickLineup(club,formation,ignoreSaved=false){
   const resolvedFormation=FORMATIONS_POS[formation]?formation:'4-3-3';
   const slots=FORMATIONS_POS[resolvedFormation].h;
   const savedIds=!ignoreSaved&&club.startingXI?.formation===resolvedFormation&&Array.isArray(club.startingXI.ids)?club.startingXI.ids:[];
+  const adjustments=selectionAdjustments(club);
+  const reserved=new Set(savedIds.slice(0,slots.length));
   const taken=new Set();const lineup=[];
   for(let index=0;index<slots.length;index++){
     const slot=slots[index];
@@ -1270,9 +1334,10 @@ function pickLineup(club,formation,ignoreSaved=false){
     const preferred=preferredId!==undefined?club.squad.find(p=>p.id===preferredId&&!p.injured&&!taken.has(p.id)):null;
     if(preferred){best=preferred;bestScore=scoreForSlot(slot.r,preferred);}
     else{
-      for(const p of club.squad){
-        if(taken.has(p.id)||p.injured) continue;
-        const score=scoreForSlot(slot.r,p)+(Number(p.morale||65)-65)*0.025+(Number(p.form)||0)*0.8-(Number(p.fatigue)||0)*0.018+((p.personality?.professionalism||65)-65)*0.006;
+      for(let i=0;i<club.squad.length;i++){
+        const p=club.squad[i];
+        if(taken.has(p.id)||p.injured||reserved.has(p.id))continue;
+        const score=scoreForSlot(slot.r,p)+adjustments[i];
         if(score>bestScore){bestScore=score;best=p;}
       }
     }
@@ -2713,6 +2778,8 @@ function completeDate(slot){
       Object.assign(m,{gh:result.gh,ga:result.ga,played:true});
       if(involvesManager(m))S.lastMatch=result;
     }
+    checkOverload(S.clubs[m.h],slot.day);
+    checkOverload(S.clubs[m.a],slot.day);
     if(knockout)resolveLibertadoresMatchWinner(m);
     if(involvesManager(m)){
       S.agenda.results.push({...m,index:S.agenda.index});
@@ -3094,6 +3161,7 @@ function newSeason(){
         p.ovr=clamp(Math.min(ceiling,p.ovr+growth),45,93);
       }
       else if(p.age<28)p.ovr=clamp(Math.min(ceiling,p.ovr+ri(0,1)),45,93);
+      delete p.fitOnDay;p.lastMinutes=0;
       p.age++;p.fatigue=0;p.morale=ri(55,90);p.injured=false;
       ensurePlayerBehavior(p);p.seasonAppearances=0;p.seasonStarts=0;p.seasonMinutes=0;p.unhappyMonths=Math.max(0,p.unhappyMonths-1);p.requestRecoveryMonths=0;
       p.value=Math.round(Math.pow(Math.max(p.ovr-45,3),2.35)*1300*(p.age<24?1.5:p.age<29?1:0.35));
@@ -3266,6 +3334,10 @@ function scrHub(){
       (canAdvance?'<button class="btn" onclick="newSeason()">Nova temporada →</button>':'')+'</div>';
   })();
   const tasks=[];
+  if(nm){
+    const starters=pickLineup(me,me.formation);
+    if(starters.some(x=>x.player.fatigue>60))tasks.push({label:'Revisar titulares',detail:rotationAdvice(me,starters),target:'squad'});
+  }
   if((S.incomingOffers||[]).length)tasks.push({label:S.incomingOffers.length+' proposta(s) para responder',detail:'Há decisões pendentes no mercado',target:'transfers'});
   if(S.youthAcademy&&S.youthAcademy.status==='revealed')tasks.push({label:'Decidir sobre '+esc(S.youthAcademy.prospect?.name||'jovem da base'),detail:'Promover ou dispensar o atleta',target:'academy'});
   else if(S.youthAcademy&&S.youthAcademy.status==='available')tasks.push({label:'Observar promessa da base',detail:'Uma nova descoberta está disponível',target:'academy'});
@@ -3314,6 +3386,14 @@ function scrSquad(){
       <div><div class="kicker">PRÓXIMO JOGO</div><h3 style="margin:4px 0 0">Escalação sugerida</h3></div>
       <span class="st" style="padding:7px 10px;border-radius:10px">Escalação e sugestão</span>
     </div>
+    <label for="lineupPlan">Estratégia de escalação</label>
+    <select id="lineupPlan" style="width:100%;min-height:44px;font-size:16px" onchange="setLineupPlan(this.value)">
+      ${Object.entries(LINEUP_PLANS).map(([key,plan])=>`<option value="${key}" ${lineupPlan(me)===key?'selected':''}>${plan.name}</option>`).join('')}
+    </select>
+    <p class="hint">${LINEUP_PLANS[lineupPlan(me)].description}</p>
+    <p class="hint"><b>Comissão técnica</b> · ${rotationAdvice(me,activeLineup)}</p>
+    ${savedFormationMatches?`<p class="hint">O XI salvo tem prioridade. A sugestão troca ${suggested.filter(x=>!activeLineup.some(a=>a.id===x.id)).length} atleta(s).</p>
+    <details><summary>Ver sugestão antes de aplicar</summary>${suggested.map(x=>esc(x.player.name)).join(' · ')}</details>`:''}
     <p class="hint">Formação ${esc(formation)}. A sugestão considera posição, overall, moral, forma, desgaste e lesões. Jogadores lesionados não entram.</p>
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0">
       <span class="st" style="padding:7px 10px;border-radius:10px">✅ ${suggested.length}/11 aptos selecionados</span>
@@ -3341,7 +3421,7 @@ function scrSquad(){
     ${sq.map(p=>`<div class="p">
       <div class="pos ${p.pos}">${p.pos}</div>
       <div class="inf">
-        <div class="pn">${esc(p.name)} ${p.injured?'🚑':''}</div>
+        <div class="pn">${esc(p.name)} ${p.injured?'🚑':''} ${p.injured&&Number.isFinite(p.fitOnDay)&&S.agenda?'Retorno em '+agendaDate({day:p.fitOnDay}).toLocaleDateString('pt-BR'):''}</div>
         <div class="ps">${p.age}a · ${fmtM(p.value)} · ${fmtCash(p.wage)}/mês · moral ${p.morale}</div>
         <div class="ps">${esc(p.personality?.label||'Perfil indefinido')} · ${p.playingTimeStatus||'Rotação'} · ${p.seasonAppearances||0} jogos/${p.seasonMinutes||0} min${p.transferRequest?' · ⚠️ Pediu para sair':''}</div>
         <div class="bar"><i style="width:${p.fatigue}%;background:${p.fatigue>60?'#ff7b7b':'#4d8dff'}"></i></div>

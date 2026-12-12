@@ -6,8 +6,8 @@ O jogo deve permitir avançar rapidamente na carreira e oferecer gestão detalha
 
 - [x] Reunir escalação, interface mobile e duelo tático na branch do PR #16.
 - [x] Especificar o calendário no PR #17 e implementar no #18 as 72 datas com intervalo mínimo de três dias e seis rodadas extras de meio de semana.
-- [ ] Consolidar a sequência numa entrega para main. Implementar Força máxima, Equilibrada, Rotação e Desenvolvimento. Usar Equilibrada por padrão, respeitar o XI salvo e cobrir indisponibilidades.
-- [ ] Considerar entrosamento, importância, desgaste e posição. Exibir orientação da comissão, recuperação individual e lesões por sobrecarga.
+- [x] Consolidar a sequência numa entrega para main. Implementar Força máxima, Equilibrada, Rotação e Desenvolvimento. Usar Equilibrada por padrão, respeitar o XI salvo e cobrir indisponibilidades.
+- [x] Considerar entrosamento, importância, desgaste e posição. Exibir orientação da comissão, recuperação individual e lesões por sobrecarga.
 - [ ] Validar partidas rápidas e ao vivo, temporadas A/B, folgas, rotação, saves legados, backup, retomada, layout mobile e desktop. Conferir Safari no iPhone XR físico e o Quality Gate da integração antes de fechar a versão.
 
 ## Próximas entregas aprovadas
