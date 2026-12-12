@@ -15,6 +15,8 @@ const loadGame=new Function('Math','document','window','localStorage',code+`
 const game=loadGame(math,{querySelector:()=>null,getElementById:()=>null},{scrollTo(){}},{setItem(){}});
 game.newGame(0,'A','Balance');
 const state=game.state();
+// The paired experiment supplies its own single league fixture.
+delete state.agenda;
 const template=structuredClone(state.clubs[state.clubId]);
 const matrix={};
 function makeClub(id,rating,style){

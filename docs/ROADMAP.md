@@ -14,7 +14,7 @@ Carreira brasileira de futebol com motor sistêmico e interface casual. Profundi
 | Navegação em cinco áreas e sistema visual | Integrados na main | Revisão visual e funcional por uso real |
 | Escalação inteligente | PRs #12, #14 e #15 reunidos localmente | Quality Gate da integração e teste físico |
 | Compatibilidade iPhone XR | HTML mobile aprimorado | Validar Safari real, save e toque |
-| Calendário unificado | Proposta documentada | Revisar as [regras de datas, descanso e conflitos](CALENDARIO.md) |
+| Calendário unificado | Implementação em validação | Validar rotação no [calendário compacto](CALENDARIO.md) |
 
 ## Prioridade imediata
 1. Testar no iPhone XR o HTML atual, sem adicionar novos sistemas.
@@ -25,15 +25,15 @@ Carreira brasileira de futebol com motor sistêmico e interface casual. Profundi
 
 ## Próximas fases, depois da estabilização
 - Auditar Central e Elenco: botões, feedback, lesões, rotação, save/load e erros de estado.
-- Implementar o calendário de liga e copas após revisar a [especificação](CALENDARIO.md).
+- Avaliar congestionamento e rotação nas sequências de três e quatro dias.
 - Avaliar Série C/D, estaduais e formato da Libertadores como decisões de produto separadas.
 - Evoluir base de jovens e balanceamento com métricas.
 - Modularizar aos poucos, sem reescrita total.
 
 ## Restrições
-Não implementar agora Série C/D, estaduais completos, suspensão acumulada ou novos sistemas de calendário. Não aposentar jogadores nem reduzir atributos por idade. Não reduzir cobertura de teste para conseguir CI verde. Atualizar HTML e fonte em conjunto; manter saves legados.
+Não implementar agora Série C/D, estaduais completos, suspensão acumulada ou adiamentos dinâmicos. Não aposentar jogadores nem reduzir atributos por idade. Não reduzir cobertura de teste para conseguir CI verde. Atualizar HTML e fonte em conjunto; manter saves legados.
 
 
 ## Em revisão · 11/12/2026
 
-Calibração do motor na carreira, com matriz 5×5 e controle independente de reação tática. Antes do aceite da interface, conferir posse, pausa, horário das trocas e leitura do campo no Safari do iPhone XR. O calendário unificado segue como entrega separada.
+Calibração do motor na carreira, com matriz 5×5 e controle independente de reação tática. Antes do aceite da interface, conferir posse, pausa, horário das trocas e leitura do campo no Safari do iPhone XR. A agenda compacta está em validação.

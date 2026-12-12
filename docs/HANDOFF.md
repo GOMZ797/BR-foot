@@ -27,7 +27,7 @@ A revisão mobile considerou:
 
 Confirmar o Quality Gate da integração no GitHub. Em um iPhone XR físico, verificar início de carreira, escalação, partida ao vivo e retomada do save após fechar e reabrir o Safari. Para distribuir o HTML, usar uma origem de acesso autorizada e estável. Exportar backup JSON antes de trocar de origem.
 
-A [proposta de calendário unificado](CALENDARIO.md) define janelas, descanso, avanço e migração. A implementação começa pelo motor de datas e pelos testes de conflitos após revisão das regras. Série C/D, estaduais e mudanças de formato das copas seguem como decisões separadas.
+A branch `feature/agenda-compacta` implementa o [calendário unificado](CALENDARIO.md) com seis rodadas de liga às quartas. O teste `node tests/calendar.js` cobre temporadas A/B, descanso, retomada e virada de save legado. O Chromium passou em 168 verificações. Avaliar a rotação em carreiras prolongadas e definir o tratamento de adiamentos. Série C/D, estaduais e mudanças de formato das copas seguem como decisões separadas.
 
 ## Calibração do duelo tático · 11/12/2026
 

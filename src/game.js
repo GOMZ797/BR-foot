@@ -325,7 +325,7 @@ function newGame(clubIdx,division='A',managerName=''){
   S={v:15,clubId:division+clubIdx,managerName:String(managerName||'Treinador').trim().slice(0,28)||'Treinador',season:2026,roundA:0,roundB:0,clubs,
     fixturesA:makeFixtures(aIds),fixturesB:makeFixtures(bIds),
     news:[{t:'Bem-vindo!',m:'Objetivo: terminar entre os 6 primeiros.'}],
-    day:new Date(2026,3,5).getTime(),lastMatch:null,
+    day:openingDay(2026),lastMatch:null,
     boardConfidence:65,objPosition:6,
     transferWindow:null,transferTargets:[],incomingOffers:[],aiTransferHistory:[],marketLastWindow:null,freeAgents:[],playerRequests:[],
     copaBrasil:null,libertadores:null,regionais:null,regionalHistory:[],youthAcademy:null,fired:false,scenarioState:{seed:((Date.now()>>>0)^((division+clubIdx).length*2654435761))>>>0,history:[],lastById:{},processedMonths:[]}};
@@ -336,6 +336,7 @@ function newGame(clubIdx,division='A',managerName=''){
   initializeFinancialWorld();
   startRegionais();
   ensureYouthAcademy();
+  startAgenda();
   UI.comp=division;UI.screen='hub';save();render();
 }
 function makeFixtures(ids){
@@ -406,7 +407,8 @@ function migrateSaveData(d){
   pid=max+1;
   return S;
 }
-const save=()=>{try{if(!S)return false;localStorage.setItem(KEY,JSON.stringify(S));SAVE_WARNING='';return true;}catch(e){SAVE_WARNING='O Safari não conseguiu salvar automaticamente esta carreira. Exporte um backup JSON antes de fechar a página.';return false;}};
+let agendaBusy=false;
+const save=()=>{if(agendaBusy)return false;try{if(!S)return false;localStorage.setItem(KEY,JSON.stringify(S));SAVE_WARNING='';return true;}catch(e){SAVE_WARNING='O Safari não conseguiu salvar automaticamente esta carreira. Exporte um backup JSON antes de fechar a página.';return false;}};
 const load=()=>{
   let raw=null;
   try{
@@ -774,9 +776,18 @@ const isDerby=(hId,aId)=>DERBIES.some(([x,y])=>{
 });
 
 /* ================= MOTOR RÁPIDO (IA vs IA) ================= */
-function recoverClubForMatch(club){
-  // Uma semana de descanso reduz o desgaste antes da próxima partida.
-  club.squad.forEach(p=>p.fatigue=clamp((Number(p.fatigue)||0)-20,0,100));
+function recoveryPoints(days){
+  return Math.floor(20*clamp(days,0,7)/7);
+}
+function recoverClubForMatch(club,day){
+  const previous=club.lastMatchDay;
+  const days=day==null||previous==null?7:clamp(day-previous,0,7);
+  const recovery=recoveryPoints(days);
+  if(day!=null){
+    if(previous===day)return;
+    club.lastMatchDay=day;
+  }
+  club.squad.forEach(p=>p.fatigue=clamp((Number(p.fatigue)||0)-recovery,0,100));
 }
 function recordClubMatchParticipation(club,lineup){
   (lineup||pickLineup(club,club.formation||'4-3-3')).forEach(x=>recordPlayerAppearance(x.player,90,true));
@@ -816,9 +827,9 @@ function matchMinute(home,away,minute){
   const goal=on&&Math.random()<clamp(0.30*Math.pow(ratio,1.25),0.07,0.60);
   return {side,shot,on,goal};
 }
-function simulateMatch(h,a){
+function simulateMatch(h,a,day){
   const H=S.clubs[h],A=S.clubs[a];
-  recoverClubForMatch(H);recoverClubForMatch(A);
+  recoverClubForMatch(H,day);recoverClubForMatch(A,day);
   const hParticipants=pickLineup(H,H.formation||'4-3-3'),aParticipants=pickLineup(A,A.formation||'4-3-3');
   const rh=lineupStrength(hParticipants,lineupContinuity(H,hParticipants));
   const ra=lineupStrength(aParticipants,lineupContinuity(A,aParticipants));
@@ -1031,7 +1042,9 @@ function doMatch(){
   if(!nm) return;
   const homeClub=S.clubs[nm.h];
   const awayClub=S.clubs[nm.a];
-  recoverClubForMatch(homeClub);recoverClubForMatch(awayClub);
+  const day=S.agenda?SEASON_SLOTS[S.agenda.index].day:undefined;
+  recoverClubForMatch(homeClub,day);
+  recoverClubForMatch(awayClub,day);
   LV={
     h:nm.h,a:nm.a,gh:0,ga:0,log:[],curMin:0,lastSimMin:0,halftime:false,secondHalf:false,finished:false,
     stoppage:2+ri(0,3),
@@ -1579,10 +1592,12 @@ function finishLive(){
       shH:LV.hShots,shA:LV.aShots,soH:LV.hOnTarget,soA:LV.aOnTarget,
       ycH:LV.hYellow,ycA:LV.aYellow}};
   const R=nm.r;
-  S.fixturesA.filter(m=>m.r===R&&!m.played).forEach(m=>{
-    const r=simulateMatch(m.h,m.a);m.gh=r.gh;m.ga=r.ga;m.played=true;});
-  S.fixturesB.filter(m=>m.r===R&&!m.played).forEach(m=>{
-    const r=simulateMatch(m.h,m.a);m.gh=r.gh;m.ga=r.ga;m.played=true;});
+  if(!S.agenda){
+    S.fixturesA.filter(m=>m.r===R&&!m.played).forEach(m=>{
+      const r=simulateMatch(m.h,m.a);m.gh=r.gh;m.ga=r.ga;m.played=true;});
+    S.fixturesB.filter(m=>m.r===R&&!m.played).forEach(m=>{
+      const r=simulateMatch(m.h,m.a);m.gh=r.gh;m.ga=r.ga;m.played=true;});
+  }
   const userSide=LV.h===S.clubId?'h':'a';
   const me=S.clubs[S.clubId];
   me.formation=LV[userSide+'Formation'];
@@ -1592,15 +1607,19 @@ function finishLive(){
   me.morale=clamp(me.morale+(gf>gc?6:gf<gc?-6:1),20,99);
   LV.hLineup.forEach(x=>x.player.fatigue=clamp(x.player.fatigue+ri(0,8),0,100));
   LV.aLineup.forEach(x=>x.player.fatigue=clamp(x.player.fatigue+ri(0,8),0,100));
-  S.day+=7*86400000;processMonthlyFinances(S.day);
-  if(me.div==='B')S.roundB=R+1;else S.roundA=R+1;
-  const playedRound=me.div==='B'?S.roundB:S.roundA;
-  updateBoardAfter(S.lastMatch);
-  if(playedRound===10&&!S.transferWindow)openTransferWindow('mid');
-  if(playedRound===35&&S.transferWindow!=='end')openTransferWindow('end');
-  if((me.div==='B'?S.roundB:S.roundA)>=38) S.transferWindow=null;
+  const slot=S.agenda&&SEASON_SLOTS[S.agenda.index];
+  if(slot)advanceAgenda(S.agenda.index+1);
+  else{
+    S.day+=7*86400000;processMonthlyFinances(S.day);
+    if(me.div==='B')S.roundB=R+1;else S.roundA=R+1;
+    const playedRound=me.div==='B'?S.roundB:S.roundA;
+    updateBoardAfter(S.lastMatch);
+    if(playedRound===10&&!S.transferWindow)openTransferWindow('mid');
+    if(playedRound===35&&S.transferWindow!=='end')openTransferWindow('end');
+    if((me.div==='B'?S.roundB:S.roundA)>=38) S.transferWindow=null;
+  }
   const diff=gf-gc;
-  addNews({t:`Rodada ${R+1}: ${S.clubs[nm.h].name} ${LV.gh}-${LV.ga} ${S.clubs[nm.a].name}`,
+  addNews({t:`${slot?agendaLabel(slot):"Rodada "+(R+1)}: ${S.clubs[nm.h].name} ${LV.gh}-${LV.ga} ${S.clubs[nm.a].name}`,
     m:diff>0?'Vitória importante!':diff<0?'Derrota. A pressão aumenta.':'Empate.'});
   save();
   LV=null;SUB_STATE=null;
@@ -1961,8 +1980,9 @@ function scrCopaBrasil(){
     <div class="st"><span>Seu clube</span><b>${cup.userEliminated?'Eliminado':cup.entrants.includes(S.clubId)?'Na disputa':'Não inscrito'}</b></div>
   </div>
   <div class="card"><h3>Confrontos · ${copaStageName(cup.stage)}</h3>${rows||'<p class="hint">Sorteio da próxima fase pendente.</p>'}</div>
+  ${S.agenda?`<button class="btn" onclick="go('hub')">Próximo compromisso</button>`:`
   <button class="btn" style="background:#c8a000;color:#111" onclick="simulateCopaBrasilRound();render()">⏭ Simular esta fase</button>
-  <button class="btn ghost" onclick="simulateFullCopaBrasil();render()">⏩ Simular Copa inteira</button>
+  <button class="btn ghost" onclick="simulateFullCopaBrasil();render()">⏩ Simular Copa inteira</button>`}
   <button class="btn ghost" onclick="go('hub')">Voltar ao clube</button>`;
 }
 
@@ -2004,6 +2024,10 @@ function archiveRegionalSeason(regional){
  return true;
 }
 function simulateFullRegionais(){
+ if(S.agenda&&!agendaBusy&&S.agenda.index<18){
+   advanceAgenda(18);
+   return S.regionais;
+ }
  const regional=startRegionais();if(!regional)return null;
  if(regional.status==="finished"){archiveRegionalSeason(regional);return regional;}
  for(const tournament of regional.tournaments){
@@ -2290,7 +2314,184 @@ function standings(comp){
   });
   return Object.values(t).sort((x,y)=>y.pts-x.pts||(y.gf-y.ga)-(x.gf-x.ga)||y.gf-x.gf||S.clubs[x.id].name.localeCompare(S.clubs[y.id].name));
 }
-const nextUserMatch=()=>{const fixtures=S.clubs[S.clubId]?.div==='B'?S.fixturesB:S.fixturesA;return fixtures.find(m=>!m.played&&(m.h===S.clubId||m.a===S.clubId))||null;};
+// Offsets are civil days from the first Sunday of January.
+function seasonSlots(){
+  const slots=[];
+  const twiceWeekly=i=>7*Math.floor(i/2)+(i%2)*3;
+  for(let i=0;i<18;i++)slots.push({kind:'regional',round:i+1,day:twiceWeekly(i)});
+  let day=63;
+  const cupWeeks=[5,11,17,23,29,35];
+  const shortWeeks=[3,9,15,21,27,33];
+  for(let round=1;round<=38;round++){
+    slots.push({kind:'league',round,day});
+    if(cupWeeks.includes(round))slots.push({kind:'cup',round:cupWeeks.indexOf(round)+1,day:day+3});
+    day+=shortWeeks.includes(round)?3:shortWeeks.includes(round-1)?4:7;
+  }
+  const last=slots.at(-1).day;
+  for(let i=1;i<=10;i++)slots.push({kind:'lib',round:i,day:last+twiceWeekly(i)});
+  return slots;
+}
+const SEASON_SLOTS=seasonSlots();
+function openingDay(year){
+  const first=new Date(year,0,1,12);
+  return new Date(year,0,1+(7-first.getDay())%7,12).getTime();
+}
+function agendaDate(slot){
+  const date=new Date(S.agenda.start);
+  date.setDate(date.getDate()+slot.day);
+  return date;
+}
+function agendaLabel(slot){
+  const r=slot.round;
+  if(slot.kind==='league')return 'Série '+S.clubs[S.clubId].div+' · Rodada '+r;
+  if(slot.kind==='regional')return 'Regional · '+(r===18?'Final':'Rodada '+r);
+  if(slot.kind==='cup')return 'Copa do Brasil · '+copaStageName(['preliminary','R32','R16','QF','SF','F'][r-1]);
+  return 'Libertadores · '+(r<=6?'Grupos '+r:['Oitavas','Quartas','Semifinal','Final'][r-7]);
+}
+function agendaCaption(slot){
+  return agendaDate(slot).toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit'})+' · '+agendaLabel(slot);
+}
+function dayFixtures(slot){
+  const r=slot.round;
+  if(slot.kind==='league')return [...S.fixturesA,...S.fixturesB].filter(m=>m.r===r-1);
+  if(slot.kind==='regional')return S.regionais.tournaments.flatMap(t=>r===18?[t.final]:t.fixtures.filter(m=>m.round===r));
+  if(slot.kind==='cup')return S.copaBrasil.fixtures;
+  if(r>6)return S.libertadores.knockout;
+  return S.libertadores.groups.flatMap(g=>g.matches.filter(m=>m.r===r-1));
+}
+const involvesManager=m=>m.h===S.clubId||m.a===S.clubId;
+function prepareDate(slot){
+  S.day=agendaDate(slot).getTime();
+  processMonthlyFinances(S.day);
+  if(slot.kind==='cup')startCopaBrasil();
+  if(slot.kind==='lib'&&slot.round===1){
+    startLibertadores();
+    for(const group of S.libertadores.groups)group.matches=makeFixtures(group.teams);
+  }
+  if(slot.kind==='regional'&&slot.round===18){
+    for(const t of S.regionais.tournaments){
+      t.table=regionalStandings(t);
+      t.final={h:t.table[0].id,a:t.table[1].id,played:false,pensH:null,pensA:null};
+    }
+  }
+  // The squad screen and the match engine use the same pre-match condition.
+  const previous=S.clubs[S.clubId].lastMatchDay;
+  S.agenda.interval=previous==null?null:slot.day-previous;
+  for(const match of dayFixtures(slot)){
+    if(match.played)continue;
+    recoverClubForMatch(S.clubs[match.h],slot.day);
+    recoverClubForMatch(S.clubs[match.a],slot.day);
+  }
+}
+function completeDate(slot){
+  const matches=dayFixtures(slot);
+  const knockout=slot.kind==='cup'||(slot.kind==='lib'&&slot.round>6)||(slot.kind==='regional'&&slot.round===18);
+  for(const m of matches){
+    if(!m.played){
+      const result=simulateMatch(m.h,m.a,slot.day);
+      Object.assign(m,{gh:result.gh,ga:result.ga,played:true});
+      if(involvesManager(m))S.lastMatch=result;
+    }
+    if(knockout)resolveLibertadoresMatchWinner(m);
+    if(involvesManager(m)){
+      S.agenda.results.push({...m,index:S.agenda.index});
+      if(m.pensH!=null)Object.assign(S.lastMatch,{pensH:m.pensH,pensA:m.pensA});
+      if(slot.kind==='league')updateBoardAfter(m);
+    }
+  }
+  if(slot.kind==='league'){
+    S.roundA=S.roundB=slot.round;
+    if(slot.round===10)openTransferWindow('mid');
+    if(slot.round===35)openTransferWindow('end');
+    if(slot.round===38)S.transferWindow=null;
+  }
+  if(slot.kind==='regional'&&slot.round===18)simulateFullRegionais();
+  if(slot.kind==='cup')advanceCopaBrasil();
+  if(slot.kind==='lib'){
+    if(slot.round===6)advanceLibKnockout();
+    if(slot.round>6)playLibKnockoutRound();
+  }
+  S.agenda.index++;
+}
+function advanceAgenda(stopIndex){
+  // Keep intermediate draws and phase transitions out of persistent storage.
+  agendaBusy=true;
+  try{
+    while(!S.fired&&S.agenda.index<SEASON_SLOTS.length){
+      const slot=SEASON_SLOTS[S.agenda.index];
+      if(S.agenda.prepared!==S.agenda.index){
+        prepareDate(slot);
+        S.agenda.prepared=S.agenda.index;
+      }
+      if(S.agenda.index>=stopIndex&&dayFixtures(slot).some(m=>!m.played&&involvesManager(m)))break;
+      completeDate(slot);
+    }
+  }finally{
+    agendaBusy=false;
+  }
+}
+function startAgenda(){
+  S.agenda={start:openingDay(S.season),index:0,results:[]};
+  advanceAgenda(0);
+}
+function simulateDate(){
+  advanceAgenda(S.agenda.index+1);
+  save();
+  render();
+}
+function agendaRows(limit){
+  const rows=[];
+  const me=S.clubId;
+  const cupRound=(S.copaBrasil?.rounds.length??0)+1;
+  for(const [index,slot] of SEASON_SLOTS.entries()){
+    if(index<S.agenda.index)continue;
+    let match;
+    if(slot.kind==='league'||slot.kind==='regional'||index===S.agenda.index){
+      match=dayFixtures(slot).find(m=>m&&involvesManager(m));
+      if(!match&&(slot.kind==='league'||slot.kind==='regional'&&slot.round<18))continue;
+    }
+    if(slot.kind==='cup'&&S.copaBrasil?.userEliminated)continue;
+    if(slot.kind==='cup'&&S.copaBrasil&&slot.round===cupRound){
+      match=S.copaBrasil.fixtures.find(involvesManager);
+    }
+    if(slot.kind==='cup'&&slot.round===1&&S.copaBrasil?.byeTeams.includes(me))continue;
+    if(slot.kind==='lib'&&S.clubs[me].div!=='A')continue;
+    if(slot.kind==='lib'&&S.libertadores){
+      if(slot.round<=6)match=dayFixtures(slot).find(involvesManager);
+      if(S.libertadores.stage==='knockout'&&!S.libertadores.knockout.some(involvesManager))continue;
+      if(S.libertadores.stage==='groups'&&!S.libertadores.groups.some(g=>g.teams.includes(me)))continue;
+    }
+    rows.push({index,match});
+    if(rows.length===limit)break;
+  }
+  return rows;
+}
+function agendaList(limit=Infinity){
+  const rows=agendaRows(limit);
+  if(limit===Infinity)for(const m of S.agenda.results)rows.push({index:m.index,match:m});
+  return rows.map(({index,match})=>{
+    const slot=SEASON_SLOTS[index];
+    let opponent='Depende da classificação ou do sorteio',score='';
+    if(match){
+      const home=match.h===S.clubId;
+      opponent=(home?'Casa · ':'Fora · ')+esc(S.clubs[home?match.a:match.h].name);
+      if(match.played){
+        score=match.gh+' × '+match.ga;
+        if(match.pensH!=null)score+=' (pên. '+match.pensH+' × '+match.pensA+')';
+        opponent=esc(S.clubs[match.h].name)+' × '+esc(S.clubs[match.a].name);
+      }
+    }
+    return '<div class="p"><div class="inf"><div class="ps">'+agendaCaption(slot)+'</div><div class="pn">'+opponent+'</div></div><b>'+score+'</b></div>';
+  }).join('')||'<p class="hint">Temporada encerrada.</p>';
+}
+
+const nextUserMatch=()=>{
+  if(S.agenda){
+    const slot=SEASON_SLOTS[S.agenda.index];
+    return slot?dayFixtures(slot).find(m=>!m.played&&involvesManager(m)):null;
+  }
+  const fixtures=S.clubs[S.clubId]?.div==='B'?S.fixturesB:S.fixturesA;return fixtures.find(m=>!m.played&&(m.h===S.clubId||m.a===S.clubId))||null;
+};
 
 /* ================= HELPERS ================= */
 function badge(id,sm,lg){const c=S.clubs[id];
@@ -2302,6 +2503,14 @@ const dateStr=()=>new Date(S.day).toLocaleDateString('pt-BR',{day:'2-digit',mont
 /* ================= SIMULAR TEMPORADA ================= */
 function simulateSeason(){
   if(!S) return;
+  if(S.agenda){
+    if(!confirm('Simular o restante da temporada, incluindo as copas?'))return;
+    advanceAgenda(SEASON_SLOTS.length);
+    save();
+    UI.screen='hub';
+    render();
+    return;
+  }
   if(!confirm(`Simular toda a ${S.clubs[S.clubId].div==='B'?'Série B':'Série A'}?`)) return;
   let safety=0;
   while(nextUserMatch()&&safety<50){
@@ -2544,8 +2753,12 @@ function finishSeasonCompetitionsForRollover(){
 function newSeason(){
   if(!S)return;
   finishSeasonCompetitionsForRollover();
-  // Recesso entre temporadas: salários, operação e empréstimos continuam correndo.
-  S.day+=100*86400000;
+  // Saves antigos podem já ter ultrapassado a abertura de janeiro.
+  const nextOpening=openingDay(S.season+1);
+  const useAgenda=S.day<nextOpening;
+  S.day=useAgenda?nextOpening:S.day+100*86400000;
+  delete S.agenda;
+  for(const club of Object.values(S.clubs))delete club.lastMatchDay;
   processMonthlyFinances(S.day);
   // Contratos são encerrados antes do envelhecimento e da recomposição dos elencos.
   processContractYear();
@@ -2596,6 +2809,7 @@ function newSeason(){
   }
   S.fixturesA=makeFixtures(aIds);S.fixturesB=makeFixtures(bIds);
   startRegionais();
+  if(useAgenda)startAgenda();
   addNews({t:`Temporada ${S.season} começou`,m:'Nova chance.'});
   save();UI.screen='hub';render();
 }
@@ -2706,14 +2920,19 @@ function scrHub(){
   const me=S.clubs[S.clubId],nm=nextUserMatch(),st=standings(me.div);
   const pos=Math.max(1,st.findIndex(x=>x.id===me.id)+1);
   const projection=financeProjection(me),conf=Number(S.boardConfidence)||0;
+  const slot=S.agenda&&SEASON_SLOTS[S.agenda.index];
+  const interval=slot&&S.agenda.interval;
+  const caption=slot?agendaCaption(slot):'Próximo compromisso · Rodada '+(nm?.r+1);
   const matchCard=nm?(()=>{
     const home=nm.h===me.id,opp=S.clubs[home?nm.a:nm.h];
-    return '<div class="match-hero"><div class="match-tag">Próximo compromisso · Rodada '+(nm.r+1)+'</div>'+
+    return '<div class="match-hero"><div class="match-tag">'+caption+'</div>'+
+      (interval?'<p class="hint">'+interval+' dias desde o último jogo · Recuperação de até '+recoveryPoints(interval)+' pontos</p>':'')+
       '<div class="match-teams"><div class="match-team">'+badge(me.id,false,true)+'<div class="teamname">'+esc(me.name)+'</div></div>'+
       '<div class="versus">'+(home?'CASA':'FORA')+'<br><span style="font-size:17px;color:#fff">×</span></div>'+
       '<div class="match-team">'+badge(opp.id,false,true)+'<div class="teamname">'+esc(opp.name)+'</div></div></div>'+
       '<div style="display:flex;gap:8px"><button class="btn green" style="margin:0;flex:1" onclick="doMatch()">▶ Preparar e jogar</button>'+
-      '<button class="btn ghost" style="margin:0;width:auto;padding:12px" onclick="go(\'tactics\')">⚙️</button></div></div>';
+      '<button class="btn ghost" style="margin:0;width:auto;padding:12px" onclick="go(\'tactics\')">⚙️</button></div>'+
+      (slot?'<button class="btn ghost" onclick="simulateDate()">Simular partida</button>':'')+'</div>';
   })():(()=>{
     const hasLib=!!S.libertadores;
     const canStartLib=me.div==='A'&&pos<=16&&!hasLib;
@@ -2734,7 +2953,7 @@ function scrHub(){
   const taskHtml=tasks.length?tasks.slice(0,4).map(t=>'<div class="p"><div class="inf"><div class="pn">'+t.label+'</div><div class="ps">'+t.detail+'</div></div><button class="btn sm2 ghost" style="margin:0;width:auto" onclick="go(\''+t.target+'\')">Abrir</button></div>').join(''):'<p class="hint">Nenhuma pendência urgente. Foque no próximo compromisso.</p>';
   const leagueFixtures=me.div==='B'?S.fixturesB:S.fixturesA;
   const nextFixtures=leagueFixtures.filter(m=>!m.played&&(m.h===me.id||m.a===me.id)).slice(0,3);
-  const upcoming=nextFixtures.length?nextFixtures.map((m,i)=>{const home=m.h===me.id,opp=S.clubs[home?m.a:m.h];return '<div class="p"><div style="width:26px;color:#7e92aa;font-size:10px;font-weight:900">'+(m.r+1)+'ª</div>'+badge(opp.id,true)+'<div class="inf"><div class="pn">'+(home?'vs':'@')+' '+esc(opp.name)+'</div><div class="ps">'+(home?'Em casa':'Fora de casa')+'</div></div><div class="ps">'+(i===0?'PRÓXIMO':'AGENDADO')+'</div></div>';}).join(''):'<p class="hint">Sem partidas restantes na liga.</p>';
+  const upcoming=S.agenda?agendaList(3):nextFixtures.length?nextFixtures.map((m,i)=>{const home=m.h===me.id,opp=S.clubs[home?m.a:m.h];return '<div class="p"><div style="width:26px;color:#7e92aa;font-size:10px;font-weight:900">'+(m.r+1)+'ª</div>'+badge(opp.id,true)+'<div class="inf"><div class="pn">'+(home?'vs':'@')+' '+esc(opp.name)+'</div><div class="ps">'+(home?'Em casa':'Fora de casa')+'</div></div><div class="ps">'+(i===0?'PRÓXIMO':'AGENDADO')+'</div></div>';}).join(''):'<p class="hint">Sem partidas restantes na liga.</p>';
   return '<div class="hero-club"><div class="hero-row">'+badge(me.id,false,true)+'<div style="flex:1;min-width:0"><div class="club-name">'+esc(me.name)+'</div>'+
     '<div class="club-meta">'+(me.div==='A'?'Série A':'Série B')+' · Temporada '+S.season+' · '+esc(S.managerName||'Treinador')+'</div></div>'+
     '<div class="hero-money"><small>CAIXA</small>'+fmtM(me.money)+'</div></div></div>'+
@@ -2870,6 +3089,7 @@ function scrTable(){
 const setComp=c=>{UI.comp=c;render();};
 
 function scrFixtures(){
+  if(S.agenda)return '<div class="card"><h3>Calendário · '+S.season+'</h3>'+agendaList()+'</div>';
   const me=S.clubs[S.clubId];
   const mine=(me.div==='B'?S.fixturesB:S.fixturesA).filter(m=>m.h===me.id||m.a===me.id);
   const next=nextUserMatch();
@@ -3051,6 +3271,7 @@ function scrLibertadores(){
   if(!S.libertadores) return `<div class="card"><h3>Libertadores</h3>
     <p class="hint">Começa após a Série A. Top 16 se classificam.</p></div>`;
   const lib=S.libertadores;
+  const agendaButton=`<button class="btn" onclick="go('hub')">Próximo compromisso</button>`;
   if(lib.stage==='groups'){
     return `<div class="card" style="border-color:#f2c400">
       <h3><span class="tag-lib">LIBERTADORES</span> Grupos</h3>
@@ -3071,7 +3292,7 @@ function scrLibertadores(){
         </table>
       </div>`;
     }).join('')}
-    ${nextLibMatch()?`<button class="btn" style="background:#c8a000" onclick="playLibUser()">▶ Jogar minha partida</button>`:
+    ${S.agenda?agendaButton:nextLibMatch()?`<button class="btn" style="background:#c8a000" onclick="playLibUser()">▶ Jogar minha partida</button>`:
       `<button class="btn ghost" onclick="playLibGroupRound();render()">⏭ Avançar rodada</button>`}`;
   }
   if(lib.stage==='knockout'){
@@ -3089,7 +3310,7 @@ function scrLibertadores(){
         ${pensLabel?'<div style="margin-top:5px;text-align:right;color:#c7f36b;font-size:10px;font-weight:800">'+pensLabel+'</div>':''}
       </div>`;
     }).join('')}</div>
-    ${nextLibKnockoutMatch()?`<button class="btn" style="background:#c8a000" onclick="playLibUserKnockout()">▶ Jogar</button>`:
+    ${S.agenda?agendaButton:nextLibKnockoutMatch()?`<button class="btn" style="background:#c8a000" onclick="playLibUserKnockout()">▶ Jogar</button>`:
       `<button class="btn ghost" onclick="playLibKnockoutRound();render()">⏭ Avançar</button>`}`;
   }
   return `<div class="card" style="border-color:#f2c400">
@@ -3154,6 +3375,7 @@ function scrMatch(){
       <div class="go">${r.gh} - ${r.ga}</div>
       <div class="tm">${badge(r.a)}<div class="nm">${esc(A.abbr)}</div></div>
     </div>
+    ${r.pensH!=null?`<div class="st">Pênaltis <b>${r.pensH} × ${r.pensA}</b></div>`:''}
     <div class="st"><span>Posse</span><b>${r.stats.posH}% - ${100-r.stats.posH}%</b></div>
     <div class="st"><span>Finalizações</span><b>${r.stats.shH} - ${r.stats.shA}</b></div>
     <div class="st"><span>No alvo</span><b>${r.stats.soH} - ${r.stats.soA}</b></div>

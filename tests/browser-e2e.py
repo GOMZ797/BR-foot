@@ -47,6 +47,12 @@ click('button[onclick="startSetup()"]');ck('setup_step1','PASSO 1 DE 3' in body(
 click('button[onclick="chooseDivision(\'A\')"]');ck('setup_step2','PASSO 2 DE 3' in body() and 'Flamengo' in body(),body()[:150])
 click('[onclick="chooseClub(0)"]');ck('setup_step3','PASSO 3 DE 3' in body(),body()[:120])
 click('button[onclick="beginCareer()"]');time.sleep(.2);ck('career_creation','PAINEL DO CLUBE' in body() and 'Flamengo' in body(),body()[:250]);ck('career_no_error',noerr())
+ck('agenda_opener', 'Regional · Rodada 1' in body(), body()[:250])
+click('button[onclick="simulateDate()"]')
+ck('agenda_short_rest', '3 dias desde o último jogo' in body() and '8 pontos' in body(), body()[:400])
+ev("go('fixtures');void 0")
+ck('agenda_next_match', 'Regional · Rodada 2' in body() and 'Copa do Brasil' in body() and 'Libertadores' in body(), body()[:400])
+ev("go('hub');void 0")
 # Primary navigation groups detailed screens into five casual career areas.
 nav_labels=ev('[...document.querySelectorAll(".nav button")].map(x=>x.innerText.trim())')
 ck('primary_nav_five_areas',len(nav_labels)==5 and any('Início' in x for x in nav_labels) and any('Elenco' in x for x in nav_labels) and any('Competições' in x for x in nav_labels) and any('Mercado' in x for x in nav_labels) and any('Clube' in x for x in nav_labels),nav_labels)
