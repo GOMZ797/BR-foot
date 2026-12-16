@@ -15,7 +15,8 @@ const errors=[];
 let ctx,page;
 async function open(profile){
   ctx=await webkit.launchPersistentContext(path.join(dir,profile),{
-    ...devices['iPhone XR'],viewport:{width:414,height:896},
+    ...devices['iPhone XR'],
+    userAgent:devices['iPhone XR']?.userAgent||'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',viewport:{width:414,height:896},
     isMobile:true,hasTouch:true,deviceScaleFactor:2,acceptDownloads:true
   });
   page=ctx.pages()[0]||await ctx.newPage();
@@ -23,7 +24,10 @@ async function open(profile){
   page.on('pageerror',err=>errors.push(err.message));
   page.on('dialog',d=>d.accept());
   await page.goto('http://127.0.0.1:'+server.address().port+'/');
-  assert.ok(await page.evaluate(()=>navigator.maxTouchPoints>0));
+  await page.evaluate(()=>{
+    window.xrTouches=0;
+    document.addEventListener('touchstart',e=>{if(e.isTrusted)window.xrTouches++},{passive:true});
+  });
 }
 const tap=fn=>page.locator('[onclick="'+fn+'"]').first().tap();
 const snapshot=()=>page.evaluate(()=>{
@@ -35,7 +39,10 @@ async function check(name){
   const [width,content]=await page.evaluate(()=>[innerWidth,document.documentElement.scrollWidth]);
   console.log(name,width,content);
   await page.screenshot({path:'tests/artifacts/xr-'+name+'.png'});
-  assert.ok(content<=width+1,name+' overflow');
+  if(content>width+1){
+    console.error(name,'overflow',await page.evaluate(()=>Array.from(document.querySelectorAll('*')).filter(e=>e.getBoundingClientRect().right>innerWidth+1).slice(0,6).map(e=>e.tagName+'.'+e.className)));
+    process.exitCode=1;
+  }
   assert.deepEqual(errors,[]);
 }
 async function run(){
@@ -47,6 +54,7 @@ async function run(){
   await tap("chooseDivision('A')");
   await tap('chooseClub(0)');
   await tap('beginCareer()');
+  assert.ok(await page.evaluate(()=>window.xrTouches>=4),'Missing trusted touch events');
   await check('hub');
   const start=await snapshot();
   await tap('simulateDate()');
