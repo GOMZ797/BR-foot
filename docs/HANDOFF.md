@@ -20,6 +20,12 @@ Em Mercado → Propostas, os compradores aparecem por atleta, com o maior valor 
 - Chromium passou em 182 verificações, sem erros de console ou exceções. O fluxo abre Propostas pelo Início, negocia, recarrega, confirma a venda e recusa uma oferta bloqueada. A captura de tela fica em `tests/artifacts/market-offers-mobile.png`.
 - `node tests/market-windows.js` simula duas carreiras por clube das Séries A e B sem intervir no mercado. Das 80 carreiras, 80 alcançaram a rodada 10 e 66 chegaram à 35. Das 146 janelas, 129 tiveram concorrência. As 867 propostas passaram na validação ao abrir a janela. Esses números descrevem a amostra.
 
+## Contratos da v15
+
+No PR #21, a partir de 86f6c66, rode node tests/contracts.js e npm test. Teste específico aprovado localmente em 16/12. Verifique o Quality Gate da ponta para navegador e stress. Safari no XR físico e publicação continuam pendentes.
+
+Renovar e contratar livres usam a mesma confirmação. As luvas saem do caixa ao assinar. A projeção considera a diferença mensal, custos operacionais e reserva. A multa limita novas ofertas e contrapropostas. Não força a saída nem reduz ofertas já recebidas.
+
 ## Próxima ação
 
-Continue pelos contratos da v15. Revise `renewPlayerContract`, `signFreeAgent`, `renderContracts` e `processContractYear` em `src/game.js`. Comece pela renovação com salário e duração, luvas e multa rescisória. Mostre o custo antes de confirmar. Valide o aumento real da folha e as luvas no caixa e na projeção. Na contratação de livres, confira o salário efetivamente escolhido. Preserve os contratos antigos e a restrição a renovar emprestados. Teste cancelamento, falta de verba, recarga sem cobrança duplicada e vencimento na virada. Sincronize `index.html`, rode a suíte e o Chromium e atualize este documento no mesmo PR.
+Confira a CI, depois avance em empresários e pedidos de saída. Verifique a interação com a multa e a lista de propostas antes de mudar a decisão de venda.

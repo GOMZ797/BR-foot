@@ -15,7 +15,7 @@ O jogo deve permitir avançar rapidamente na carreira e oferecer gestão detalha
 
 - [x] Receber por empréstimo com divisão salarial, opção de compra e devolução automática.
 - [x] Comparar ofertas pelo mesmo atleta e negociar separadamente. Manter o preço revisado após recarga, validar caixa, folha e limites dos elencos e encerrar as ofertas concorrentes ao vender.
-- [ ] Implementar renovações com luvas e multa rescisória. Conferir o custo real da renovação e da contratação de livres, com recarga e virada anual.
+- [x] Implementar renovações com luvas e multa rescisória. Conferir o custo real da renovação e da contratação de livres, com recarga e virada anual.
 - [ ] Aprofundar empresários, pedidos de saída, valorização e planejamento da IA. Revisar patrocínios e o equilíbrio de receitas e despesas.
 - [ ] Validar a integração da v15 com o Quality Gate completo e confirmar a publicação.
 
