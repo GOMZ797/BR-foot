@@ -29,3 +29,7 @@ Renovar e contratar livres usam a mesma confirmação. As luvas saem do caixa ao
 ## Próxima ação
 
 Confira a CI, depois avance em empresários e pedidos de saída. Verifique a interação com a multa e a lista de propostas antes de mudar a decisão de venda.
+
+## Implantação de teste no XR
+
+PR #21, jogo de 0d2283a. Em ambiente isolado, instale Playwright 1.56.1 e WebKit, rode node tests/webkit-xr.js na raiz e confira as capturas. Teste de toque, rotação, retomada em perfil persistente e importação em outro perfil. Consulte a execução do SHA atual antes de distribuir index.html. WebKit Linux não certifica o Safari físico.
