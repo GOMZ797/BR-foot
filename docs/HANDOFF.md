@@ -1,13 +1,22 @@
-# Retomada do BR Foot
+# BR Foot | Retomada em 17/12/2026
 
-Leia [AGENTS.md](../AGENTS.md) e o [roadmap](ROADMAP.md). O PR #19 registrou a continuidade na main em a3d2d61. A branch feature/v14-gestao-elenco reúne os PRs #16, #17 e #18 por ancestralidade. Confira a integração desta branch antes de iniciar outro PR. Evite reaplicar os PRs #12, #14 e #15, já incluídos no #16.
+**Prioridade de Rodrigo** — abrir o jogo no Safari do iPhone XR. O link anterior era um arquivo local do computador e no celular houve tela branca ou falha. A causa da tela branca no Safari continua sem diagnóstico.
 
-## Estado da v14
+## Comece aqui
 
-O calendário compacto, o duelo tático e as partidas ao vivo usam a seleção por posição, desgaste, entrosamento e importância. No Elenco, a seleção automática oferece quatro estratégias. O XI salvo prevalece enquanto a formação for compatível e os titulares estiverem aptos. Use a ação de voltar à seleção automática para rodar o elenco a cada jogo.
+1. Leia [AGENTS.md](../AGENTS.md) e o [prompt mestre](PROMPT_MESTRE.md). Confira a [main](https://github.com/GOMZ797/BR-foot/commits/main), o [PR #21](https://github.com/GOMZ797/BR-foot/pull/21) e os testes da ponta atual. Se estiver aberto, continue em `feature/v15-emprestimos`. Se integrado, use a main atualizada. Preserve trabalho local. Se fechado sem merge, compare as revisões antes de escolher a base.
+2. A v14 entrou pelo PR #20 em `645fad0`. A v15 em `9045850` já inclui empréstimos, ofertas concorrentes, contrapropostas, contratos, luvas e multas. Não reaplique os PRs antigos. Consulte [regras](../PROJECT_CONTEXT.md) e [roadmap](ROADMAP.md) na branch de trabalho.
+3. **Próxima ação** — consultar o estado do site privado abaixo. Se a ponta mudar, comparar o blob de index.html com o verificado e reconstruir se divergir. Preservar acesso exclusivo do proprietário. Confirmar autorização de publicação antes de disponibilizar uma versão. Entregar apenas a URL HTTPS confirmada.
 
-O Chromium local aprovou 173 verificações. Os testes de calendário e rotação cobrem duas divisões, recuperação, transição de save legado, substituição por lesão e retorno. Verifique o Quality Gate pelo SHA remoto antes de declarar a integração validada.
+## Evidências e limites
 
-## Próxima ação
+- [Quality Gate #76](https://github.com/GOMZ797/BR-foot/actions/runs/49839013926) aprovado em `90458501fe567e554d95525032a98df7c34ef762`. Passaram funcional/simulação, stress, Chromium e WebKit XR. Para reproduzir o último, use Playwright 1.56.1 com WebKit e `node tests/webkit-xr.js`. Confira novamente a CI ao mudar o SHA.
+- HTML local v15 XR com SHA-256 `13cc2c97860a572dc73093afe81970de698cec77e6e0bb3a31cdf99ccd9136bd`. Passaram 100 mil partidas com semente `0xCAFE2026` e 40 restaurações com armazenamento simulado. O HTML preparado para o site e o index.html de `9045850` têm o mesmo blob Git `b95f5fc8daa8c7a2eacce34ce7d7b2126f533307`.
+- Site privado `br-foot-xr`, projeto `appgprj_6b22b3d47064819182cc5d9c8060f93a`. Fonte preparada no repositório do site em `4266e46db734edc1be4e2fa196bafcc01eacd9d2`. Publicação não confirmada. Não dependa de arquivos deste computador.
+- **NÃO EXECUTADO** — validação da URL publicada em Safari físico. Conferir autenticação, menu, toque, rotação, carreira, fechamento e retomada, exportação e importação em perfil limpo. Preservar o save original. Se falhar, localizar a etapa (acesso, entrega do HTML, inicialização ou leitura do save) antes de alterar o motor. Em regressão, restaurar a versão privada anterior se existir ou retirar a versão defeituosa.
 
-Verifique a retomada da carreira após fechar e reabrir o Safari em iPhone XR físico, incluindo exportação e importação de backup. Essa validação continua pendente. Confira a versão declarada e a publicação antes de marcar a v14 como lançada. A primeira entrega da v15 é o empréstimo de jogador com salário compartilhado, opção de compra, retorno no fim da temporada e conciliação das folhas dos dois clubes. Diferencie esse fluxo do crédito bancário existente.
+## Depois do acesso mobile
+
+Próximo tema do produto para avaliação — empresários e pedidos de saída, incluindo interação com multas e ofertas pendentes. Manter as regras dos contratos já implementadas. Para novo escopo, seguir a fase 0 e registrar as decisões de Rodrigo aqui.
+
+Ao encerrar, substitua este resumo. Mantenha uma prioridade, revisão e PR, decisões aprovadas, evidências, limites e próximo passo. Não cole conversas, segredos ou saves.
