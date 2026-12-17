@@ -96,3 +96,30 @@ jobs:
           MATCH_STRESS_SEED=0xCAFE2026 npm run test:match-stress
           MATCH_STRESS_SEED=0xD1CE2026 npm run test:match-stress
           MATRIX_SEED=0x1A0F007 npm run test:combination-matrix
+
+  webkit-xr:
+    name: WebKit iPhone XR and private build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install WebKit
+        run: |
+          npm install --no-save --package-lock=false playwright@1.56.1
+          npx playwright install --with-deps webkit
+      - name: Test mobile recovery
+        run: |
+          npm run check
+          node tests/webkit-xr.js
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: xr-screens
+          path: tests/artifacts/xr-*.png
+      - uses: actions/upload-artifact@v4
+        with:
+          name: br-foot-xr
+          path: index.html
