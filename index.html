@@ -321,6 +321,33 @@ input[type=text],input[type=number],input[type=search],select,textarea{font-size
   .market-bid{grid-template-columns:1fr 300px;align-items:center;column-gap:22px}
   .bid-reason{grid-column:1/-1;grid-row:2}
 }
+/* BR Foot | Central da carreira */
+#app:has(.hero-club),#app:has(.setup-top){--lime:#a4ff53;--cyan:#99dfec;background:radial-gradient(ellipse at 94% 0,#163346 0,transparent 38rem),#090f18}
+#app:has(.hero-club) .hero-club{background:none;border:0;border-radius:0;padding:6px 0 14px;box-shadow:none;border-bottom:1px solid #314252}
+.hero-club .hero-row{gap:9px;flex-wrap:wrap}
+.hero-club .club-name{overflow-wrap:anywhere;font-size:20px}
+.hero-club .club-meta{color:#bacad5;overflow-wrap:anywhere}
+.hero-club+.hub-section-title{margin:16px 0 8px;color:#d7e5ef;font-size:11px}
+#app:has(.hero-club) .match-hero{isolation:isolate;padding:16px;border-radius:12px;border:1px solid #365265;background:linear-gradient(180deg,transparent 34%,#0b1522 87%),radial-gradient(ellipse at 82% 8%,#266375,transparent 65%),#112134}
+#app:has(.hero-club) .match-hero:after{content:"";inset:-30%;opacity:.15;background:repeating-linear-gradient(119deg,transparent 0 42px,#8cf6df 43px 44px,transparent 45px 60px);transform:none;z-index:-1;pointer-events:none}
+.match-hero .match-tag{font-size:12px;color:#d6fcff;letter-spacing:.7px}
+.match-hero .match-teams{margin:20px 0;align-items:flex-start}
+.match-hero .versus{align-self:center;color:#d7e7ee}
+.match-hero .match-team .teamname{white-space:normal;overflow-wrap:anywhere;line-height:1.18;font-size:16px;font-weight:900;letter-spacing:-.4px}
+#app:has(.hero-club) .btn,#app:has(.setup-top) .btn{border-radius:8px;min-height:46px}
+#app .match-hero .btn.green,#app:has(.setup-top) .card .btn:not(.ghost){background:#a4ff53;color:#0b160e;border:0;font-size:16px;font-weight:900;box-shadow:none}
+#app .match-hero .btn.ghost{background:#1a2b3c;border-color:#41576a;color:#ecf6fc}
+#app .hub-metrics{gap:0;margin:12px 0;background:#152131;border-radius:9px;padding:10px 0}
+#app .hub-metrics .metric{border:0;border-radius:0;background:none;padding:0 5px;text-align:center;box-shadow:none}
+#app .hub-metrics .metric+.metric{border-left:1px solid #35465a}
+.hub-metrics .metric b{color:#fff;font-size:22px}
+.hub-metrics .metric span{color:#bdcbd9;font-size:11px}
+#app:has(.hero-club) :is(.card,.action-tile){border-radius:10px;background:#13202e;border-color:#2b3b4e;box-shadow:none}
+#app:has(.hero-club) .nav button.on{color:#a4ff53;box-shadow:inset 0 3px #a4ff53}
+#app:has(.hero-club) .hub-feed p{font-size:13px;color:#b3c4d4}
+#app:has(.hero-club) .hub-feed b{font-size:14px}
+.setup-top:has(.big-heading):not(:has(button)) .big-heading{font-style:italic;font-size:clamp(26px,7vw,48px);letter-spacing:-1.2px}
+@media(max-width:370px){#app .match-hero{padding:12px}.match-hero .match-teams{gap:5px}.match-hero .match-team .teamname{font-size:14px}}
 </style>
 </head>
 <body>
