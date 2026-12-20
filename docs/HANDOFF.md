@@ -1,4 +1,6 @@
-# BR Foot | Retomada em 17/12/2026
+# BR Foot | 20/12/2026
+
+**Lote visual em revisão** — feature/central-xr sobre feature/v15-emprestimos, CSS em 83d67fb. Prioridade atual de Rodrigo: equilíbrio da central inspirado no modo carreira. Conferir contraste, nomes compridos e botões em retrato e paisagem. HTML publicado abaixo ainda é o anterior. Safari físico NÃO EXECUTADO. Reversão: restaurar somente o CSS de index.html de 8d68d1a.
 
 **Prioridade de Rodrigo** — abrir o jogo no Safari do iPhone XR. O link anterior era um arquivo local do computador e no celular houve tela branca ou falha. A causa da tela branca no Safari continua sem diagnóstico.
 
