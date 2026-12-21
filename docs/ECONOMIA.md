@@ -31,4 +31,26 @@ Quatro carreiras novas por versão, 15 temporadas, gerador e relógio fixados. A
 | Participação dos quatro maiores caixas da A no ano 15 | 33,6% | 31,4% |
 | Participação dos quatro maiores caixas da B no ano 15 | 51,4% | 33,0% |
 
-Os resultados incluem o novo caixa inicial. A diferença não pode ser atribuída isoladamente aos custos. O caixa da A ainda cresce. A contagem de sanções pode incluir o mesmo clube em vários anos. O teste registra também meses processados (months), meses com sanção (bans) e compras da IA (deals). No ajuste final foram 830 compras na A e 850 na B. A revisão intermediária b38452d, com fila ordenada apenas por orçamento, registrou 1.613 e 67. Os custos mudaram junto com a fila. Nenhuma sanção ativa nas 28.640 observações mensais finais das duas divisões. A inadimplência forçada continua coberta por tests/finance.js. Repetir com mais sementes antes de recalibrar.
+Os resultados incluem o novo caixa inicial. A diferença não pode ser atribuída isoladamente aos custos. O caixa da A ainda cresce. A contagem de sanções pode incluir o mesmo clube em vários anos. O teste registra também meses processados (months), meses com sanção (bans) e compras da IA (deals). No ajuste final foram 830 compras na A e 850 na B. A revisão intermediária b38452d, com fila ordenada apenas por orçamento, registrou 1.613 e 67. Os custos mudaram junto com a fila. Nenhuma sanção ativa nas 28.640 observações mensais finais das duas divisões. A inadimplência forçada continua coberta por tests/finance.js. A referência anterior registrou 1.631 compras na A e 49 na B nas mesmas quatro sementes.
+
+### Verificação independente da calibração (21/12/2026)
+
+Revisão de jogo `c3d8988`. Quatro sementes adicionais, não utilizadas nos ajustes:
+
+```sh
+for seed in 918234 721245 844209 412364; do node tests/economy.js "$seed" || exit 1; done
+```
+
+| Indicador | Amostra adicional |
+|---|---:|
+| Caixa médio A no ano 15 (R$ mi) | 453,4 |
+| Caixa médio B no ano 15 (R$ mi) | 190,5 |
+| Fechamentos com próximo mês deficitário A (de 1.200) | 81 |
+| Fechamentos com próximo mês deficitário B (de 1.200) | 316 |
+| Compras da IA na A / B | 874 / 806 |
+| Meses com sanção A / B | 0 / 12 |
+| Participação dos quatro maiores caixas na A / B, ano 15 | 31,1% / 30,6% |
+
+Nas duas amostras finais, foram 120 temporadas e 4.800 observações anuais de clubes A/B, com 57.280 observações mensais. Uma sanção estava ativa no fechamento anual da amostra adicional. A redução do déficit não equivale à eliminação do risco financeiro. Ainda faltam carreiras com decisões humanas deliberadamente agressivas e o teste físico no iPhone.
+
+O [Quality Gate da revisão de jogo](https://github.com/GOMZ797/BR-foot/actions/runs/50710129868) concluiu os quatro jobs com sucesso, incluindo Chromium, WebKit com viewport e toque XR, recuperação e testes de stress. O site privado permanece na versão 1. O teste de navegador e a disponibilidade do HTML no artefato não comprovam o acesso ao site publicado.
