@@ -46,8 +46,8 @@ ck('menu_initial','BRASIL MANAGER 26' in body(),body()[:150])
 click('button[onclick="startSetup()"]');ck('setup_step1','PASSO 1 DE 3' in body(),body()[:120])
 click('button[onclick="chooseDivision(\'A\')"]');ck('setup_step2','PASSO 2 DE 3' in body() and 'Flamengo' in body(),body()[:150])
 click('[onclick="chooseClub(0)"]');ck('setup_step3','PASSO 3 DE 3' in body(),body()[:120])
-click('button[onclick="beginCareer()"]');time.sleep(.2);ck('career_creation','PAINEL DO CLUBE' in body() and 'Flamengo' in body(),body()[:250]);ck('career_no_error',noerr())
-ck('agenda_opener', 'Regional · Rodada 1' in body(), body()[:250])
+click('button[onclick="beginCareer()"]');time.sleep(.2);ck('career_creation','PRÓXIMA PARTIDA' in body().upper() and 'Flamengo' in body() and ev("UI.screen==='hub' && !!nextUserMatch()"),body()[:250]);ck('career_no_error',noerr())
+ck('agenda_opener', 'REGIONAL · RODADA 1' in body().upper(), body()[:250])
 click('button[onclick="simulateDate()"]')
 ck('agenda_short_rest', '3 dias desde o último jogo' in body() and '8 pontos' in body(), body()[:400])
 ev("go('fixtures');void 0")
@@ -238,7 +238,7 @@ try:
  export_ok=(obj.get('v')==15 and save_valid is True and obj.get('season')==2026)
  ck('json_export_valid',export_ok,{'len':len(sv),'save_v':obj.get('v'),'season':obj.get('season'),'validSaveData':save_valid,'keys':list(obj.keys())[:12]})
  ev("document.getElementById('loadTxt').value=document.getElementById('saveTxt').value;void 0");click('button[onclick="doLoad()"]')
- ck('json_import_roundtrip','PAINEL DO CLUBE' in body() and noerr(),body()[:100])
+ ck('json_import_roundtrip',ev("[UI.screen,S.clubId,S.season,S.agenda.index,S.clubs[S.clubId].money]")==['hub',obj['clubId'],obj['season'],obj['agenda']['index'],obj['clubs'][obj['clubId']]['money']] and noerr(),body()[:100])
  ev("go('save');document.getElementById('loadTxt').value='{invalid';void 0");click('button[onclick="doLoad()"]')
  ck('bad_json_rejected','JSON inválido' in ev('window.__alerts.join(" | ")'),ev('window.__alerts.join(" | ")'))
  ck('state_preserved_after_bad_json','Flamengo' in body() and noerr(),body()[:100])
@@ -289,6 +289,8 @@ except Exception as e:ck('live_full_workflow',False,str(e))
 # Complete remaining league season through actual game action, preserving board trust for deterministic continuation
 try:
  ev("if(S){S.boardConfidence=100;S.clubs[S.clubId].memory.boardTrust=100;S.clubs[S.clubId].memory.consecutiveObjectiveMisses=0;}go('hub');void 0")
+ click('details.season-tools > summary')
+ ck('season_panel_opens',ev("document.querySelector('details.season-tools').open") is True)
  if 'Simular temporada inteira' in body():
   t0=ev('performance.now()');click('button[onclick="simulateSeason()"]');time.sleep(.2);season_elapsed=ev('performance.now()')-t0
   ck('full_season_finishes',ev('S.fixturesA.filter(x=>!x.played).length')==0 and ev('S.fixturesB.filter(x=>!x.played).length')==0,{'ms':season_elapsed,'season':ev('S.season'),'lib':ev('S.libertadores?.stage||null'),'fired':ev('S.fired')})

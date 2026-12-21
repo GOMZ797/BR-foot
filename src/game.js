@@ -1246,6 +1246,7 @@ function doMatch(){
   updateLivePossession(0,clamp(0.5+(kickoffH.atk-kickoffA.atk)*0.004+(LV.hMentality-LV.aMentality)*0.06,0.30,0.70),false);
   pushLog(0,`🔔 Apita o árbitro! ${homeClub.name} x ${awayClub.name} começou.`);
   render();
+  if(typeof window!=='undefined')window?.scrollTo?.(0,0);
 }
 
 function chooseLiveCarrier(side,progress){
@@ -3151,10 +3152,10 @@ function render(){
       copa:scrCopaBrasil,regionais:scrRegionais,academy:scrAcademy,
       libertadores:scrLibertadores,board:scrBoard,fired:scrFired}[scr]||scrHub;
     $('#app').innerHTML=`
-    <div class="hdr">${badge(me.id)}<div class="info">
+    ${scr==='hub'?'':`<div class="hdr">${badge(me.id)}<div class="info">
       <div class="nm">${esc(me.name)}</div>
       <div class="sb">${dateStr()} · ${me.div==='A'?'Série A':me.div==='B'?'Série B':'Sul-Americano'} · ${esc(S.managerName||'Treinador')}</div>
-    </div><div class="money">${fmtM(me.money)}</div></div>
+    </div><div class="money">${fmtM(me.money)}</div></div>`}
     ${SAVE_WARNING?'<div class="warn save-warning">'+esc(SAVE_WARNING)+' <button class="btn ghost sm2" style="margin-top:8px" onclick="go(\'save\')">Abrir backups</button></div>':''}
     <main class="screen-content screen-${scr}">${routeBar(scr)}${body()}</main>
     ${UI.screen==='fired'?'':nav()}`;
@@ -3215,7 +3216,7 @@ function renderMenu(){
     <p class="section-intro">Escolha a divisão, encontre seu time e assuma o comando. A configuração leva três passos.</p>
     <button class="btn" onclick="startSetup()">＋ Nova carreira</button>
   </div>
-  <div style="text-align:center;color:#64778e;font-size:10px;padding:10px">60 clubes · Série A e B · Mercado · Finanças · Partidas ao vivo</div>`;
+  <div style="text-align:center;color:#64778e;font-size:10px;padding:10px">40 clubes jogáveis · Séries A e B · Partidas ao vivo</div>`;
 }
 function startSetup(){SETUP={step:1,division:'A',clubIndex:0,managerName:''};UI.screen='setup';render();}
 function chooseDivision(d){SETUP.division=d;SETUP.clubIndex=0;SETUP.step=2;render();}
@@ -3256,12 +3257,12 @@ function scrHub(){
   const last=S.lastMatch;
   const recap=last&&S.clubs[last.h]&&S.clubs[last.a]?`<button class="last-score" onclick="go('match')"><span>Último jogo</span><b>${esc(S.clubs[last.h].abbr)} ${last.gh} × ${last.ga} ${esc(S.clubs[last.a].abbr)}</b><span>Resumo ›</span></button>`:'';
   const matchCard=nm?(()=>{
-    const home=nm.h===me.id,opp=S.clubs[home?nm.a:nm.h];
+    const home=nm.h===me.id,left=S.clubs[nm.h],right=S.clubs[nm.a];
     return '<div class="match-hero"><div class="match-tag">'+caption+'</div>'+
       (interval?'<p class="hint">'+interval+' dias desde o último jogo · Recuperação de até '+recoveryPoints(interval)+' pontos</p>':'')+
-      '<div class="match-teams"><div class="match-team">'+badge(me.id,false,true)+'<div class="teamname">'+esc(me.name)+'</div></div>'+
+      '<div class="match-teams"><div class="match-team">'+badge(left.id,false,true)+'<div class="teamname">'+esc(left.name)+'</div></div>'+
       '<div class="versus">'+(home?'CASA':'FORA')+'<br><span style="font-size:17px;color:#fff">×</span></div>'+
-      '<div class="match-team">'+badge(opp.id,false,true)+'<div class="teamname">'+esc(opp.name)+'</div></div></div>'+
+      '<div class="match-team">'+badge(right.id,false,true)+'<div class="teamname">'+esc(right.name)+'</div></div></div>'+
       '<div style="display:flex;gap:8px"><button class="btn green" style="margin:0;flex:1" onclick="doMatch()">▶ Jogar ao vivo</button>'+
       '<button class="btn ghost" style="margin:0;width:auto;padding:12px" onclick="go(\'tactics\')">Tática</button></div>'+
       (slot?'<button class="btn ghost" onclick="simulateDate()">Simular partida</button>':'')+'</div>';
@@ -3297,10 +3298,10 @@ function scrHub(){
   const nextFixtures=leagueFixtures.filter(m=>!m.played&&(m.h===me.id||m.a===me.id)&&m!==nm).slice(0,3);
   const upcoming=S.agenda?agendaList(3,!!nm):nextFixtures.length?nextFixtures.map((m,i)=>{const home=m.h===me.id,opp=S.clubs[home?m.a:m.h];return '<div class="p"><div style="width:26px;color:#7e92aa;font-size:10px;font-weight:900">'+(m.r+1)+'ª</div>'+badge(opp.id,true)+'<div class="inf"><div class="pn">'+(home?'vs':'@')+' '+esc(opp.name)+'</div><div class="ps">'+(home?'Em casa':'Fora de casa')+'</div></div><div class="ps">'+(i===0?'PRÓXIMO':'AGENDADO')+'</div></div>';}).join(''):'<p class="hint">Sem partidas restantes na liga.</p>';
   return '<div class="hero-club"><div class="hero-row">'+badge(me.id,false,true)+'<div style="flex:1;min-width:0"><div class="club-name">'+esc(me.name)+'</div>'+
-    '<div class="club-meta">'+(me.div==='A'?'Série A':'Série B')+' · Temporada '+S.season+' · '+esc(S.managerName||'Treinador')+'</div></div>'+
+    '<div class="club-meta">'+(me.div==='A'?'Série A':'Série B')+' · '+dateStr()+' · '+esc(S.managerName||'Treinador')+'</div></div>'+
     '<div class="hero-money"><small>CAIXA</small>'+fmtM(me.money)+'</div></div></div>'+
     '<div class="hub-section-title">'+(nm?'Próxima partida':'Temporada')+'</div>'+matchCard+recap+
-    '<div class="hub-metrics"><div class="metric"><b>'+pos+'º</b><span>Posição</span></div>'+
+    '<div class="hub-metrics"><div class="metric"><b>'+(st.find(x=>x.id===me.id)?.p?pos+'º':'—')+'</b><span>Posição</span></div>'+
     '<div class="metric"><b>'+(st.find(x=>x.id===me.id)?.pts||0)+'</b><span>Pontos</span></div>'+
     '<div class="metric"><b>'+me.morale+'</b><span>Moral</span></div></div>'+
     `<section class="central-block decisions"><h3>Prioridades <span>${tasks.length}</span></h3>${taskHtml}</section>
@@ -3363,6 +3364,14 @@ function openSquadSwap(index){
 function squadPitch(me,formation,xi,saved){
   const slots=FORMATIONS_POS[formation].h,used=new Set(xi.map(x=>x.id));
   const bench=me.squad.filter(p=>!used.has(p.id)&&!p.injured).sort((a,b)=>b.ovr-a.ovr);
+  const surname=p=>p.name.trim().split(/\s+/).pop();
+  function shortName(p){
+    const same=xi.filter(x=>surname(x.player)===surname(p));
+    if(same.length===1)return surname(p);
+    const initial=p.name.trim()[0];
+    if(same.filter(x=>x.player.name.trim()[0]===initial).length===1)return initial+'. '+surname(p);
+    return (1+same.findIndex(x=>x.id===p.id))+'· '+surname(p);
+  }
   const rows=[1,...formation.split('-').map(Number)];
   let cursor=0;
   const lines=rows.map(size=>{
@@ -3372,7 +3381,7 @@ function squadPitch(me,formation,xi,saved){
       if(!p)return '<span class="xi-empty">Vaga</span>';
       const wear=Math.round(p.fatigue||0);
       return `<button id="xiSlot${idx}" class="xi-man" ${xi.length<11?'disabled':''} onclick="openSquadSwap(${idx})" aria-label="${esc(p.name)}, ${esc(p.pos)}, ${p.ovr} OVR, ${wear}% desgaste. Ver reservas">
-        <span><i>${esc(p.pos)}</i> ${p.ovr}</span><b>${esc(p.name.trim().split(/\s+/).pop())}</b>
+        <span><i>${esc(p.pos)}</i> ${p.ovr}</span><b>${esc(shortName(p))}</b>
         <small class="${wear>60?'xi-hot':''}">${wear>60?'! ':''}${wear}%</small></button>`;
     }).join('')+'</div>';
   }).reverse().join('');
