@@ -126,6 +126,7 @@ async function run(){
   assert.equal(JSON.parse(fs.readFileSync(file,'utf8')).agenda.index,expected[3]);
   await ctx.close();
   await open('career');
+  await page.locator('[onclick="selectCareer(0)"]').tap();
   await check('reopened');
   assert.deepEqual(await snapshot(),expected);
   await ctx.close();
