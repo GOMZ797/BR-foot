@@ -2733,9 +2733,12 @@ function agendaRows(limit){
   }
   return rows;
 }
-function agendaList(limit=Infinity){
-  const rows=agendaRows(limit);
+function agendaList(limit=Infinity,skipCurrent=false){
+  const rows=agendaRows(limit+(skipCurrent?1:0));
+  if(skipCurrent&&rows[0]?.index===S.agenda.index)rows.shift();
+  if(rows.length>limit)rows.length=limit;
   if(limit===Infinity)for(const m of S.agenda.results)rows.push({index:m.index,match:m});
+  if(skipCurrent&&!rows.length)return '<p class="hint">Sem outros jogos previstos.</p>';
   return rows.map(({index,match})=>{
     const slot=SEASON_SLOTS[index];
     let opponent='Depende da classificação ou do sorteio',score='';
@@ -3212,7 +3215,7 @@ function scrHub(){
       '<div class="versus">'+(home?'CASA':'FORA')+'<br><span style="font-size:17px;color:#fff">×</span></div>'+
       '<div class="match-team">'+badge(opp.id,false,true)+'<div class="teamname">'+esc(opp.name)+'</div></div></div>'+
       '<div style="display:flex;gap:8px"><button class="btn green" style="margin:0;flex:1" onclick="doMatch()">▶ Preparar e jogar</button>'+
-      '<button class="btn ghost" style="margin:0;width:auto;padding:12px" onclick="go(\'tactics\')">⚙️</button></div>'+
+      '<button class="btn ghost" style="margin:0;width:auto;padding:12px" onclick="go(\'tactics\')">Tática</button></div>'+
       (slot?'<button class="btn ghost" onclick="simulateDate()">Simular partida</button>':'')+'</div>';
   })():(()=>{
     const hasLib=!!S.libertadores;
@@ -3236,25 +3239,30 @@ function scrHub(){
   else if(S.youthAcademy&&S.youthAcademy.status==='available')tasks.push({label:'Observar promessa da base',detail:'Uma nova descoberta está disponível',target:'academy'});
   if(projection.buffer<0)tasks.push({label:'Revisar situação financeira',detail:'Projeção anual negativa',target:'finance'});
   if(conf<40)tasks.push({label:'Atenção à confiança da diretoria',detail:'O cargo pode estar sob pressão',target:'board'});
-  const taskHtml=tasks.length?tasks.slice(0,4).map(t=>'<div class="p"><div class="inf"><div class="pn">'+t.label+'</div><div class="ps">'+t.detail+'</div></div><button class="btn sm2 ghost" style="margin:0;width:auto" onclick="go(\''+t.target+'\')">Abrir</button></div>').join(''):'<p class="hint">Nenhuma pendência urgente. Foque no próximo compromisso.</p>';
+  const priority=['offers','squad','finance','board','academy'];
+  tasks.sort((a,b)=>priority.indexOf(a.target)-priority.indexOf(b.target));
+  const taskRow=t=>`<div class="p"><div class="inf"><div class="pn">${t.label}</div><div class="ps">${t.detail}</div></div><button class="btn ghost" aria-label="Abrir: ${t.label}" onclick="go('${t.target}')">Abrir</button></div>`;
+  const taskHtml=tasks.length?tasks.slice(0,2).map(taskRow).join('')+
+    (tasks.length>2?`<details><summary>Mais decisões (${tasks.length-2})</summary>${tasks.slice(2).map(taskRow).join('')}</details>`:''):
+    '<p class="hint">Tudo em dia.</p>';
   const leagueFixtures=me.div==='B'?S.fixturesB:S.fixturesA;
-  const nextFixtures=leagueFixtures.filter(m=>!m.played&&(m.h===me.id||m.a===me.id)).slice(0,3);
-  const upcoming=S.agenda?agendaList(3):nextFixtures.length?nextFixtures.map((m,i)=>{const home=m.h===me.id,opp=S.clubs[home?m.a:m.h];return '<div class="p"><div style="width:26px;color:#7e92aa;font-size:10px;font-weight:900">'+(m.r+1)+'ª</div>'+badge(opp.id,true)+'<div class="inf"><div class="pn">'+(home?'vs':'@')+' '+esc(opp.name)+'</div><div class="ps">'+(home?'Em casa':'Fora de casa')+'</div></div><div class="ps">'+(i===0?'PRÓXIMO':'AGENDADO')+'</div></div>';}).join(''):'<p class="hint">Sem partidas restantes na liga.</p>';
+  const nextFixtures=leagueFixtures.filter(m=>!m.played&&(m.h===me.id||m.a===me.id)&&m!==nm).slice(0,3);
+  const upcoming=S.agenda?agendaList(3,!!nm):nextFixtures.length?nextFixtures.map((m,i)=>{const home=m.h===me.id,opp=S.clubs[home?m.a:m.h];return '<div class="p"><div style="width:26px;color:#7e92aa;font-size:10px;font-weight:900">'+(m.r+1)+'ª</div>'+badge(opp.id,true)+'<div class="inf"><div class="pn">'+(home?'vs':'@')+' '+esc(opp.name)+'</div><div class="ps">'+(home?'Em casa':'Fora de casa')+'</div></div><div class="ps">'+(i===0?'PRÓXIMO':'AGENDADO')+'</div></div>';}).join(''):'<p class="hint">Sem partidas restantes na liga.</p>';
   return '<div class="hero-club"><div class="hero-row">'+badge(me.id,false,true)+'<div style="flex:1;min-width:0"><div class="club-name">'+esc(me.name)+'</div>'+
     '<div class="club-meta">'+(me.div==='A'?'Série A':'Série B')+' · Temporada '+S.season+' · '+esc(S.managerName||'Treinador')+'</div></div>'+
     '<div class="hero-money"><small>CAIXA</small>'+fmtM(me.money)+'</div></div></div>'+
-    '<div class="hub-section-title">PAINEL DO CLUBE</div>'+matchCard+
+    '<div class="hub-section-title">'+(nm?'Próxima partida':'Temporada')+'</div>'+matchCard+
     '<div class="hub-metrics"><div class="metric"><b>'+pos+'º</b><span>Posição</span></div>'+
     '<div class="metric"><b>'+(st.find(x=>x.id===me.id)?.pts||0)+'</b><span>Pontos</span></div>'+
     '<div class="metric"><b>'+me.morale+'</b><span>Moral</span></div></div>'+
-    '<div class="card"><h3>Prioridades</h3>'+taskHtml+'</div>'+
-    '<div class="hub-section-title">Acesso rápido</div><div class="hub-actions">'+
-    '<button class="action-tile" onclick="go(\'squad\')"><span class="emoji">👥</span><b>Elenco</b><small>'+me.squad.length+' jogadores</small></button>'+
-    '<button class="action-tile" onclick="go(\'competitions\')"><span class="emoji">🏆</span><b>Competições</b><small>Tabela, jogos e copas</small></button>'+
-    '<button class="action-tile" onclick="go(\'transfers\')"><span class="emoji">🔄</span><b>Mercado</b><small>Reforços e propostas</small></button>'+
-    '<button class="action-tile" onclick="go(\'club\')"><span class="emoji">🏟️</span><b>Clube</b><small>Diretoria e finanças</small></button></div>'+
-    '<div class="hub-section-title">Próximos jogos</div><div class="card">'+upcoming+'</div>'+
-    '<button class="btn ghost sm2" onclick="simulateSeason()">⏩ Simular temporada inteira</button>';
+    `<section class="central-block decisions"><h3>Prioridades <span>${tasks.length}</span></h3>${taskHtml}</section>
+    <details class="central-block schedule"><summary>Agenda <small>Próximos jogos</small></summary>
+      ${upcoming}<button class="btn ghost" onclick="go('competitions')">Ver Competições</button>
+    </details>
+    <details class="central-block season-tools"><summary>Temporada <small>Simulação</small></summary>
+      <p class="hint">Avança até o fim da temporada. Você ainda poderá cancelar na confirmação.</p>
+      <button class="btn ghost" onclick="simulateSeason()">Simular temporada inteira</button>
+    </details>`;
 }
 function scrSquad(){
   const me=S.clubs[S.clubId];
