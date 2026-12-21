@@ -56,6 +56,16 @@ async function run(){
   await tap('beginCareer()');
   assert.ok(await page.evaluate(()=>window.xrTouches>=4),'Missing trusted touch events');
   await check('hub');
+  await page.evaluate(()=>{go('finance')});
+  await check('finance');
+  const prior=await snapshot();
+  await page.locator('#dealLab summary').tap();
+  await page.fill('#dealFee','5000');
+  await page.fill('#dealWage','120');
+  assert.match(await page.innerText('#dealResult'),/Margem após reserva/);
+  assert.deepEqual(await snapshot(),prior);
+  await check('finance-preview');
+  await page.evaluate(()=>{go('hub')});
   await tap("go('squad')");
   await check('pitch');
   assert.equal(await page.locator('.xi-man').count(),11);

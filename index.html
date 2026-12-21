@@ -422,6 +422,24 @@ button.choice-card{width:100%;font:inherit;text-align:left;color:inherit;min-hei
 #app .screen-live .sub-player .inf{min-width:0;overflow-wrap:anywhere}
 #app .screen-live .sub-player .ps{white-space:normal}
 #app .screen-live .live-formation-grid button{min-height:48px}
+
+.money-lab{padding:17px;border:1px solid #325269;border-radius:16px;background:radial-gradient(ellipse at top right,#184b50,transparent 62%),#101d2b;margin-bottom:12px}
+.money-lab h2{margin:10px 0 0;font-size:28px;letter-spacing:-1px;color:white}
+.money-lab p,.money-lab label{font-size:13px;color:#b9cdd6;line-height:1.45;display:block;margin:5px 0 10px}
+.ml-title{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:5px;font-size:13px;padding:5px 0}
+.ml-title:first-child{font-size:11px;font-weight:850;letter-spacing:.45px}
+.ml-title strong,.money-lab output{color:#b5f778}
+.money-lab .risk{color:#ffb688}
+.ml-chart{display:flex;height:94px;margin:16px 0 26px;gap:5px}
+.ml-chart div{flex:1;display:flex;align-items:end;position:relative;background:#ffffff09}
+.ml-chart i{position:absolute;width:100%;background:linear-gradient(#8bf2cd,#197578);border-radius:4px 4px 0 0}
+.ml-chart .loss{background:#ff9e80}
+.ml-chart small{color:#c1d6de;font-size:10px;position:absolute;top:104%;text-align:center;width:100%}
+.money-lab summary{font-size:14px;font-weight:800;cursor:pointer;padding:14px 0;min-height:48px;border-top:1px solid #334759}
+.money-lab input{display:block;width:100%;padding:12px;background:#0a1420;border:1px solid #4f7280;border-radius:9px;font-size:16px;color:white}
+.money-lab output{display:block;font-size:13px;white-space:pre-line;line-height:1.6}
+.screen-finance .st{gap:10px;flex-wrap:wrap}
+.screen-finance .st b{margin-left:auto}
 </style>
 </head>
 <body>
@@ -947,6 +965,8 @@ function initClubFinance(club){
 }
 function initializeFinancialWorld(){
   Object.values(S.clubs).forEach(initClubFinance);
+  // New careers only. Existing saves retain their actual cash.
+  for(const c of Object.values(S.clubs))if(c.div!=='SA')c.money=Math.round(annualFinanceIncome(c).total*0.5);
   S.financeLastMonth=serialMonth(monthSerial(monthKey(S.day))-1);
   processMonthlyFinances(S.day);
 }
@@ -961,12 +981,19 @@ function annualFinanceIncome(club){
   const audience=1+Math.max(0,club.s-70)*0.02;
   const mediaBase=club.div==='B'?7e6:club.div==='SA'?12e6:18e6;
   const mediaSlope=club.div==='B'?1e6:club.div==='SA'?1.7e6:2.45e6;
-  const media=mediaBase+level*mediaSlope;
+  const mediaFixed=mediaBase+level*mediaSlope+(club.div==='B'?15e6:0);
+  // Prior division determines the award. Promotion changes recurring rights,
+  // not the value of a title already earned. First season starts neutral.
+  const memory=club.memory||{};
+  const rank=memory.lastSeason===S.season-1?memory.lastPosition:0;
+  const step=memory.lastDivision==='A'?1.8e6:memory.lastDivision==='B'?0.45e6:0;
+  const performance=rank>=1&&rank<=20?(10.5-rank)*step:0;
+  const media=mediaFixed+performance;
   const master=f.primarySponsor?.annual||sponsorBase(club);
   const secondary=f.secondarySponsor?.annual||master*0.22;
   const matchday=0.10e6*Math.pow(level,1.5)*df*audience;
   const membership=0.055e6*Math.pow(level,1.5)*df*audience;
-  return {sponsorship:master+secondary,master,secondary,media,matchday,membership,total:master+secondary+media+matchday+membership};
+  return {sponsorship:master+secondary,master,secondary,media,mediaFixed,performance,matchday,membership,total:master+secondary+media+matchday+membership};
 }
 function clubPayroll(club){
   let total=club.squad.reduce((sum,p)=>sum+(Number(p.wage)||0),0);
@@ -1037,19 +1064,53 @@ function returnLoanedPlayers(){
   }
   S.playerLoans=[];
 }
-function clubOperatingCost(club){return clubPayroll(club)*0.12+club.s*12000;}
-function clubLoanInstallments(club){return club.finance.loans.reduce((sum,l)=>sum+(l.installment||0),0);}
+function structureCost(club){
+  const share=club.div==='A'?0.34:club.div==='B'?0.06:0;
+  if(!share)return 0;
+  const r=annualFinanceIncome(club);
+  return share*(r.mediaFixed+r.matchday+r.membership+1.22*sponsorBase(club))/12;
+}
+function clubOperatingCost(club){return clubPayroll(club)*0.12+club.s*12000+structureCost(club);}
+// Overdue instalments are part of the capitalized balance, not additional principal.
+function loanBill(l){
+  const total=l.balance*(1+l.rate);
+  const due=l.monthsLeft<=1?total:Math.min(total,l.installment+(l.overdue||0));
+  return {total,due};
+}
+function loanSchedule(l,months){
+  const copy={...l},payments=[];
+  for(let n=0;n<months&&copy.balance>0;n++){
+    const {total,due}=loanBill(copy);
+    payments.push(due);
+    copy.balance=total-due;copy.overdue=0;copy.monthsLeft--;
+  }
+  return payments;
+}
 function clubDebt(club){
   const f=club.finance;
-  return f.loans.reduce((sum,l)=>sum+(Number(l.balance)||0)+(Number(l.overdue)||0),0)+f.wageArrears+f.operatingArrears;
+  return f.loans.reduce((sum,l)=>sum+(Number(l.balance)||0),0)+f.wageArrears+f.operatingArrears;
 }
 function financeProjection(club){
-  const income=annualFinanceIncome(club),payroll=clubPayroll(club),operations=clubOperatingCost(club),loanMonthly=clubLoanInstallments(club);
-  const annualIncome=income.total;
-  const annualExpenses=(payroll+operations+loanMonthly)*12+club.finance.wageArrears+club.finance.operatingArrears;
-  const reserve=(payroll+operations+loanMonthly)*2;
+  const income=annualFinanceIncome(club),payroll=clubPayroll(club),operations=clubOperatingCost(club);
+  const annualIncome=income.total,f=club.finance,arrears=f.wageArrears+f.operatingArrears;
+  const payments=Array(14).fill(0);
+  for(const loan of f.loans)loanSchedule(loan,14).forEach((due,i)=>payments[i]+=due);
+  const loanMonthly=payments[0];
+  const annualExpenses=(payroll+operations)*12+payments.slice(0,12).reduce((a,b)=>a+b,0)+arrears;
+  const reserve=(payroll+operations)*2+payments[12]+payments[13];
   const buffer=club.money+annualIncome-annualExpenses-reserve;
-  return {income,payroll,operations,loanMonthly,annualIncome,annualExpenses,reserve,buffer,monthlyNet:annualIncome/12-payroll-operations-loanMonthly,debt:clubDebt(club)};
+  const recurring=annualIncome/12-payroll-operations;
+  const monthlyNet=recurring-loanMonthly-arrears;
+  return {income,payroll,operations,loanMonthly,annualIncome,annualExpenses,reserve,buffer,monthlyNet,debt:clubDebt(club),payments,recurring,arrears};
+}
+function cashPath(club,p){
+  let cash=club.money;
+  const start=monthSerial(S.financeLastMonth||monthKey(S.day));
+  return p.payments.slice(0,12).map((due,i)=>{
+    cash+=p.recurring-due-(i?0:p.arrears);
+    const [y,m]=serialMonth(start+i+1).split('-');
+    return {label:m+'/'+y.slice(-2),cash,due};
+  });
 }
 function loanRate(club){
   const f=club.finance,annual=Math.max(1,annualFinanceIncome(club).total);
@@ -1080,19 +1141,16 @@ function processClubFinancialMonth(club,key){
   if(f.operatingArrears>0.5)missed=true;
   let loanPaid=0;
   for(const l of f.loans){
-    if((l.balance||0)<=1)continue;
-    const interest=l.balance*l.rate;
-    const due=(l.installment||0)+(l.overdue||0);
+    if(!(l.balance>0))continue;
+    const {total,due}=loanBill(l);
+    l.monthsLeft=Math.max(0,l.monthsLeft-1);
     if(club.money>=due){
-      club.money-=due;loanPaid+=due;
-      l.balance=Math.max(0,l.balance+interest-due);
-      l.overdue=0;l.monthsLeft=Math.max(0,(l.monthsLeft||0)-1);
-      if(l.monthsLeft===0||l.balance<1){l.balance=0;l.overdue=0;}
+      club.money-=due;loanPaid+=due;l.balance=total-due;l.overdue=0;
     }else{
-      l.balance+=interest;l.overdue=(l.overdue||0)+(l.installment||0);missed=true;
+      l.balance=total;l.overdue=due;missed=true;
     }
   }
-  f.loans=f.loans.filter(l=>(l.balance||0)>1||(l.overdue||0)>1);
+  f.loans=f.loans.filter(l=>l.balance>0);
   if(missed){
     f.missedPayments++;
     if(f.missedPayments>=2)f.transferBanMonths=Math.max(f.transferBanMonths,3);
@@ -1270,11 +1328,18 @@ function renewExpiredSponsors(){
     }
   }
 }
+function creditQuote(club,portion,months){
+  const amount=Math.floor(availableCredit(club)*portion/100/100000)*100000;
+  const rate=loanRate(club),payment=loanInstallment(amount,rate,months);
+  const total=loanSchedule({balance:amount,rate,monthsLeft:months,installment:payment},months).reduce((a,b)=>a+b,0);
+  return {amount,rate,payment,total};
+}
 function takeLoan(portion,months){
-  const club=S.clubs[S.clubId],f=club.finance,limit=availableCredit(club);
-  const amount=Math.floor((limit*portion/100)/100000)*100000;
+  if(![[25,12],[55,24],[100,36]].some(([p,m])=>p===portion&&m===months))return;
+  const club=S.clubs[S.clubId],f=club.finance;
+  const {amount,rate,payment:installment,total}=creditQuote(club,portion,months);
   if(amount<1000000)return alert('O banco não aprovou crédito suficiente para uma operação deste porte.');
-  const rate=loanRate(club),installment=loanInstallment(amount,rate,months);
+  if(!confirm('Receber '+fmtCash(amount)+' agora?\n'+months+' parcelas de aproximadamente '+fmtCash(installment)+'\nTotal sem atrasos: '+fmtCash(total)+'\nJuros: '+fmtCash(total-amount)))return;
   const loan={id:f.loans.reduce((m,l)=>Math.max(m,l.id||0),0)+1,lender:pick(BANKS),principal:amount,balance:amount,
     rate,monthsLeft:months,installment,overdue:0,createdMonth:monthKey(S.day)};
   f.loans.push(loan);club.money+=amount;
@@ -2354,7 +2419,7 @@ function runAITransferWindow(kind){
     const chosen=pickPool[ri(0,pickPool.length-1)];
     const {seller,player}=chosen;
     const fee=Math.round(Math.min(chosen.ask* rnd(0.92,1.16),budget));
-    if(fee<chosen.ask*0.82||buyer.money<fee||seller.squad.length<=18)continue;
+    if(!canCoverNewWage(buyer,player.wage,fee)||fee<chosen.ask*0.82||buyer.money<fee||seller.squad.length<=18)continue;
     seller.squad=seller.squad.filter(p=>p.id!==player.id);
     clearPlayerTransferRequest(player);buyer.squad.push(player);
     buyer.money-=fee;seller.money+=fee;
@@ -3514,10 +3579,11 @@ function newSeason(){
   // Saves antigos podem já ter ultrapassado a abertura de janeiro.
   const nextOpening=openingDay(S.season+1);
   const useAgenda=S.day<nextOpening;
-  S.day=useAgenda?nextOpening:S.day+100*86400000;
+  const nextDay=useAgenda?nextOpening:S.day+100*86400000;
+  S.day=nextDay;
   delete S.agenda;
   for(const club of Object.values(S.clubs))delete club.lastMatchDay;
-  processMonthlyFinances(S.day);
+  processMonthlyFinances(new Date(new Date(nextDay).getFullYear(),new Date(nextDay).getMonth(),0,12).getTime());
   // Contratos são encerrados antes do envelhecimento e da recomposição dos elencos.
   returnLoanedPlayers();
   processContractYear();
@@ -3559,6 +3625,7 @@ function newSeason(){
   rolloverYouthAcademy((Number(S.season)||2026)+1);
   S.season++;if(S.manager)S.manager.careerYears=(Number(S.manager.careerYears)||0)+1;S.roundA=0;S.roundB=0;S.lastMatch=null;S.copaBrasil=null;S.libertadores=null;S.regionais=null;
   renewExpiredSponsors();
+  processMonthlyFinances(nextDay);
   UI.comp=S.clubs[S.clubId].div;
   S.fired=false;
   closeTransferWindow();
@@ -3728,7 +3795,8 @@ function scrHub(){
   if(bidCount)tasks.push({label:bidCount+(bidCount===1?' proposta':' propostas')+' para responder',detail:'Ver ofertas por jogador',target:'offers'});
   if(S.youthAcademy&&S.youthAcademy.status==='revealed')tasks.push({label:'Decidir sobre '+esc(S.youthAcademy.prospect?.name||'jovem da base'),detail:'Promover ou dispensar o atleta',target:'academy'});
   else if(S.youthAcademy&&S.youthAcademy.status==='available')tasks.push({label:'Observar promessa da base',detail:'Uma nova descoberta está disponível',target:'academy'});
-  if(projection.buffer<0)tasks.push({label:'Revisar situação financeira',detail:'Projeção anual negativa',target:'finance'});
+  const shortfall=cashPath(me,projection).find(row=>row.cash<0);
+  if(shortfall||projection.buffer<0||projection.monthlyNet<0)tasks.push({label:'Revisar situação financeira',detail:shortfall?'Falta caixa em '+shortfall.label:projection.buffer<0?'Reserva insuficiente':'Déficit no próximo mês · '+fmtCash(projection.monthlyNet),target:'finance'});
   if(conf<40)tasks.push({label:'Atenção à confiança da diretoria',detail:'O cargo pode estar sob pressão',target:'board'});
   const priority=['offers','squad','finance','board','academy'];
   tasks.sort((a,b)=>priority.indexOf(a.target)-priority.indexOf(b.target));
@@ -3974,6 +4042,47 @@ function scrFixtures(){
   </div>`;
 }
 
+function financeOutlook(me,p){
+  const series=cashPath(me,p),minimum=series.reduce((a,b)=>a.cash<=b.cash?a:b);
+  const high=Math.max(0,...series.map(r=>r.cash)),low=Math.min(0,...series.map(r=>r.cash));
+  const range=Math.max(1,high-low),zero=100*high/range;
+  const hit=series.find(r=>r.cash<0);
+  const status=hit?'Falta caixa em '+hit.label:p.buffer<0?'Reserva insuficiente':p.monthlyNet<0?'Mês em déficit':'Caixa coberto';
+  return `<section class="money-lab">
+    <div class="ml-title"><span>PLANO FINANCEIRO</span><strong class="${hit||p.buffer<0?'risk':''}">${status}</strong></div>
+    <h2>${fmtCash(me.money)}</h2><p>Caixa hoje · ${Math.round(p.payroll*1200/Math.max(1,p.annualIncome))}% da receita anual vai para salários</p>
+    <div class="ml-chart" aria-hidden="true">${series.map(r=>`<div><i class="${r.cash<0?'loss':''}" style="top:${zero-100*Math.max(0,r.cash)/range}%;height:${Math.abs(r.cash)*100/range}%"></i><small>${r.label.slice(0,2)}</small></div>`).join('')}</div>
+    <div class="ml-title"><span>Menor saldo · ${minimum.label}</span><b>${fmtCash(minimum.cash)}</b></div>
+    <div class="ml-title"><span>Em 12 meses</span><b>${fmtCash(series[11].cash)}</b></div>
+    <details><summary>Fluxo mês a mês</summary>
+      ${series.map(r=>`<div class="ml-title"><span>${r.label}</span><b class="${r.cash<0?'risk':''}">${fmtCash(r.cash)}</b></div>`).join('')}
+    </details>
+    <p>Projeção com receitas e elenco atuais, sem novas vendas ou crédito. Saldo negativo indica quanto faltaria para pagar em dia.</p>
+    <details id="dealLab"><summary>Simular uma contratação</summary>
+      <label>Compra e luvas (R$ mil)<input id="dealFee" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex. 5000" oninput="previewDeal()"></label>
+      <label>Salário mensal (R$ mil)<input id="dealWage" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex. 120" oninput="previewDeal()"></label>
+      <output id="dealResult" aria-live="polite">Digite os valores para testar sem gastar.</output>
+    </details></section>`;
+}
+function dealImpact(club,fee,wage){
+  const p=financeProjection(club),cost=fee+14*1.12*wage;
+  return {cash:club.money-fee,margin:p.buffer-cost,monthly:p.monthlyNet-wage*1.12,
+    fits:club.money>=fee&&canCoverNewWage(club,wage,fee)};
+}
+function previewDeal(){
+  const inputs=['dealFee','dealWage'].map(id=>document.getElementById(id));
+  const out=document.getElementById('dealResult');
+  if(inputs.some(el=>!el.validity.valid||!Number.isSafeInteger(Number(el.value)*1000))){
+    out.textContent='Use milhares inteiros, sem sinal negativo.';return;
+  }
+  if(inputs.every(el=>!el.value)){out.textContent='Digite os valores para testar sem gastar.';return;}
+  const result=dealImpact(S.clubs[S.clubId],...inputs.map(el=>Number(el.value)*1000));
+  out.className=result.fits?'':'risk';
+  out.textContent=[result.cash<0?'Falta caixa para a entrada':result.fits?'Cabe no orçamento':'Compromete a reserva',
+    'Caixa após a compra: '+fmtCash(result.cash),'Próximo mês: '+fmtCash(result.monthly),
+    'Margem após reserva: '+fmtCash(result.margin),'Simulação financeira. Janelas e sanções são verificadas no Mercado.'].join('\n');
+}
+
 function scrFinance(){
   const me=S.clubs[S.clubId],f=me.finance,p=financeProjection(me),credit=availableCredit(me),rate=loanRate(me);
   const loans=f.loans||[];
@@ -3983,8 +4092,8 @@ function scrFinance(){
     {portion:25,months:12,label:'Crédito curto'},
     {portion:55,months:24,label:'Capital de giro'},
     {portion:100,months:36,label:'Crédito longo'}
-  ].map(o=>{const amount=Math.floor(credit*o.portion/100000)*100000;return {...o,amount,payment:loanInstallment(amount,rate,o.months)};}).filter(o=>o.amount>=1e6):[];
-  return `<div class="card">
+  ].map(o=>({...o,...creditQuote(me,o.portion,o.months)})).filter(o=>o.amount>=1e6):[];
+  return `${financeOutlook(me,p)}<div class="card">
     <h3>Caixa e projeção anual</h3>
     <div class="st"><span>Saldo em caixa</span><b style="color:#3ddc84">${fmtCash(me.money)}</b></div>
     <div class="st"><span>Receitas previstas · 12 meses</span><b>${fmtCash(p.annualIncome)}</b></div>
@@ -3992,7 +4101,7 @@ function scrFinance(){
     <div class="st"><span>Resultado projetado</span><b style="color:${p.annualIncome-p.annualExpenses>=0?'#3ddc84':'#ff7b7b'}">${fmtCash(p.annualIncome-p.annualExpenses)}</b></div>
     <div class="st"><span>Reserva de segurança</span><b>${fmtCash(p.reserve)}</b></div>
     <div style="margin-top:12px;padding:12px;background:#101923;border:1px solid #263548;border-radius:10px">
-      <div style="font-size:10px;color:#8fa3bd;font-weight:800;text-transform:uppercase">Buffer para contratações</div>
+      <div style="font-size:10px;color:#8fa3bd;font-weight:800;text-transform:uppercase">Margem após reserva</div>
       <div style="font-size:24px;font-weight:900;color:${bufferColor};margin-top:3px">${fmtCash(p.buffer)}</div>
       <div class="hint">Estimativa do que pode ser comprometido após receitas, salários, despesas, parcelas e reserva de caixa. O limite de uma compra também depende do dinheiro disponível hoje.</div>
     </div>
@@ -4001,7 +4110,8 @@ function scrFinance(){
     <h3>Receitas recorrentes</h3>
     <div class="st"><span>Patrocínio master · ${esc(f.primarySponsor.name)} <small>até ${f.primarySponsor.expiresSeason}</small></span><b>${fmtCash(f.primarySponsor.annual)}/ano</b></div>
     <div class="st"><span>Patrocínio secundário · ${esc(f.secondarySponsor.name)} <small>até ${f.secondarySponsor.expiresSeason}</small></span><b>${fmtCash(f.secondarySponsor.annual)}/ano</b></div>
-    <div class="st"><span>Direitos de TV e premiações estimadas</span><b>${fmtCash(p.income.media)}/ano</b></div>
+    <div class="st"><span>Direitos fixos</span><b>${fmtCash(p.income.mediaFixed)}/ano</b></div>
+    <div class="st"><span>Desempenho ${p.income.performance?`· ${me.memory.lastPosition}º na Série ${esc(me.memory.lastDivision)}`:"· sem campanha anterior"}</span><b>${fmtCash(p.income.performance)}/ano</b></div>
     <div class="st"><span>Bilheteria e estádio</span><b>${fmtCash(p.income.matchday)}/ano</b></div>
     <div class="st"><span>Sócio-torcedor e comercial</span><b>${fmtCash(p.income.membership)}/ano</b></div>
     <p class="hint">Contratos de 2 temporadas, pagos mensalmente. Valores e associações são simulados pelo jogo, não representam acordos oficiais.</p>
@@ -4011,7 +4121,7 @@ function scrFinance(){
     <div class="st"><span>Folha salarial</span><b>${fmtCash(p.payroll)}</b></div>
     <div class="st"><span>Operação do clube</span><b>${fmtCash(p.operations)}</b></div>
     <div class="st"><span>Parcelas bancárias</span><b>${fmtCash(p.loanMonthly)}</b></div>
-    <div class="st"><span>Saldo operacional mensal estimado</span><b style="color:${p.monthlyNet>=0?'#3ddc84':'#ff7b7b'}">${fmtCash(p.monthlyNet)}</b></div>
+    <div class="st"><span>Próximo mês após atrasos</span><b style="color:${p.monthlyNet>=0?'#3ddc84':'#ff7b7b'}">${fmtCash(p.monthlyNet)}</b></div>
   </div>
   <div class="card">
     <h3>Crédito bancário</h3>
@@ -4019,7 +4129,7 @@ function scrFinance(){
     <div class="st"><span>Limite de crédito disponível</span><b>${fmtCash(credit)}</b></div>
     <div class="st"><span>Taxa estimada</span><b>${(rate*100).toFixed(2).replace('.',',')}% ao mês</b></div>
     ${loans.length?`<div style="margin-top:10px;font-size:11px;font-weight:800;color:#9fb0c7">EMPRÉSTIMOS ATIVOS</div>${loans.map(l=>`<div class="st"><span>${esc(l.lender||'Banco')} · ${l.monthsLeft} parcelas · saldo ${fmtCash(l.balance)}</span><b>${fmtCash(l.installment)}/mês</b></div>${l.overdue>0?`<div class="hint" style="color:#ff9b72">Em atraso: ${fmtCash(l.overdue)}</div>`:''}`).join('')}`:'<p class="hint">Nenhum empréstimo ativo.</p>'}
-    ${offers.length?`<div style="margin-top:12px;font-size:11px;font-weight:800;color:#9fb0c7">SIMULAR E CONTRATAR</div>${offers.map(o=>`<div class="off"><div class="inf"><div class="pn">${o.label} · ${fmtCash(o.amount)}</div><div class="ps">${o.months} meses · parcela ${fmtCash(o.payment)}/mês</div></div><button class="btn sm2" style="margin:0;padding:8px 10px;width:auto" onclick="takeLoan(${o.portion},${o.months})">Contratar</button></div>`).join('')}`:'<p class="hint">Sem limite disponível no momento. Reduza dívidas ou melhore as receitas para recuperar crédito.</p>'}
+    ${offers.length?`<div style="margin-top:12px;font-size:11px;font-weight:800;color:#9fb0c7">SIMULAR E CONTRATAR</div>${offers.map(o=>`<div class="off"><div class="inf"><div class="pn">${o.label} · ${fmtCash(o.amount)}</div><div class="ps">${o.months} meses · parcela ${fmtCash(o.payment)}/mês · total ${fmtCash(o.total)} · juros ${fmtCash(o.total-o.amount)}</div></div><button class="btn sm2" style="margin:0;padding:8px 10px;width:auto" onclick="takeLoan(${o.portion},${o.months})">Contratar</button></div>`).join('')}`:'<p class="hint">Sem limite disponível no momento. Reduza dívidas ou melhore as receitas para recuperar crédito.</p>'}
   </div>
   <div class="card">
     <h3>Saúde financeira e registro</h3>
