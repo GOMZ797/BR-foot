@@ -46,8 +46,8 @@ ck('menu_initial','BRASIL MANAGER 26' in body(),body()[:150])
 click('button[onclick="startSetup()"]');ck('setup_step1','PASSO 1 DE 3' in body(),body()[:120])
 click('button[onclick="chooseDivision(\'A\')"]');ck('setup_step2','PASSO 2 DE 3' in body() and 'Flamengo' in body(),body()[:150])
 click('[onclick="chooseClub(0)"]');ck('setup_step3','PASSO 3 DE 3' in body(),body()[:120])
-click('button[onclick="beginCareer()"]');time.sleep(.2);ck('career_creation','PAINEL DO CLUBE' in body() and 'Flamengo' in body(),body()[:250]);ck('career_no_error',noerr())
-ck('agenda_opener', 'Regional · Rodada 1' in body(), body()[:250])
+click('button[onclick="beginCareer()"]');time.sleep(.2);ck('career_creation','PRÓXIMA PARTIDA' in body().upper() and 'Flamengo' in body() and ev("UI.screen==='hub' && !!nextUserMatch()"),body()[:250]);ck('career_no_error',noerr())
+ck('agenda_opener', 'REGIONAL · RODADA 1' in body().upper(), body()[:250])
 click('button[onclick="simulateDate()"]')
 ck('agenda_short_rest', '3 dias desde o último jogo' in body() and '8 pontos' in body(), body()[:400])
 ev("go('fixtures');void 0")
@@ -157,6 +157,64 @@ try:
   click(f'button[onclick="setTransTab(\\\'{tab}\\\')"]')
   ck('market_tab_'+tab,not err_screen if False else noerr(),body()[:100])
 except Exception as e:ck('market_tabs',False,str(e))
+# Two competing buyers and a third offer for another player, entered from the hub.
+ev('''window.marketTestState=JSON.stringify(S);
+S.transferWindow='mid';
+const marketSquad=S.clubs[S.clubId].squad;
+const listedPlayer=marketSquad.find(p=>p.pos==='MEI');
+listedPlayer.value=5000000;
+const secondPlayer=marketSquad.find(p=>p.pos==='ZAG');
+for(const id of ['A1','A2','A3'])S.clubs[id].money=500000000;
+S.incomingOffers=[
+  {playerId:listedPlayer.id,clubId:'A1',amount:5000000},
+  {playerId:listedPlayer.id,clubId:'A2',amount:5100000},
+  {playerId:secondPlayer.id,clubId:'A3',amount:4000000}
+];
+go('hub');void 0''')
+click('button[onclick="go(\'offers\')"]')
+ck('offer_priority_opens_comparison',ev('''UI.transTab==='offers' && document.querySelectorAll('.bid-group').length===2 &&
+  document.querySelector('.bid-group').querySelectorAll('.market-bid').length===2 &&
+  document.querySelector('.bid-actions button').getAttribute('onclick')==='acceptOffer(1)' '''),body()[:350])
+ck('bid_touch_targets',ev('''[...document.querySelectorAll('.bid-actions button')].every(b=>b.offsetHeight>=44 && b.scrollWidth<=b.clientWidth) &&
+  document.documentElement.scrollWidth<=innerWidth'''),body()[:300])
+ev('window.originalPrompt=window.prompt;window.originalRandom=Math.random;window.prompt=()=>"5,25";Math.random=()=>0;void 0')
+try:
+ click('button[onclick="counterOffer(0)"]')
+finally:
+ ev('window.prompt=window.originalPrompt;Math.random=window.originalRandom;delete window.originalPrompt;delete window.originalRandom;void 0')
+ck('offer_pending_reload',ev('load() && S.incomingOffers.length===3 && S.clubs[S.clubId].squad.some(p=>p.id===listedPlayer.id)'))
+ev("go('offers');void 0")
+ck('revised_bid_first',ev('''document.querySelector('.bid-actions button').getAttribute('onclick')==='acceptOffer(0)' &&
+  document.querySelector('.bid-value').innerText.includes('5.250.000') &&
+  document.querySelector('.bid-value').innerText.includes('5.000.000')'''),body()[:380])
+time.sleep(.25)
+market_shot=ROOT/'tests'/'artifacts'/'market-offers-mobile.png'
+market_shot.parent.mkdir(parents=True,exist_ok=True)
+market_shot.write_bytes(__import__('base64').b64decode(cmd('Page.captureScreenshot',{'format':'png'})['data']))
+click('.bid-actions button')
+ck('sale_closes_only_competitors',ev('''S.incomingOffers.length===1 && S.incomingOffers[0].clubId==='A3' &&
+  S.clubs.A1.squad.some(p=>p.id===listedPlayer.id) && S.clubs.A1.money===494750000 &&
+  S.clubs.A2.money===500000000 && document.querySelectorAll('.market-bid').length===1'''),body()[:300])
+ev("S.clubs.A3.finance.transferBanMonths=1;render();void 0")
+ck('bid_sanction_disables_sale',ev('''document.querySelectorAll('.bid-actions button:disabled').length===2 &&
+  document.querySelector('.bid-reason').innerText.includes('impedido')'''),body()[:320])
+click('button[onclick="rejectOffer(0)"]')
+ck('reject_blocked_bid',ev('S.incomingOffers.length===0 && !document.querySelector(".market-bid")'))
+ev("S=JSON.parse(window.marketTestState);delete window.marketTestState;save();go('transfers');void 0")
+# Use a temporary window to exercise the rendered loan and purchase buttons.
+ev('''window.loanTestState=JSON.stringify(S);
+S.transferWindow='mid';
+S.clubs[S.clubId].money=1e9;
+const lender=Object.values(S.clubs).find(c=>c.div==='A'&&c.id!==S.clubId&&c.squad.some(p=>canLend(c,{...p,contractYears:3})));
+const loanee=lender.squad.find(p=>canLend(lender,{...p,contractYears:3}));
+loanee.contractYears=3;
+S.transferTargets=[{playerId:loanee.id,clubId:lender.id,askPrice:5000000}];
+setTransTab('targets');void 0''')
+click('button[onclick^="borrowPlayer("]')
+ck('loan_in_contracts',ev('S.playerLoans.length===1 && UI.transTab==="contracts"'),body()[:160])
+click('button[onclick^="buyLoanedPlayer("]')
+ck('buy_loan_once',ev('S.playerLoans.length===0 && S.clubs[S.clubId].money===995000000'),body()[:160])
+ev('S=JSON.parse(window.loanTestState);delete window.loanTestState;save();void 0')
 # Financial loan action, if credit is offered
 try:
  ev("go('finance');void 0")
@@ -180,7 +238,7 @@ try:
  export_ok=(obj.get('v')==15 and save_valid is True and obj.get('season')==2026)
  ck('json_export_valid',export_ok,{'len':len(sv),'save_v':obj.get('v'),'season':obj.get('season'),'validSaveData':save_valid,'keys':list(obj.keys())[:12]})
  ev("document.getElementById('loadTxt').value=document.getElementById('saveTxt').value;void 0");click('button[onclick="doLoad()"]')
- ck('json_import_roundtrip','PAINEL DO CLUBE' in body() and noerr(),body()[:100])
+ ck('json_import_roundtrip',ev("[UI.screen,S.clubId,S.season,S.agenda.index,S.clubs[S.clubId].money]")==['hub',obj['clubId'],obj['season'],obj['agenda']['index'],obj['clubs'][obj['clubId']]['money']] and noerr(),body()[:100])
  ev("go('save');document.getElementById('loadTxt').value='{invalid';void 0");click('button[onclick="doLoad()"]')
  ck('bad_json_rejected','JSON inválido' in ev('window.__alerts.join(" | ")'),ev('window.__alerts.join(" | ")'))
  ck('state_preserved_after_bad_json','Flamengo' in body() and noerr(),body()[:100])
@@ -231,6 +289,8 @@ except Exception as e:ck('live_full_workflow',False,str(e))
 # Complete remaining league season through actual game action, preserving board trust for deterministic continuation
 try:
  ev("if(S){S.boardConfidence=100;S.clubs[S.clubId].memory.boardTrust=100;S.clubs[S.clubId].memory.consecutiveObjectiveMisses=0;}go('hub');void 0")
+ click('details.season-tools > summary')
+ ck('season_panel_opens',ev("document.querySelector('details.season-tools').open") is True)
  if 'Simular temporada inteira' in body():
   t0=ev('performance.now()');click('button[onclick="simulateSeason()"]');time.sleep(.2);season_elapsed=ev('performance.now()')-t0
   ck('full_season_finishes',ev('S.fixturesA.filter(x=>!x.played).length')==0 and ev('S.fixturesB.filter(x=>!x.played).length')==0,{'ms':season_elapsed,'season':ev('S.season'),'lib':ev('S.libertadores?.stage||null'),'fired':ev('S.fired')})

@@ -1,0 +1,52 @@
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const source = fs.readFileSync(path.join(__dirname,'../src/game.js'),'utf8').split('function bootGame(){')[0];
+let answers=[],ok=true,preview='';
+const game=new Function('document','localStorage','confirm','alert','prompt',source+`
+ render=()=>{};
+ return {newGame,state:()=>S,renewPlayerContract,signFreeAgent,financeProjection,
+ processContractYear,migrateSaveData,renderContracts,addFreeAgent};
+`)({querySelector:()=>null},{setItem(){}},s=>{preview=s;return ok},()=>{},()=>answers.shift()??null);
+game.newGame(0);
+let state=game.state(),me=state.clubs[state.clubId],p=me.squad[0];
+const id=p.id,wage=p.wage;
+me.money=1e9;
+const terms=['1',String(wage+1000),'5000','8000000'];
+const before=JSON.stringify(p);
+for(let i=0;i<=4;i++){
+  answers=terms.slice(0,i);ok=false;
+  game.renewPlayerContract(id);
+  assert.equal(JSON.stringify(p),before);
+  assert.equal(me.money,1e9);
+}
+assert.match(preview,/Luvas/);
+ok=true;
+const initial=game.financeProjection(me);
+me.money=100;answers=terms.slice();game.renewPlayerContract(id);
+assert.equal(JSON.stringify(p),before);
+me.money=1e9;
+state.playerLoans=[{id}];answers=terms.slice();game.renewPlayerContract(id);
+assert.equal(JSON.stringify(p),before);
+state.playerLoans=[];
+answers=terms.slice();game.renewPlayerContract(id);
+assert.equal(me.money,1e9-5000);
+assert.equal(p.releaseClause,8000000);
+assert.equal(game.financeProjection(me).payroll,initial.payroll+1000);
+assert.ok(Math.abs(game.financeProjection(me).buffer-initial.buffer+20680)<0.001);
+game.migrateSaveData(JSON.parse(JSON.stringify(state)));
+state=game.state();me=state.clubs[state.clubId];p=me.squad.find(x=>x.id===id);
+assert.equal(me.money,1e9-5000);
+assert.equal(p.signingBonus,5000);
+assert.match(game.renderContracts(),/8\.000\.000/);
+for(const c of Object.values(state.clubs))for(const x of c.squad)if(x.id!==id)x.contractYears=3;
+game.processContractYear();
+const idx=state.freeAgents.findIndex(x=>x.id===id);
+assert.ok(idx>=0);
+assert.ok(!state.freeAgents[idx].releaseClause);
+answers=['2','999999999','0','0'];game.signFreeAgent(idx);
+assert.equal(state.freeAgents[idx].contractYears,0);
+answers=['2','50000','2000','0'];game.signFreeAgent(idx);
+assert.equal(me.money,1e9-7000);
+assert.equal(me.squad.find(x=>x.id===id).wage,50000);
+console.log('Contratos validados');

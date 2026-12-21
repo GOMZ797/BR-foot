@@ -1,24 +1,9 @@
-# BR Foot | Retomada em 17/12/2026
+# BR Foot | Retomada • 20/12/2026
 
-**Prioridade de Rodrigo** — abrir o jogo no Safari do iPhone XR. O link anterior era um arquivo local do computador e no celular houve tela branca ou falha. A causa da tela branca no Safari continua sem diagnóstico.
+**Integração** — PR #26 integrado em feature/v15-emprestimos pelo commit 35ad66f. Confira o [PR #21](https://github.com/GOMZ797/BR-foot/pull/21) e a CI. Após a integração retome a main atual. Leia AGENTS.md e docs/PROMPT_MESTRE.md.
 
-## Comece aqui
+**Jogo validado em 77da1cc** — Central progressiva, Elenco com campo e trocas, atalhos e retornos de menu, partida protegida contra saída acidental, mandos de liga equilibrados e ajuste de conversão compartilhado. Calendários já sorteados permanecem intactos. [Quality Gate](https://github.com/GOMZ797/BR-foot/actions/runs/50706482332) passou nos quatro jobs, inclusive Chromium, WebKit XR e stress. PR #27 temporário encerrado sem integração. O commit seguinte só adiciona documentação e diagnósticos. Consulte [resultados e reprodução](BALANCEAMENTO_XR.md).
 
-1. Leia [AGENTS.md](../AGENTS.md) e o [prompt mestre](PROMPT_MESTRE.md). Confira a [main](https://github.com/GOMZ797/BR-foot/commits/main), o [PR #21](https://github.com/GOMZ797/BR-foot/pull/21) e os testes da ponta atual. Se estiver aberto, continue em `feature/v15-emprestimos`. Se integrado, use a main atualizada. Preserve trabalho local. Se fechado sem merge, compare as revisões antes de escolher a base.
-2. A v14 entrou pelo PR #20 em `645fad0`. A v15 em `9045850` já inclui empréstimos, ofertas concorrentes, contrapropostas, contratos, luvas e multas. Não reaplique os PRs antigos. Consulte [regras](../PROJECT_CONTEXT.md) e [roadmap](ROADMAP.md) na branch de trabalho.
-3. **Próxima ação** — abrir [BR Foot privado](https://br-foot-xr.enchantingpatch32.chatgpt.site) no Safari do XR com a conta proprietária e seguir o teste abaixo. O link local anterior deve ser descartado. O painel de publicação confirmou a URL HTTPS da versão 1. O navegador de verificação excedeu o tempo limite, sem evidência visual. Não republicar o mesmo pacote para tentar corrigir um problema ainda sem diagnóstico.
+**Próxima ação** — Revalide o SHA integrado e compare o blob de index.html com c53c9dd6ef1b49e124068f7a6705750490cfeae0. Pendente testar no Safari físico após autorização de publicação privada. O [site](https://br-foot-xr.enchantingpatch32.chatgpt.site) continua na versão 1, anterior ao PR #26. Não sobrescrever saves. Para reverter este lote restaure os arquivos de jogo de aa90458 e ajuste os testes correspondentes.
 
-## Evidências e limites
-
-- [CI da ponta da v15](https://github.com/GOMZ797/BR-foot/actions/runs/50060021463) aprovada em `29996d4` nos quatro jobs. HTML idêntico ao da revisão abaixo.
-
-- [Quality Gate #76](https://github.com/GOMZ797/BR-foot/actions/runs/49839013926) aprovado em `90458501fe567e554d95525032a98df7c34ef762`. Passaram funcional/simulação, stress, Chromium e WebKit XR. Para reproduzir o último, use Playwright 1.56.1 com WebKit e `node tests/webkit-xr.js`. Confira novamente a CI ao mudar o SHA.
-- HTML local v15 XR com SHA-256 `13cc2c97860a572dc73093afe81970de698cec77e6e0bb3a31cdf99ccd9136bd`. Passaram 100 mil partidas com semente `0xCAFE2026` e 40 restaurações com armazenamento simulado. O HTML preparado para o site e o index.html de `9045850` têm o mesmo blob Git `b95f5fc8daa8c7a2eacce34ce7d7b2126f533307`.
-- Site privado `br-foot-xr`, projeto `appgprj_6b22b3d47064819182cc5d9c8060f93a`. Fonte preparada no repositório do site em `4266e46db734edc1be4e2fa196bafcc01eacd9d2`. Publicação privada confirmada em 17/12/2026. Não dependa de arquivos deste computador.
-- **NÃO EXECUTADO** — validação da URL publicada em Safari físico. Conferir autenticação, menu, toque, rotação, carreira, fechamento e retomada, exportação e importação em perfil limpo. Preservar o save original. Se falhar, localizar a etapa (acesso, entrega do HTML, inicialização ou leitura do save) antes de alterar o motor. Em regressão, restaurar a versão privada anterior se existir ou retirar a versão defeituosa.
-
-## Depois do acesso mobile
-
-Próximo tema do produto para avaliação — empresários e pedidos de saída, incluindo interação com multas e ofertas pendentes. Manter as regras dos contratos já implementadas. Para novo escopo, seguir a fase 0 e registrar as decisões de Rodrigo aqui.
-
-Ao encerrar, substitua este resumo. Mantenha uma prioridade, revisão e PR, decisões aprovadas, evidências, limites e próximo passo. Não cole conversas, segredos ou saves.
+**Limites** — ainda há diferença entre simulação rápida e ao vivo. Antes de alterar o motor novamente, separar efeito do clima, limite de força e substituições. Os resultados financeiros de uma carreira não justificam mudança global de preços. Não há aprovação para alterar a política de envelhecimento dos atletas.
