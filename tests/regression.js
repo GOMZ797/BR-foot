@@ -75,7 +75,7 @@ function run() {
  for(let i=0;i<2;i++)A.processPlayerBehaviorMonth(club,`2026-${String(i+7).padStart(2,'0')}`);
  assert(!target.transferRequest,'request not recovered');
  // Verify live and hub screens render the new strategic data.
- const hubMarkup=A.scrHub(),clubMarkup=A.scrClub(),boardMarkup=A.scrBoard();assert(hubMarkup.includes('Prioridades')&&hubMarkup.includes('Competições'),'hub casual markup missing');assert(clubMarkup.includes('Projeto esportivo')&&clubMarkup.includes('Formação preferida'),'club strategic markup missing');assert(boardMarkup.includes('Memória do clube')&&boardMarkup.includes('Treinador atual'),'board memory markup missing');
+ const hubMarkup=A.scrHub(),clubMarkup=A.scrClub(),boardMarkup=A.scrBoard();assert(hubMarkup.includes('Decisões')&&hubMarkup.includes("go('competitions')")&&hubMarkup.includes('standing-panel'),'hub casual markup missing');assert(clubMarkup.includes('Projeto esportivo')&&clubMarkup.includes('Formação')&&clubMarkup.includes('openCareerMenu()'),'club strategic markup missing');assert(boardMarkup.includes('Memória do clube')&&boardMarkup.includes('Treinador atual'),'board memory markup missing');
  // Suggested lineup: exclude injured players, apply/persist the XI, and safely replace unavailable players.
  A.newGame(0,'A','Lineup Suggestion Test');S=A.getS();club=S.clubs[S.clubId];
  club.squad.forEach(p=>{p.injured=false;p.fatigue=10;});

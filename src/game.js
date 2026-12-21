@@ -3266,10 +3266,11 @@ function render(){
       save:scrSaveLoad,live:scrLive,transfers:scrTransfers,
       copa:scrCopaBrasil,regionais:scrRegionais,academy:scrAcademy,
       libertadores:scrLibertadores,board:scrBoard,fired:scrFired}[scr]||scrHub;
+    const subnav=sectionNav(scr);
     $('#app').innerHTML=`
     ${careerHeader(me,scr)}
     ${SAVE_WARNING?'<div class="warn save-warning">'+esc(SAVE_WARNING)+' <button class="btn ghost sm2" style="margin-top:8px" onclick="go(\'save\')">Abrir backups</button></div>':''}
-    <main class="screen-content screen-${scr}">${routeBar(scr)}${stageHead(scr)}${sectionNav(scr)}${body()}</main>
+    <main class="screen-content screen-${scr}">${subnav?'':routeBar(scr)}${stageHead(scr)}${subnav}${body()}</main>
     ${UI.screen==='fired'?'':nav()}`;
     if(UI.screen==='live'&&LV){
       refreshLiveData();
@@ -4020,23 +4021,23 @@ function scrMatch(){
 }
 
 function importMarkup(){return `<div class="card">
-    <h3>📥 Carregar</h3>
-    <label class="btn ghost" for="loadFile" style="display:flex;align-items:center;justify-content:center">📂 Escolher backup .json</label>
+    <h3>Importar backup</h3>
+    <label class="btn ghost" for="loadFile" style="display:flex;align-items:center;justify-content:center">Escolher backup .json</label>
     <input id="loadFile" type="file" accept=".json,application/json" onchange="importSaveFile(this)" style="display:none">
     <p class="hint">Também é possível colar um backup manualmente:</p>
     <textarea id="loadTxt" class="jsonbox" placeholder="Cole o JSON..."></textarea>
-    <button class="btn" style="margin-top:8px" onclick="doLoad()">📥 Carregar texto</button>
+    <button class="btn" style="margin-top:8px" onclick="doLoad()">Carregar texto</button>
   </div>`;}
 function scrSaveLoad(){
   const me=S.clubs[S.clubId];
   return `<div class="card">
-    <h3>💾 Salvar</h3>
-    <button class="btn green" onclick="downloadSaveJSON()">⬇️ Baixar backup .json</button>
-    <button class="btn ghost" onclick="genSaveJSON()">📄 Gerar JSON para copiar</button>
+    <h3>Salvar uma cópia</h3>
+    <button class="btn green" onclick="downloadSaveJSON()">Baixar backup .json</button>
+    <button class="btn ghost" onclick="genSaveJSON()">Gerar JSON para copiar</button>
     <div id="saveOut" style="display:none;margin-top:10px">
       <textarea id="saveTxt" readonly class="jsonbox"></textarea>
       <div class="row" style="margin-top:8px">
-        <button class="btn ghost sm2" onclick="copySave()">📋 Copiar</button>
+        <button class="btn ghost sm2" onclick="copySave()">Copiar</button>
       </div>
       <p class="hint" id="saveSize"></p>
     </div>
