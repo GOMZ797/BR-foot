@@ -10,7 +10,7 @@
     "test:ten-year": "node tests/ten-year.js",
     "test:clubs": "node tests/all-clubs.js",
     "test:scenarios": "node tests/scenarios.js",
-    "test:finance": "node tests/finance.js",
+    "test:finance": "node tests/finance.js && node tests/finance-path.js",
     "test:migrations": "node tests/migrations.js",
     "test": "npm run check && node tests/calendar.js && node tests/career-flow.js && node tests/rotation.js && node tests/contracts.js && node tests/player-loans.js && node tests/competing-offers.js && npm run test:regression && npm run test:live && npm run test:ten-year && npm run test:clubs && npm run test:scenarios && npm run test:finance && npm run test:copa && npm run test:regionais-base && npm run test:migrations && npm run test:balance",
     "test:browser": "python tests/browser-e2e.py",
