@@ -308,7 +308,61 @@ let LV=null,DPR=1,SUB_STATE=null;
 let SETUP={step:1,division:'A',clubIndex:0,managerName:''};
 let SAVE_WARNING='';
 let APP_ERROR=false;
-const KEY='bm26_v1'; // mantém compatibilidade com saves anteriores
+// Slot 1 retains the legacy storage key. Other slots are completely independent.
+const CAREER_KEYS=['bm26_v1','bm26_v1_slot2','bm26_v1_slot3'],ACTIVE_CAREER='bm26_active_career';
+let KEY=CAREER_KEYS[0];
+function careerSlots(){
+  return CAREER_KEYS.map((key,index)=>{
+    try{
+      const raw=localStorage.getItem(key);
+      if(!raw)return {key,index,empty:true};
+      const data=JSON.parse(raw);
+      if(!validSaveData(data))return {key,index,invalid:true};
+      return {key,index,club:data.clubs[data.clubId],name:data.managerName||'Treinador',season:data.season,round:(data.clubs[data.clubId].div==='B'?data.roundB:data.roundA)||0,fired:!!data.fired};
+    }catch(e){return {key,index,invalid:true};}
+  });
+}
+function rememberCareer(){try{localStorage.setItem(ACTIVE_CAREER,KEY);}catch(e){}}
+function initialCareerKey(){
+  try{
+    const active=localStorage.getItem(ACTIVE_CAREER);
+    if(CAREER_KEYS.includes(active)&&localStorage.getItem(active))return active;
+    return CAREER_KEYS.find(k=>localStorage.getItem(k))||CAREER_KEYS[0];
+  }catch(e){return CAREER_KEYS[0];}
+}
+function openCareerMenu(){
+  if(LV||agendaBusy)return;
+  if(S&&!save()){alert('Não foi possível salvar. Exporte um backup antes de mudar de carreira.');return;}
+  UI.screen='menu';render();window.scrollTo(0,0);
+}
+function selectCareer(index){
+  const key=CAREER_KEYS[index];if(!key||LV||agendaBusy)return false;
+  if(S&&KEY===key){UI.screen=S.fired?'fired':'hub';render();window.scrollTo(0,0);return true;}
+  if(S&&!save())return alert('Não foi possível salvar a carreira atual. Exporte um backup primeiro.');
+  const previous=S,previousKey=KEY,previousUI={...UI},previousPid=pid;
+  try{
+    const raw=localStorage.getItem(key),data=JSON.parse(raw);
+    if(!validSaveData(data))throw Error('Save inválido');
+    KEY=key;migrateSaveData(data);resetCareerUI();rememberCareer();render();window.scrollTo(0,0);return true;
+  }catch(e){S=previous;KEY=previousKey;Object.assign(UI,previousUI);pid=previousPid;alert('Não foi possível abrir esta carreira. O arquivo foi preservado.');return false;}
+}
+function resetCareerUI(){Object.assign(UI,{screen:S?.fired?'fired':'hub',comp:S?.clubs[S.clubId]?.div||'A',transTab:'targets',liveTab:'events',rosterFilter:'all'});LV=null;SUB_STATE=null;SAVE_WARNING='';}
+function downloadCareer(index){
+  if(!CAREER_KEYS[index])return;
+  try{
+    const raw=localStorage.getItem(CAREER_KEYS[index]);if(!raw)throw Error('Sem save');
+    const url=URL.createObjectURL(new Blob([raw],{type:'application/json;charset=utf-8'})),link=document.createElement('a');
+    link.href=url;link.download='BR-Foot-carreira-'+(index+1)+'-'+Date.now()+'.json';document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  }catch(e){alert('Não foi possível exportar este arquivo.');}
+}
+function deleteCareer(index){
+  const key=CAREER_KEYS[index];if(!key||LV||agendaBusy)return;
+  if(!confirm('Excluir somente a carreira '+(index+1)+' deste navegador? Exporte o backup primeiro se quiser recuperá-la.'))return;
+  try{localStorage.removeItem(key);if(localStorage.getItem(key)!==null)throw Error('Não removido');}
+  catch(e){alert('Não foi possível remover esta carreira.');return;}
+  if(KEY===key){S=null;KEY=initialCareerKey();}
+  UI.screen='menu';render();
+}
 
 function mkClub(arr,i,div){
   return{id:div+i,name:arr[0],abbr:arr[1],c1:arr[2],c2:arr[3],city:arr[4]||'?',uf:arr[5]||'?',
@@ -316,7 +370,7 @@ function mkClub(arr,i,div){
     money:Math.round(arr[6]*arr[6]*42000),personality:makePersonality(CLUB_ARCHETYPES),coach:null};
 }
 
-function newGame(clubIdx,division='A',managerName=''){
+function newGame(clubIdx,division='A',managerName='',persist=true){
   pid=1;
   const clubs={},aIds=[],bIds=[];
   DB.A.forEach((c,i)=>{const cl=mkClub(c,i,'A');clubs[cl.id]=cl;aIds.push(cl.id);});
@@ -338,7 +392,7 @@ function newGame(clubIdx,division='A',managerName=''){
   startRegionais();
   ensureYouthAcademy();
   startAgenda();
-  UI.comp=division;UI.screen='hub';save();render();
+  resetCareerUI();if(persist){save();render();}
 }
 function makeFixtures(ids){
   const n=ids.length,out=[];let arr=[...ids];const half=n-1;
@@ -3195,29 +3249,28 @@ function newSeason(){
 
 /* ================= TELAS ================= */
 function routeBar(scr){
-  const routes={academy:['squad','Elenco'],tactics:['squad','Elenco'],table:['competitions','Competições'],fixtures:['competitions','Competições'],copa:['competitions','Competições'],libertadores:['competitions','Competições'],regionais:['competitions','Competições'],board:['club','Clube'],finance:['club','Clube'],save:['club','Clube'],news:['club','Clube'],match:['hub','Central']};
+  const routes={roster:['squad','Elenco'],academy:['squad','Elenco'],tactics:['squad','Elenco'],table:['competitions','Competições'],fixtures:['competitions','Competições'],copa:['competitions','Competições'],libertadores:['competitions','Competições'],regionais:['competitions','Competições'],board:['club','Clube'],finance:['club','Clube'],save:['club','Clube'],news:['club','Clube'],match:['hub','Central']};
   const dest=routes[scr];
   return dest?`<div class="route-bar"><button onclick="go('${dest[0]}')">‹ ${dest[1]}</button>${scr==='match'?'<button onclick="go(&quot;fixtures&quot;)">Calendário ›</button>':''}</div>`:'';
 }
 function render(){
   try{
-    if(!S){if(UI.screen==='setup'){$('#app').innerHTML=renderSetup();}else renderMenu();return;}
+    if(UI.screen==='setup'||UI.screen==='menu'||!S){$('#app').className='landing';if(UI.screen==='setup'){$('#app').innerHTML=renderSetup();}else renderMenu();APP_ERROR=false;return;}
+    $('#app').className='session';
     if(!validSaveData(S)){throw new Error('Dados da carreira incompletos.');}
     if(S.fired&&UI.screen!=='fired')UI.screen='fired';
     const me=S.clubs[S.clubId];
     const scr=UI.screen;
-    const body={hub:scrHub,squad:scrSquad,competitions:scrCompetitions,club:scrClub,tactics:scrTactics,table:scrTable,
+    const body={hub:scrHub,squad:scrSquad,competitions:scrCompetitions,club:scrClub,roster:scrRoster,tactics:scrTactics,table:scrTable,
       fixtures:scrFixtures,match:scrMatch,finance:scrFinance,news:scrNews,
       save:scrSaveLoad,live:scrLive,transfers:scrTransfers,
       copa:scrCopaBrasil,regionais:scrRegionais,academy:scrAcademy,
       libertadores:scrLibertadores,board:scrBoard,fired:scrFired}[scr]||scrHub;
+    const subnav=sectionNav(scr);
     $('#app').innerHTML=`
-    ${scr==='hub'?'':`<div class="hdr">${badge(me.id)}<div class="info">
-      <div class="nm">${esc(me.name)}</div>
-      <div class="sb">${dateStr()} · ${me.div==='A'?'Série A':me.div==='B'?'Série B':'Sul-Americano'} · ${esc(S.managerName||'Treinador')}</div>
-    </div><div class="money">${fmtM(me.money)}</div></div>`}
+    ${careerHeader(me,scr)}
     ${SAVE_WARNING?'<div class="warn save-warning">'+esc(SAVE_WARNING)+' <button class="btn ghost sm2" style="margin-top:8px" onclick="go(\'save\')">Abrir backups</button></div>':''}
-    <main class="screen-content screen-${scr}">${routeBar(scr)}${body()}</main>
+    <main class="screen-content screen-${scr}">${subnav?'':routeBar(scr)}${stageHead(scr)}${subnav}${body()}</main>
     ${UI.screen==='fired'?'':nav()}`;
     if(UI.screen==='live'&&LV){
       refreshLiveData();
@@ -3250,62 +3303,84 @@ function nav(){
     <button onclick="showSubs()">Trocas · ${LV[(LV.h===S.clubId?'h':'a')+'SubsLeft']}</button>
     <button class="on" id="dockPlay" onclick="resumeFromDock()">${LV.halftime?'2º tempo':LV.playing?'Pausar':'Continuar'}</button>
   </div>`;
-  const groups=[['hub','🏠','Início',['hub']],['squad','👥','Elenco',['squad','tactics','academy']],
-    ['competitions','🏆','Competições',['competitions','table','fixtures','copa','regionais','libertadores']],
-    ['transfers','💼','Mercado',['transfers']],['club','🏟️','Clube',['club','finance','board','news','save']]];
+  const groups=[['hub','⌂','Início',['hub','match']],['squad','▦','Elenco',['squad','roster','tactics','academy']],
+    ['competitions','◇','Competições',['competitions','table','fixtures','copa','regionais','libertadores']],
+    ['transfers','⇄','Mercado',['transfers']],['club','▣','Clube',['club','finance','board','news','save']]];
   const active=groups.find(g=>g[3].includes(UI.screen))?.[0]||'hub';
   return '<div class="nav">'+groups.map(([k,i,l])=>'<button class="'+(active===k?'on':'')+'" onclick="go(\''+k+'\')"><span class="ic">'+i+'</span>'+l+'</button>').join('')+'</div>';
 }
 function go(k){
   if(UI.screen==='live'&&LV&&k!=='live')return;
+  if(k==='menu'){openCareerMenu();return;}
   if(k==='table'&&S)UI.comp=S.clubs[S.clubId].div;
   if(k==='offers'){UI.transTab='offers';k='transfers';}
   UI.screen=k;render();window.scrollTo(0,0);
 }
-function renderMenu(){
-  $('#app').innerHTML=`
-  <div class="setup-top">
-    <div style="font-size:44px">⚽</div><div class="kicker">Sua história começa aqui</div>
-    <div class="big-heading">BRASIL MANAGER 26</div>
-    <div class="sub-heading">Monte seu projeto, cuide do clube e dispute cada rodada.</div>
-  </div>
-  ${SAVE_WARNING?`<div class="warn">${esc(SAVE_WARNING)}</div>`:''}
-  ${hasSave()?`<div class="card"><div class="kicker">Carreira salva</div><h3 style="margin-top:6px">Continue de onde parou</h3><button class="btn green" onclick="cont()">▶ Continuar carreira</button></div>`:''}
-  <div class="card">
-    <div class="kicker">Modo carreira</div><h3 style="margin-top:6px">Assuma um clube brasileiro</h3>
-    <p class="section-intro">Escolha a divisão, encontre seu time e assuma o comando. A configuração leva três passos.</p>
-    <button class="btn" onclick="startSetup()">＋ Nova carreira</button>
-  </div>
-  <div style="text-align:center;color:#64778e;font-size:10px;padding:10px">40 clubes jogáveis · Séries A e B · Partidas ao vivo</div>`;
+function careerHeader(me,scr){
+  return `<header class="masthead"><div class="brand-mark">BR<span>FOOT</span></div><div class="mast-club">${badge(me.id,true)}<div><b>${esc(me.name)}</b><small>${dateStr()} · Série ${esc(me.div)}</small></div></div><button class="career-switch" onclick="openCareerMenu()" ${scr==='live'?'disabled':''}>Carreiras <span>›</span></button></header>`;
 }
-function startSetup(){SETUP={step:1,division:'A',clubIndex:0,managerName:''};UI.screen='setup';render();}
-function chooseDivision(d){SETUP.division=d;SETUP.clubIndex=0;SETUP.step=2;render();}
-function chooseClub(i){SETUP.clubIndex=i;SETUP.step=3;render();}
-function backSetup(){if(SETUP.step>1)SETUP.step--;else UI.screen='menu';render();}
+const AREA_TITLES={hub:'Central',squad:'Escalação',roster:'Jogadores',tactics:'Tática',academy:'Categorias de base',competitions:'Competições',table:'Classificação',fixtures:'Calendário',copa:'Copa do Brasil',regionais:'Copas regionais',libertadores:'Libertadores',transfers:'Mercado',club:'Gestão do clube',board:'Diretoria',finance:'Finanças',news:'Notícias',save:'Salvar e recuperar',match:'Resultado',fired:'Fim de ciclo'};
+function stageHead(scr){
+  if(scr==='live'||scr==='hub')return '';
+  return `<div class="stage-head"><h1>${AREA_TITLES[scr]||'Carreira'}</h1>${scr==='club'?'<span>Temporada '+S.season+'</span>':''}</div>`;
+}
+function sectionNav(scr){
+  const groups=[{routes:['squad','roster','tactics','academy'],items:[['squad','Titulares'],['roster','Jogadores'],['tactics','Tática'],['academy','Base']]},
+    {routes:['competitions','table','fixtures','copa','regionais','libertadores'],items:[['competitions','Visão geral'],['table','Tabela'],['fixtures','Calendário']]},
+    {routes:['club','finance','board','news','save'],items:[['club','Visão geral'],['finance','Finanças'],['board','Diretoria'],['news','Notícias'],['save','Backup']]}];
+  const group=groups.find(g=>g.routes.includes(scr));if(!group)return '';
+  return `<div class="section-nav" aria-label="Seções">${group.items.map(([key,label])=>`<button class="${key===scr?'selected':''}" aria-current="${key===scr?'page':'false'}" onclick="go('${key}')">${label}</button>`).join('')}</div>`;
+}
+function careerBadge(c){return `<span class="badge lg" style="--c1:${esc(c.c1||'#39484b')};--c2:${esc(c.c2||'#1c2425')}">${esc(c.abbr||'BR')}</span>`;}
+function renderMenu(){
+  const slots=careerSlots(),active=slots.find(x=>x.key===KEY&&!x.empty&&!x.invalid),saved=slots.filter(x=>!x.empty);
+  $('#app').className='landing';
+  $('#app').innerHTML=`
+  <header class="launch-top"><div class="brand-mark">BR<span>FOOT</span></div><span>MODO CARREIRA</span></header>
+  <section class="launch-hero"><div class="launch-lines" aria-hidden="true"></div><p>GESTÃO DE FUTEBOL BRASILEIRO</p><h1>O futebol<br>é seu.</h1><div class="launch-meta">40 clubes <span>·</span> Séries A e B <span>·</span> Partidas ao vivo</div>
+  <div class="launch-actions">${active?`<button class="btn green" onclick="cont()">Continuar ${esc(active.club.name)} <span>›</span></button>`:''}
+  <button class="btn ${active?'ghost':'green'}" onclick="startSetup()">Nova carreira <span>＋</span></button></div></section>
+  ${SAVE_WARNING?`<div class="warn">${esc(SAVE_WARNING)}</div>`:''}
+  <div class="section-heading"><h2>Minhas carreiras</h2><small>${saved.length}/${CAREER_KEYS.length} vagas</small></div>
+  <div class="career-list">${slots.map(slot=>slot.empty?`<button class="career-empty" onclick="startSetup(${slot.index})"><span>＋</span><div><b>Carreira ${slot.index+1}</b><small>Vaga livre</small></div><span>›</span></button>`:
+     slot.invalid?`<div class="career-entry"><b>Carreira ${slot.index+1} · arquivo não reconhecido</b><div class="career-controls"><button onclick="downloadCareer(${slot.index})">Exportar arquivo</button><button onclick="deleteCareer(${slot.index})">Excluir</button></div></div>`:
+     `<article class="career-entry"><button class="career-resume" onclick="selectCareer(${slot.index})">${careerBadge(slot.club)}<div><b>${esc(slot.club.name)}</b><small>${esc(slot.name)} · Série ${esc(slot.club.div)} · ${slot.season} · ${slot.fired?'Demitido':'Rodada '+(slot.round+1)}</small></div><span>${slot.key===KEY?'Atual':'Abrir'} ›</span></button><div class="career-controls"><button onclick="downloadCareer(${slot.index})">Exportar backup</button><button onclick="deleteCareer(${slot.index})">Excluir</button></div></article>`).join('')}</div>
+  <button class="btn ghost" onclick="openImport()">Importar backup .json</button>
+  <section id="menuImport" hidden>${importMarkup()}</section>
+  <p class="local-note">Carreiras salvas neste navegador. Exporte backups para manter cópias independentes do aparelho.</p>`;
+}
+function openImport(){const panel=document.getElementById('menuImport');if(panel){panel.hidden=false;panel.scrollIntoView({block:'start'});}}
+function startSetup(index){
+  if(LV||agendaBusy)return;
+  if(S&&!save()){alert('Exporte um backup da carreira atual antes de iniciar outra.');return;}
+  const slots=careerSlots(),slot=Number.isInteger(index)?slots[index]:slots.find(x=>x.empty);
+  if(!slot||!slot.empty){UI.screen='menu';render();alert('Todas as vagas estão ocupadas. Exporte uma carreira e exclua somente a vaga que quiser liberar.');return;}
+  SETUP={step:1,division:'A',clubIndex:0,managerName:'',slot:slot.index};UI.screen='setup';render();window.scrollTo(0,0);
+}
+function chooseDivision(d){if(!DB[d])return;SETUP.division=d;SETUP.clubIndex=0;SETUP.step=2;render();window.scrollTo(0,0);}
+function chooseClub(i){if(!DB[SETUP.division]?.[i])return;SETUP.clubIndex=i;SETUP.step=3;render();window.scrollTo(0,0);}
+function backSetup(){if(SETUP.step>1)SETUP.step--;else UI.screen='menu';render();window.scrollTo(0,0);}
 function renderSetup(){
   const step=SETUP.step,teams=DB[SETUP.division],selected=teams[SETUP.clubIndex];
-  const progress=`<div class="stepbar"><i class="${step>=1?'done':''}"></i><i class="${step>=2?'done':''}"></i><i class="${step>=3?'done':''}"></i></div>`;
-  if(step===1)return `<div class="setup-top"><div class="kicker">Nova carreira · Passo 1 de 3</div><div class="big-heading">Escolha a divisão</div><div class="sub-heading">Comece na elite ou construa uma campanha de acesso.</div>${progress}</div>
-    <div class="division-grid">
-      <button class="division-tile" onclick="chooseDivision('A')"><div style="font-size:27px">🏆</div><strong>Série A</strong><span>20 clubes · Pressão alta · Elencos mais fortes</span></button>
-      <button class="division-tile" onclick="chooseDivision('B')"><div style="font-size:27px">🚀</div><strong>Série B</strong><span>20 clubes · Projeto de acesso · Orçamento mais curto</span></button>
-    </div><button class="btn ghost" style="margin-top:12px" onclick="backSetup()">← Voltar</button>`;
-  if(step===2)return `<div class="setup-top"><div class="kicker">Nova carreira · Passo 2 de 3</div><div class="big-heading">Escolha seu clube</div><div class="sub-heading">${SETUP.division==='A'?'Campeonato Brasileiro Série A':'Campeonato Brasileiro Série B'} · 20 opções</div>${progress}</div>
-    <div class="card" style="padding:9px"><div style="max-height:58dvh;overflow:auto">${teams.map((c,i)=>`<button type="button" class="choice-card ${i===SETUP.clubIndex?'active':''}" onclick="chooseClub(${i})"><div class="badge" style="--c1:${c[2]};--c2:${c[3]}">${c[1]}</div><div class="copy"><div class="name">${esc(c[0])}</div><div class="meta">${esc(c[4])} · Força ${c[6]}</div></div><div class="arrow">›</div></button>`).join('')}</div></div>
-    <button class="btn ghost" onclick="backSetup()">← Escolher outra divisão</button>`;
-  return `<div class="setup-top"><div class="kicker">Nova carreira · Passo 3 de 3</div><div class="big-heading">Assuma o comando</div><div class="sub-heading">Confirme seu clube e dê um nome ao treinador.</div>${progress}</div>
-    <div class="hero-club"><div class="hero-row"><div class="badge lg" style="--c1:${selected[2]};--c2:${selected[3]}">${selected[1]}</div><div style="flex:1;min-width:0"><div class="club-name">${esc(selected[0])}</div><div class="club-meta">${SETUP.division==='A'?'Série A':'Série B'} · ${esc(selected[4])}/${selected[5]} · Força ${selected[6]}</div></div></div></div>
-    <div class="card"><h3>Seu treinador</h3><label for="managerName" class="hint">Nome que aparecerá na carreira</label><input id="managerName" type="text" maxlength="28" placeholder="Ex.: Técnico" value="${esc(SETUP.managerName)}" oninput="SETUP.managerName=this.value"></div>
-    <button class="btn green" onclick="beginCareer()">Assumir ${esc(selected[0])} →</button>
-    <button class="btn ghost" onclick="backSetup()">← Trocar clube</button>`;
+  const names=['Divisão','Clube','Treinador'];
+  const head=`<header class="launch-top"><div class="brand-mark">BR<span>FOOT</span></div><button class="text-button" onclick="backSetup()">‹ Voltar</button></header><div class="setup-progress">${names.map((name,i)=>`<span class="${step===i+1?'current':step>i+1?'complete':''}">${name}</span>`).join('')}</div>`;
+  const lead=title=>`<div class="setup-lead"><small>Nova carreira · Passo ${step} de 3</small><h1>${title}</h1></div>`;
+  if(step===1)return head+lead('Onde você vai começar?')+`<div class="league-select"><button class="league-option elite" onclick="chooseDivision('A')"><div><small>CAMPEONATO BRASILEIRO</small><strong>Série A</strong><span>20 clubes · Disputa pelo título</span></div><b>›</b></button><button class="league-option access" onclick="chooseDivision('B')"><div><small>CAMPEONATO BRASILEIRO</small><strong>Série B</strong><span>20 clubes · Disputa pelo acesso</span></div><b>›</b></button></div>`;
+  if(step===2)return head+lead('Escolha seu clube')+`<div class="selection-toolbar"><b>Série ${SETUP.division}</b><span>20 clubes</span></div><div class="club-picker">${teams.map((c,i)=>`<button type="button" class="choice-card" onclick="chooseClub(${i})"><span class="badge" style="--c1:${c[2]};--c2:${c[3]}">${c[1]}</span><span class="copy"><b class="name">${esc(c[0])}</b><small class="meta">${esc(c[4])} / ${esc(c[5])}</small></span><span class="strength"><b>${c[6]}</b><small>FORÇA</small></span></button>`).join('')}</div>`;
+  return head+lead('Assuma o comando')+`<section class="signed-club" style="--club-color:${selected[2]}"><div class="badge lg" style="--c1:${selected[2]};--c2:${selected[3]}">${selected[1]}</div><h2>${esc(selected[0])}</h2><p>Série ${SETUP.division} · ${esc(selected[4])}/${esc(selected[5])}</p><div class="signed-stats"><div><b>${selected[6]}</b><small>Força</small></div><div><b>2026</b><small>Temporada inicial</small></div></div></section><div class="card manager-field"><label for="managerName">Nome do treinador</label><input id="managerName" type="text" maxlength="28" placeholder="Treinador" value="${esc(SETUP.managerName)}" oninput="SETUP.managerName=this.value"></div><button class="btn green" onclick="beginCareer()">Começar com ${esc(selected[0])}</button><p class="local-note">Uma nova carreira independente. Os outros saves permanecem disponíveis.</p>`;
 }
 function beginCareer(){
-  if(hasSave()&&!confirm('Começar uma nova carreira? O save atual será substituído. Exporte um backup antes, se quiser guardá-lo.'))return;
+  const slot=careerSlots()[SETUP.slot];
+  if(!slot||!slot.empty){alert('A vaga não está livre. Volte às carreiras e escolha outra.');return;}
+  const previous=S,previousKey=KEY,previousUI={...UI},previousPid=pid,previousWarning=SAVE_WARNING;
   const name=(document.getElementById('managerName')?.value||SETUP.managerName||'Treinador').trim().slice(0,28)||'Treinador';
-  newGame(SETUP.clubIndex,SETUP.division,name);
+  try{
+    KEY=slot.key;newGame(SETUP.clubIndex,SETUP.division,name,false);
+    if(!save())throw Error('Armazenamento insuficiente');
+    rememberCareer();render();window.scrollTo(0,0);
+  }catch(e){S=previous;KEY=previousKey;Object.assign(UI,previousUI);pid=previousPid;SAVE_WARNING=previousWarning;alert('Não foi possível salvar a nova carreira. Nenhuma carreira anterior foi substituída. Exporte um backup e libere espaço se necessário.');render();}
 }
-
-function cont(){if(load()){ensureFinancialSystem();save();UI.screen='hub';render();}else renderMenu();}
+function cont(){selectCareer(CAREER_KEYS.indexOf(KEY));}
 
 function scrHub(){
   const me=S.clubs[S.clubId],nm=nextUserMatch(),st=standings(me.div);
@@ -3358,21 +3433,23 @@ function scrHub(){
   const leagueFixtures=me.div==='B'?S.fixturesB:S.fixturesA;
   const nextFixtures=leagueFixtures.filter(m=>!m.played&&(m.h===me.id||m.a===me.id)&&m!==nm).slice(0,3);
   const upcoming=S.agenda?agendaList(3,!!nm):nextFixtures.length?nextFixtures.map((m,i)=>{const home=m.h===me.id,opp=S.clubs[home?m.a:m.h];return '<div class="p"><div style="width:26px;color:#7e92aa;font-size:10px;font-weight:900">'+(m.r+1)+'ª</div>'+badge(opp.id,true)+'<div class="inf"><div class="pn">'+(home?'vs':'@')+' '+esc(opp.name)+'</div><div class="ps">'+(home?'Em casa':'Fora de casa')+'</div></div><div class="ps">'+(i===0?'PRÓXIMO':'AGENDADO')+'</div></div>';}).join(''):'<p class="hint">Sem partidas restantes na liga.</p>';
-  return '<div class="hero-club"><div class="hero-row">'+badge(me.id,false,true)+'<div style="flex:1;min-width:0"><div class="club-name">'+esc(me.name)+'</div>'+
-    '<div class="club-meta">'+(me.div==='A'?'Série A':'Série B')+' · '+dateStr()+' · '+esc(S.managerName||'Treinador')+'</div></div>'+
-    '<div class="hero-money"><small>CAIXA</small>'+fmtM(me.money)+'</div></div></div>'+
-    '<div class="hub-section-title">'+(nm?'Próxima partida':'Temporada')+'</div>'+matchCard+recap+
-    '<div class="hub-metrics"><div class="metric"><b>'+(st.find(x=>x.id===me.id)?.p?pos+'º':'—')+'</b><span>Posição</span></div>'+
-    '<div class="metric"><b>'+(st.find(x=>x.id===me.id)?.pts||0)+'</b><span>Pontos</span></div>'+
-    '<div class="metric"><b>'+me.morale+'</b><span>Moral</span></div></div>'+
-    `<section class="central-block decisions"><h3>Prioridades <span>${tasks.length}</span></h3>${taskHtml}</section>
-    <details class="central-block schedule"><summary>Agenda <small>Próximos jogos</small></summary>
-      ${upcoming}<button class="btn ghost" onclick="go('competitions')">Ver Competições</button>
-    </details>
-    <details class="central-block season-tools"><summary>Temporada <small>Simulação</small></summary>
-      <p class="hint">Avança até o fim da temporada. Você ainda poderá cancelar na confirmação.</p>
-      ${nm?'<button class="btn ghost" onclick="simulateSeason()">Simular temporada inteira</button>':'<p class="hint">Temporada concluída.</p>'}
-    </details>`;
+  const ranking=st.find(x=>x.id===me.id),played=ranking?.p||0;
+  const matches=leagueFixtures.filter(m=>m.played&&(m.h===me.id||m.a===me.id)).slice(-5);
+  const form=matches.map(m=>{const mine=m.h===me.id?m.gh:m.ga,theirs=m.h===me.id?m.ga:m.gh;return mine>theirs?'V':mine===theirs?'E':'D';});
+  const recent=S.news[S.news.length-1];
+  return `<div class="central-title"><div><small>Temporada ${S.season} · Série ${me.div}</small><h1>Central</h1></div><span>${esc(S.managerName)}</span></div>
+  <div class="hub-columns"><div class="hub-main">
+    <section class="fixture-block"><div class="section-heading"><h2>${nm?'Próxima partida':'Temporada'}</h2><button class="text-button" onclick="go('fixtures')">Calendário ›</button></div>${matchCard}${recap}</section>
+    <div class="section-heading"><h2>Decisões</h2><small>${tasks.length?tasks.length+' pendentes':'Em dia'}</small></div>
+    <section class="central-block decisions">${taskHtml}</section>
+    <div class="quick-actions"><button onclick="go('squad')"><b>Escalação</b><small>${esc(me.formation)} · ${me.squad.filter(p=>!p.injured&&p.fatigue>60).length} desgastados</small><span>›</span></button><button onclick="go('transfers')"><b>Mercado</b><small>${S.transferWindow?'Janela aberta':'Janela fechada'}</small><span>›</span></button></div>
+  </div><aside class="hub-side">
+    <section class="standing-panel"><div class="section-heading"><h2>Brasileirão</h2><button class="text-button" onclick="go('table')">Tabela ›</button></div><div class="standing-core"><div><b>${played?pos+'º':'—'}</b><small>Posição</small></div><div><b>${ranking?.pts||0}<small> pts</small></b><small>${played}/38 jogos</small></div></div><div class="standing-track"><i style="width:${Math.min(100,played/38*100)}%"></i></div><div class="form-strip"><small>Últimos 5</small>${form.length?form.map(v=>`<b class="form-${v}">${v}</b>`).join(''):'<span>Sem jogos disputados</span>'}</div></section>
+    <div class="club-snapshot"><button onclick="go('finance')"><small>Caixa</small><b>${fmtM(me.money)}</b><span>Finanças ›</span></button><button onclick="go('board')"><small>Confiança</small><b>${conf}/100</b><span>Diretoria ›</span></button></div>
+    <details class="central-block schedule"><summary>Agenda <small>Próximos jogos</small></summary>${upcoming}<button class="btn ghost" onclick="go('competitions')">Ver Competições</button></details>
+    ${recent?`<section class="news-brief"><div class="section-heading"><h2>Notícias</h2><button class="text-button" onclick="go('news')">Todas ›</button></div><h3>${esc(recent.t)}</h3><p>${esc(recent.m)}</p></section>`:''}
+    <details class="central-block season-tools"><summary>Temporada <small>Simulação</small></summary><p class="hint">Avance até o fim da temporada.</p>${nm?'<button class="btn ghost" onclick="simulateSeason()">Simular temporada inteira</button>':'<p class="hint">Temporada concluída.</p>'}</details>
+  </aside></div>`;
 }
 function squadOptions(me,xi,index){
   const starter=xi[index];
@@ -3494,8 +3571,22 @@ function scrSquad(){
     </div>
     <p class="hint">Sem escalação salva, o jogo continua escolhendo automaticamente a cada partida. O desgaste influencia a prioridade, mas não bloqueia sozinho um atleta.</p>
   </div>`;
-  return `<div class="row"><button class="btn ghost sm2" onclick="go('tactics')">🧠 Táticas</button><button class="btn ghost sm2" onclick="go('academy')">🌱 Base de jovens</button></div>${requests.length?`<div class="card" style="border-color:#9b713a"><h3>⚠️ Insatisfação no elenco (${requests.length})</h3>${requests.map(p=>`<div class="st"><span>${esc(p.name)} · ${p.personality?.label||'Jogador'}</span><b>${esc(p.requestReason||'Quer sair')}</b></div>`).join('')}<p class="hint">Recuperar espaço em campo pode fazer o jogador retirar o pedido.</p></div>`:''}${lineupCard}<div class="card">
-    <h3>Elenco · ${sq.length} jogadores</h3>
+  return `<div class="squad-layout"><div class="squad-field">${lineupCard}</div><aside class="squad-aside">
+  <div class="squad-status"><div><small>Disponíveis</small><b>${sq.length-injured}/${sq.length}</b></div><div><small>Desgastados</small><b>${tired}</b></div><div><small>Lesionados</small><b>${injured}</b></div></div>
+  ${requests.length?`<div class="card"><h3>Insatisfação no elenco (${requests.length})</h3>${requests.map(p=>`<div class="st"><span>${esc(p.name)}</span><b>${esc(p.requestReason||'Quer sair')}</b></div>`).join('')}</div>`:''}
+  <button class="area-link" onclick="go('roster')"><div><b>Todos os jogadores</b><small>${sq.length} atletas · Contratos e condição</small></div><span>›</span></button>
+  <button class="area-link" onclick="go('tactics')"><div><b>Tática de jogo</b><small>${esc(formation)} · Ajustar estilo</small></div><span>›</span></button>
+  <button class="area-link" onclick="go('academy')"><div><b>Categorias de base</b><small>Descoberta e promoção</small></div><span>›</span></button></aside></div>`;
+}
+function setRosterFilter(value){UI.rosterFilter=value;render();}
+function scrRoster(){
+  const me=S.clubs[S.clubId],order={GK:0,ZAG:1,LAT:2,VOL:3,MEI:4,PON:5,ATA:6};
+  const all=[...me.squad].sort((a,b)=>order[a.pos]-order[b.pos]||b.ovr-a.ovr);
+  const filter=UI.rosterFilter||'all',xi=new Set(pickLineup(me,me.formation).map(x=>x.id));
+  const sq=all.filter(p=>filter==='all'||filter==='xi'&&xi.has(p.id)||filter==='bench'&&!xi.has(p.id)||filter==='injured'&&p.injured||filter===p.pos);
+  return `<div class="roster-filter"><label for="rosterFilter">Mostrar jogadores</label><select id="rosterFilter" onchange="setRosterFilter(this.value)">${[['all','Todos'],['xi','Titulares'],['bench','Reservas'],['injured','Lesionados'],...Object.keys(order).map(p=>[p,p])].map(([k,l])=>`<option value="${k}" ${filter===k?'selected':''}>${l}</option>`).join('')}</select></div>
+  <div class="card">
+    <h3>${sq.length} / ${all.length} jogadores</h3>
     <div style="font-size:11px;color:#7c8aa0;margin-bottom:6px">
       Folha mensal: <b style="color:#e9edf2">${fmtCash(clubPayroll(me))}</b>
     </div>
@@ -3503,7 +3594,7 @@ function scrSquad(){
       <div class="pos ${p.pos}">${p.pos}</div>
       <div class="inf">
         <div class="pn">${esc(p.name)} ${p.injured?'🚑':''} ${p.injured&&Number.isFinite(p.fitOnDay)&&S.agenda?'Retorno em '+agendaDate({day:p.fitOnDay}).toLocaleDateString('pt-BR'):''}</div>
-        <div class="ps">${p.age}a · ${fmtM(p.value)} · ${fmtCash(p.wage)}/mês · moral ${p.morale}</div>
+        <div class="ps">${xi.has(p.id)?'Titular':'Reserva'} · ${p.age}a · ${fmtM(p.value)} · ${fmtCash(p.wage)}/mês · moral ${p.morale}</div>
         <div class="ps">${esc(p.personality?.label||'Perfil indefinido')} · ${p.playingTimeStatus||'Rotação'} · ${p.seasonAppearances||0} jogos/${p.seasonMinutes||0} min${p.transferRequest?' · ⚠️ Pediu para sair':''}</div>
         <div class="bar"><i style="width:${p.fatigue}%;background:${p.fatigue>60?'#ff7b7b':'#4d8dff'}"></i></div>
       </div>
@@ -3702,53 +3793,45 @@ function scrNews(){
   </div>`;
 }
 
+function areaLink(route,title,description,extra=''){
+  return `<button class="area-link" onclick="go('${route}')"><div><b>${title}</b><small>${description}</small></div>${extra?`<span class="area-extra">${extra}</span>`:''}<span>›</span></button>`;
+}
 function scrCompetitions(){
-  const copa=S.copaBrasil,regional=S.regionais,lib=S.libertadores;
+  const me=S.clubs[S.clubId],copa=S.copaBrasil,regional=S.regionais,lib=S.libertadores,table=standings(me.div);
+  const pos=table.findIndex(x=>x.id===me.id)+1,row=table.find(x=>x.id===me.id);
   const regionalLabel=regional?(regional.status==='finished'?'Temporada concluída':'Em andamento'):'Não iniciadas';
   const copaLabel=copa?(copa.stage==='finished'?'Campeão definido':copaStageName(copa.stage)):'Aguardando início';
   const libLabel=lib?(lib.stage==='finished'?'Torneio concluído':lib.stage==='knockout'?'Mata-mata':'Fase de grupos'):'Aguardando classificação';
-  return '<div class="card"><h3>Competições</h3><p class="section-intro">Acompanhe sua campanha, calendário e disputas em andamento.</p>'+
-    '<button class="btn" onclick="go(\'table\')">🏆 Classificação do Brasileirão</button>'+
-    '<button class="btn ghost" onclick="go(\'fixtures\')">📅 Calendário e resultados</button></div>'+
-    '<div class="card"><h3>Copas</h3>'+
-    '<div class="st"><span>Copa do Brasil</span><b>'+copaLabel+'</b></div><button class="btn sm2" onclick="go(\'copa\')">Abrir Copa do Brasil</button>'+
-    '<div class="st"><span>Copas regionais</span><b>'+regionalLabel+'</b></div><button class="btn sm2" onclick="go(\'regionais\')">Abrir regionais</button>'+
-    '<div class="st"><span>Libertadores</span><b>'+libLabel+'</b></div><button class="btn sm2" onclick="go(\'libertadores\')">Abrir Libertadores</button></div>';
+  return `<div class="competition-feature"><div class="competition-type">CAMPEONATO BRASILEIRO</div><h2>Série ${me.div}</h2><div class="competition-stats"><div><b>${row?.p?pos+'º':'—'}</b><small>Classificação</small></div><div><b>${row?.pts||0}</b><small>Pontos</small></div><div><b>${row?.p||0}/38</b><small>Jogos</small></div></div><div class="competition-actions"><button class="btn green" onclick="go('table')">Ver classificação</button><button class="btn ghost" onclick="go('fixtures')">Calendário</button></div></div>
+  <div class="section-heading"><h2>Copas</h2></div><div class="cup-grid">
+    <button class="cup-link national" onclick="go('copa')"><small>NACIONAL</small><b>Copa do Brasil</b><span>${esc(copaLabel)} ›</span></button>
+    <button class="cup-link regional" onclick="go('regionais')"><small>REGIONAL</small><b>Copas regionais</b><span>${esc(regionalLabel)} ›</span></button>
+    <button class="cup-link continental" onclick="go('libertadores')"><small>CONTINENTAL</small><b>Libertadores</b><span>${esc(libLabel)} ›</span></button>
+  </div>`;
 }
 function scrClub(){
-  const me=S.clubs[S.clubId],p=financeProjection(me);
-  const trust=Math.round(me.memory?.boardTrust??S.boardConfidence??65);
-  return '<div class="hero-club"><div class="hero-row">'+badge(me.id,false,true)+
-    '<div style="flex:1;min-width:0"><div class="club-name">'+esc(me.name)+'</div><div class="club-meta">'+(me.div==='A'?'Série A':'Série B')+' · '+esc(me.project?.label||'Projeto esportivo')+'</div></div>'+
-    '<div class="hero-money"><small>CONFIANÇA</small>'+trust+'/100</div></div></div>'+
-    '<div class="card"><h3>Gestão do clube</h3>'+
-    '<div class="st"><span>Caixa</span><b>'+fmtM(me.money)+'</b></div>'+
-    '<div class="st"><span>Folha mensal</span><b>'+fmtCash(p.payroll)+'</b></div>'+
-    '<div class="st"><span>Projeção anual</span><b style="color:'+(p.buffer>=0?'#45d69a':'#ff747e')+'">'+fmtM(p.buffer)+'</b></div>'+
-    '<div class="st"><span>Projeto esportivo</span><b>'+esc(me.project?.label||'Crescimento sustentável')+'</b></div>'+
-    '<div class="st"><span>Treinador</span><b>'+esc(me.coach?.name||S.managerName||'Treinador')+'</b></div>'+
-    '<div class="st"><span>Filosofia</span><b>'+esc(me.coach?.philosophy||'Equilíbrio e gestão')+'</b></div>'+
-    '<div class="st"><span>Formação preferida</span><b>'+esc(me.coach?.preferredFormation||'4-3-3')+'</b></div></div>'+
-    '<div class="card"><h3>Áreas do clube</h3>'+
-    '<button class="btn" onclick="go(\'board\')">🏛️ Diretoria e objetivos</button>'+
-    '<button class="btn ghost" onclick="go(\'finance\')">💰 Finanças detalhadas</button>'+
-    '<button class="btn ghost" onclick="go(\'news\')">📨 Notícias e mensagens</button>'+
-    '<button class="btn ghost" onclick="go(\'save\')">💾 Salvar / exportar carreira</button></div>';
+  const me=S.clubs[S.clubId],p=financeProjection(me),trust=Math.round(S.boardConfidence||0);
+  return `<section class="club-overview"><div class="club-overview-head">${badge(me.id,false,true)}<div><h2>${esc(me.name)}</h2><small>${esc(me.project?.label||'Projeto esportivo')} · Série ${me.div}</small></div></div><div class="club-overview-stats"><div><small>Caixa</small><b>${fmtM(me.money)}</b></div><div><small>Folha mensal</small><b>${fmtCash(p.payroll)}</b></div><div><small>Confiança</small><b>${trust}/100</b><div class="standing-track"><i style="width:${clamp(trust,0,100)}%"></i></div></div><div><small>Margem financeira</small><b>${fmtM(p.buffer)}</b></div></div></section>
+  <div class="section-heading"><h2>Administração</h2></div><div class="area-list">${areaLink('finance','Finanças','Fluxo de caixa, crédito e orçamento')}${areaLink('board','Diretoria','Objetivos, confiança e histórico')}${areaLink('news','Notícias','Eventos e mensagens do clube')}${areaLink('save','Salvar e recuperar','Exportar ou importar arquivo de carreira')}</div>
+  <section class="coach-profile"><div><small>Projeto esportivo</small><b>${esc(me.project?.label||'Crescimento sustentável')}</b></div><div><small>Treinador</small><b>${esc(me.coach?.name||S.managerName)}</b></div><div><small>Filosofia</small><b>${esc(me.coach?.philosophy||'Equilíbrio')}</b></div><div><small>Formação</small><b>${esc(me.coach?.preferredFormation||'4-3-3')}</b></div></section>
+  <button class="area-link career-exit" onclick="openCareerMenu()"><div><b>Minhas carreiras</b><small>Troque de time ou comece um novo save</small></div><span>›</span></button>`;
 }
+
 function scrTransfers(){
   const f=S.clubs[S.clubId].finance;
   const banNotice=f.transferBanMonths>0?`<div class="warn">🚫 <b>TRANSFER BAN</b><br>O clube não pode registrar reforços por ${f.transferBanMonths} mês(es). Regularize os atrasos e cumpra o período de sanção.</div>`:'';
   const tab=UI.transTab||'targets';
-  const marketHead=S.transferWindow?`<div class="card" style="border-color:#37d67a"><h3>💼 Janela aberta</h3><p class="hint">As propostas atuais expiram ao fim da ${S.transferWindow==='mid'?35:38}ª rodada da liga.</p></div>`:`<div class="card"><h3>Mercado fechado</h3><p class="hint">Negociações entre clubes acontecem nas janelas das rodadas 10 e 35. Você ainda pode consultar contratos e jogadores livres.</p></div>`;
+  const me=S.clubs[S.clubId],p=financeProjection(me);
+  const marketHead=`<section class="market-overview"><div class="market-status"><span>${S.transferWindow?'Janela aberta':'Janela fechada'}</span><small>${S.transferWindow?'Até a rodada '+(S.transferWindow==='mid'?35:38):'Contratos e livres disponíveis'}</small></div><div class="market-figures"><div><small>Caixa</small><b>${fmtM(me.money)}</b></div><div><small>Margem após reserva</small><b>${fmtM(p.buffer)}</b></div></div><button class="text-button" onclick="go('finance')">Planejamento financeiro ›</button></section>`;
   return `${banNotice}${marketHead}
-  <div class="tabs" style="flex-wrap:wrap">
+  <div class="tabs market-tabs">
     <button class="${tab==='targets'?'on':''}" onclick="setTransTab('targets')">Alvos (${S.transferTargets.length})</button>
     <button class="${tab==='offers'?'on':''}" onclick="setTransTab('offers')">Propostas (${S.incomingOffers.length})</button>
     <button class="${tab==='free'?'on':''}" onclick="setTransTab('free')">Livres (${(S.freeAgents||[]).length})</button>
     <button class="${tab==='contracts'?'on':''}" onclick="setTransTab('contracts')">Contratos</button>
   </div>
   ${tab==='targets'?(S.transferWindow?renderTargets():`<div class="card"><p class="hint">Os alvos estarão disponíveis na próxima janela.</p></div>`):tab==='offers'?renderOffers():tab==='free'?renderFreeAgents():renderContracts()}
-  ${renderAIMarketHistory()}`;
+  <details class="history-fold"><summary>Movimentações da liga</summary>${renderAIMarketHistory()}</details>`;
 }
 function renderAIMarketHistory(){
   const items=(S.aiTransferHistory||[]).slice(-8).reverse();
@@ -3909,7 +3992,7 @@ function scrFired(){
   return `<div class="card" style="border-color:#c8102e">
     <h3 style="color:#ff7b7b">🚨 Demitido</h3>
     <p style="font-size:13px;line-height:1.6">A diretoria do ${esc(S.clubs[S.clubId].name)} encerrou seu contrato.</p>
-    <button class="btn green" style="margin-top:14px" onclick="if(confirm('Nova carreira?')){localStorage.removeItem('${KEY}');location.reload();}">▶ Nova carreira</button>
+    <button class="btn green" style="margin-top:14px" onclick="openCareerMenu()">▶ Nova carreira</button>
   </div>`;
 }
 
@@ -3937,28 +4020,29 @@ function scrMatch(){
   <button class="btn" onclick="go('hub')">Voltar à Central</button>`;
 }
 
+function importMarkup(){return `<div class="card">
+    <h3>Importar backup</h3>
+    <label class="btn ghost" for="loadFile" style="display:flex;align-items:center;justify-content:center">Escolher backup .json</label>
+    <input id="loadFile" type="file" accept=".json,application/json" onchange="importSaveFile(this)" style="display:none">
+    <p class="hint">Também é possível colar um backup manualmente:</p>
+    <textarea id="loadTxt" class="jsonbox" placeholder="Cole o JSON..."></textarea>
+    <button class="btn" style="margin-top:8px" onclick="doLoad()">Carregar texto</button>
+  </div>`;}
 function scrSaveLoad(){
   const me=S.clubs[S.clubId];
   return `<div class="card">
-    <h3>💾 Salvar</h3>
-    <button class="btn green" onclick="downloadSaveJSON()">⬇️ Baixar backup .json</button>
-    <button class="btn ghost" onclick="genSaveJSON()">📄 Gerar JSON para copiar</button>
+    <h3>Salvar uma cópia</h3>
+    <button class="btn green" onclick="downloadSaveJSON()">Baixar backup .json</button>
+    <button class="btn ghost" onclick="genSaveJSON()">Gerar JSON para copiar</button>
     <div id="saveOut" style="display:none;margin-top:10px">
       <textarea id="saveTxt" readonly class="jsonbox"></textarea>
       <div class="row" style="margin-top:8px">
-        <button class="btn ghost sm2" onclick="copySave()">📋 Copiar</button>
+        <button class="btn ghost sm2" onclick="copySave()">Copiar</button>
       </div>
       <p class="hint" id="saveSize"></p>
     </div>
   </div>
-  <div class="card">
-    <h3>📥 Carregar</h3>
-    <label class="btn ghost" for="loadFile" style="display:flex;align-items:center;justify-content:center">📂 Escolher backup .json</label>
-    <input id="loadFile" type="file" accept=".json,application/json" onchange="importSaveFile(this)" style="display:none">
-    <p class="hint">Também é possível colar um backup manualmente:</p>
-    <textarea id="loadTxt" class="jsonbox" placeholder="Cole o JSON..."></textarea>
-    <button class="btn" style="margin-top:8px" onclick="doLoad()">📥 Carregar texto</button>
-  </div>
+  ${importMarkup()}
   <div class="card">
     <h3>Save atual</h3>
     <div class="st"><span>Treinador</span><b>${esc(S.managerName||'Treinador')}</b></div>
@@ -3968,8 +4052,8 @@ function scrSaveLoad(){
     <div class="st"><span>Confiança</span><b>${S.boardConfidence}</b></div>
   </div>
   <div class="card">
-    <h3>⚠️ Perigo</h3>
-    <button class="btn ghost" style="color:#ff7b7b;border:1px solid #ff7b7b" onclick="wipeSave()">🗑 Apagar</button>
+    <h3>Gerenciar carreira</h3><button class="btn" onclick="openCareerMenu()">Minhas carreiras</button>
+    <button class="btn ghost" style="color:#ff7b7b;border:1px solid #ff7b7b" onclick="wipeSave()">Excluir esta carreira</button>
   </div>`;
 }
 function genSaveJSON(){
@@ -4012,22 +4096,24 @@ function copySave(){
 }
 function doLoad(){
   const txt=document.getElementById('loadTxt').value.trim();
-  if(!txt) return alert('Cole o JSON');
-  let p;try{p=JSON.parse(txt);}catch(e){return alert('❌ JSON inválido');}
-  if(!validSaveData(p)) return alert('❌ Arquivo incompatível ou incompleto.');
-  if(!confirm('Carregar? Substituirá o jogo atual.')) return;
-  migrateSaveData(p);
-  save();UI.screen='hub';render();alert('✅ Carregado!');
+  if(!txt)return alert('Cole o JSON');
+  let data;try{data=JSON.parse(txt);}catch(e){return alert('JSON inválido.');}
+  if(!validSaveData(data))return alert('Arquivo incompatível ou incompleto.');
+  const inMenu=UI.screen==='menu'||!S,slot=inMenu?careerSlots().find(x=>x.empty):{key:KEY};
+  if(!slot)return alert('Não há vaga livre. Exporte um backup e libere uma vaga antes de importar.');
+  if(!inMenu&&!confirm('Substituir somente esta carreira pelo backup?'))return;
+  const previous=S,previousKey=KEY,previousUI={...UI},previousPid=pid,previousWarning=SAVE_WARNING;
+  try{KEY=slot.key;migrateSaveData(data);resetCareerUI();if(!save())throw Error('Falha ao salvar');rememberCareer();render();alert('Carreira carregada.');}
+  catch(e){S=previous;KEY=previousKey;Object.assign(UI,previousUI);pid=previousPid;SAVE_WARNING=previousWarning;render();alert('Não foi possível importar. O save anterior foi preservado.');}
 }
+
 function wipeSave(){
-  if(!confirm('Apagar tudo?')) return;
-  try{localStorage.removeItem(KEY);}catch(e){}
-  S=null;renderMenu();
+  deleteCareer(CAREER_KEYS.indexOf(KEY));
 }
 
 function bootGame(){
   try{
-    if(load()){UI.screen='hub';save();render();}
+    KEY=initialCareerKey();if(load()){resetCareerUI();save();rememberCareer();render();}
     else{UI.screen='menu';renderMenu();}
   }catch(err){showAppError(err);}
 }

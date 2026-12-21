@@ -41,7 +41,7 @@ cmd('Runtime.enable');cmd('Log.enable');cmd('Page.enable');cmd('Emulation.setDev
 cmd('Page.navigate',{'url':'about:blank'});time.sleep(.2)
 shim="Object.defineProperty(window,'localStorage',{configurable:true,value:(()=>{let d={};return {getItem:k=>Object.prototype.hasOwnProperty.call(d,k)?d[k]:null,setItem:(k,v)=>d[k]=String(v),removeItem:k=>delete d[k],clear:()=>d={}}})()});window.__alerts=[];window.alert=(m)=>window.__alerts.push(String(m));window.confirm=()=>true;window.requestAnimationFrame=(cb)=>{window.__rafN=(window.__rafN||0)+1;return window.__rafN};window.cancelAnimationFrame=()=>{};"
 ev(shim+'void 0');ev('document.open();document.write('+json.dumps(html,ensure_ascii=False)+');document.close();',25);time.sleep(.4)
-ck('menu_initial','BRASIL MANAGER 26' in body(),body()[:150])
+ck('menu_initial','BRFOOT' in body() and 'Nova carreira' in body() and 'Minhas carreiras' in body(),body()[:150])
 # start career via actual controls
 click('button[onclick="startSetup()"]');ck('setup_step1','PASSO 1 DE 3' in body(),body()[:120])
 click('button[onclick="chooseDivision(\'A\')"]');ck('setup_step2','PASSO 2 DE 3' in body() and 'Flamengo' in body(),body()[:150])
@@ -73,6 +73,11 @@ for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Séri
  try:
   ev(f"go('{screen}');void 0"); txt=body();ck('screen_'+screen,needle.lower() in txt.lower(),txt[:140]);ck('no_error_'+screen,noerr())
  except Exception as e:ck('screen_'+screen,False,str(e))
+# The roster has its own route and filter; it does not alter the XI.
+ev("go('roster');void 0")
+ck('roster_filter_present',ev("!!document.getElementById('rosterFilter') && document.querySelector('.section-nav button.selected').innerText==='Jogadores'"))
+ev("document.getElementById('rosterFilter').value='xi';document.getElementById('rosterFilter').dispatchEvent(new Event('change'));void 0")
+ck('roster_filter_starters',ev("document.querySelectorAll('.screen-roster .p').length===11"))
 # Squad automation: suggested XI is visible, can be applied, and persists.
 ev("go('squad');void 0")
 squad_text=body().upper(); ck('squad_lineup_suggestion_visible','ESCALAÇÃO SUGERIDA' in squad_text and 'APLICAR ESCALAÇÃO SUGERIDA' in squad_text,squad_text[:260])
@@ -112,7 +117,7 @@ ck('copa_40_entrants',ev('S.copaBrasil.entrants.length===40') is True,ev('S.copa
 ck('copa_preliminary_bracket',ev('S.copaBrasil.fixtures.length===8 && S.copaBrasil.byeTeams.length===24') is True,{'fixtures':ev('S.copaBrasil.fixtures.length'),'byes':ev('S.copaBrasil.byeTeams.length')})
 # Regional competitions: five macro-regions cover all 40 active Brazilian clubs.
 ev("go('regionais');void 0")
-ck('screen_regionais','CAMPEONATOS REGIONAIS' in body() and 'COPA REGIONAL SUDESTE' in body(),body()[:180])
+ck('screen_regionais','CAMPEONATOS REGIONAIS' in body().upper() and 'COPA REGIONAL SUDESTE' in body().upper(),body()[:180])
 ck('regionais_40_clubs',ev("S.regionais.tournaments.reduce((n,t)=>n+t.teams.length,0)===40") is True,ev("S.regionais.tournaments.map(t=>({id:t.id,teams:t.teams.length,groupGames:t.fixtures.length}))"))
 ck('regionais_218_matches',ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0)===218") is True,ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0)"))
 click('button[onclick="simulateFullRegionais();save();render()"]')
@@ -120,7 +125,7 @@ ck('regionais_champions_defined',ev("S.regionais.status==='finished' && S.region
 ck('regionais_matches_completed',ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.filter(m=>m.played).length+(t.final.played?1:0),0)===218") is True,ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.filter(m=>m.played).length+(t.final.played?1:0),0)"))
 # Youth academy: reveal once, then promote.
 ev("go('academy');void 0")
-ck('screen_academy','BASE DE JOVENS' in body(),body()[:140])
+ck('screen_academy','BASE DE JOVENS' in body().upper() and 'CATEGORIAS DE BASE' in body().upper(),body()[:140])
 click('button[onclick="revealYouthProspect()"]')
 ck('youth_prospect_revealed',ev("S.youthAcademy.status==='revealed' && S.youthAcademy.prospect.age>=16 && S.youthAcademy.prospect.age<=18") is True,ev("({status:S.youthAcademy.status,age:S.youthAcademy.prospect?.age,ovr:S.youthAcademy.prospect?.ovr})"))
 ck('youth_potential_report',ev("Number.isFinite(S.youthAcademy.prospect.potential) && S.youthAcademy.prospect.potential>=S.youthAcademy.prospect.ovr && Array.isArray(S.youthAcademy.prospect.potentialRange) && S.youthAcademy.prospect.potentialRange[0]<=S.youthAcademy.prospect.potential && S.youthAcademy.prospect.potentialRange[1]>=S.youthAcademy.prospect.potential") is True,ev("({ovr:S.youthAcademy.prospect.ovr,potential:S.youthAcademy.prospect.potential,range:S.youthAcademy.prospect.potentialRange})"))
@@ -283,7 +288,7 @@ try:
  click('button[onclick="startSecondHalf()"]')
  ck('second_half_started',ev('!!LV&&LV.secondHalf&&!LV.halftime') is True,body()[:150])
  ev("LV.playing=true;LV.speed=4;LV.lastTime=0;LV.rafId=1;for(let i=1;i<400&&!(!LV);i++){if(!LV)break;liveLoop(i*100);}void 0",15)
- ck('final_whistle','RESULTADO' in body() or 'NARRAÇÃO' in body(),body()[:250])
+ ck('final_whistle',ev("UI.screen==='match' && !LV") and 'RESULTADO' in body().upper(),body()[:250])
  ck('post_match_valid',noerr(),body()[:250])
 except Exception as e:ck('live_full_workflow',False,str(e))
 # Complete remaining league season through actual game action, preserving board trust for deterministic continuation
@@ -313,7 +318,7 @@ d=ev('({w:innerWidth,doc:document.documentElement.scrollWidth,body:document.body
 ck('desktop_no_horizontal_overflow',d['doc']<=d['w']+1 and d['body']<=d['w']+1,d)
 desktop_nav=ev("({position:getComputedStyle(document.querySelector('.nav')).position,direction:getComputedStyle(document.querySelector('.nav')).flexDirection,left:document.querySelector('.nav').getBoundingClientRect().left})")
 ck('desktop_side_navigation',desktop_nav['position']=='fixed' and desktop_nav['direction']=='column' and desktop_nav['left']<220,desktop_nav)
-desktop_grid=ev("({display:getComputedStyle(document.querySelector('.screen-content')).display,columns:getComputedStyle(document.querySelector('.screen-content')).gridTemplateColumns})")
+desktop_grid=ev("({display:getComputedStyle(document.querySelector('.hub-columns')).display,columns:getComputedStyle(document.querySelector('.hub-columns')).gridTemplateColumns})")
 ck('desktop_content_grid',desktop_grid['display']=='grid' and len(desktop_grid['columns'].split(' '))>=2,desktop_grid)
 # Capture actual browser screenshot after game load
 ss=cmd('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})
@@ -326,7 +331,7 @@ cmd('Emulation.setDeviceMetricsOverride',{'width':414,'height':896,'deviceScaleF
 ev("go('hub');void 0")
 xr=ev('({w:innerWidth,h:innerHeight,dpr:devicePixelRatio,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,app:document.getElementById("app").getBoundingClientRect().width})')
 ck('iphone_xr_portrait_viewport',xr['w']==414 and xr['h']==896 and xr['dpr']==2,xr)
-xr_routes=['hub','squad','competitions','club','tactics','table','fixtures','match','finance','news','save','transfers','copa','regionais','academy','libertadores','board','fired']
+xr_routes=['hub','squad','roster','competitions','club','tactics','table','fixtures','match','finance','news','save','transfers','copa','regionais','academy','libertadores','board','fired']
 for route in xr_routes:
  try:
   ev("go("+json.dumps(route)+");void 0")

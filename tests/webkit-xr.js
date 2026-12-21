@@ -56,6 +56,11 @@ async function run(){
   await tap('beginCareer()');
   assert.ok(await page.evaluate(()=>window.xrTouches>=4),'Missing trusted touch events');
   await check('hub');
+  for(const route of ['competitions','transfers','club','roster','board','news','tactics','academy']){
+    await page.evaluate(route=>go(route),route);
+    await check('area-'+route);
+  }
+  await page.evaluate(()=>go('hub'));
   await page.evaluate(()=>{go('finance')});
   await check('finance');
   const prior=await snapshot();
@@ -151,7 +156,27 @@ async function run(){
   await tap('requestFinish()');
   await page.waitForFunction(()=>UI.screen==='match'&&!LV);
   await check('live-result');
-  console.log('WebKit XR: touch, rotation, restart, backup, import and next match passed');
+  const careerBefore=await snapshot();
+  await tap('openCareerMenu()');
+  await check('career-library');
+  await tap('startSetup()');
+  await tap("chooseDivision('B')");
+  await tap('chooseClub(4)');
+  await tap('beginCareer()');
+  assert.equal((await snapshot())[1],'B4');
+  assert.equal((await snapshot())[3],0);
+  await check('career-fresh');
+  await tap('openCareerMenu()');
+  await check('career-two-saves');
+  await tap('selectCareer(0)');
+  assert.deepEqual(await snapshot(),careerBefore);
+  await tap('openCareerMenu()');
+  await tap('selectCareer(1)');
+  await page.reload();
+  await page.waitForFunction(()=>S&&UI.screen==='hub');
+  assert.equal((await snapshot())[1],'B4');
+  await check('career-switch-reload');
+  console.log('WebKit XR: touch, rotation, backup, independent career slots, import and next match passed');
 }
 run().catch(async err=>{
   console.error(err);
