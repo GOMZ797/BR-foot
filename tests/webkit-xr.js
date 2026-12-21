@@ -57,6 +57,18 @@ async function run(){
   assert.ok(await page.evaluate(()=>window.xrTouches>=4),'Missing trusted touch events');
   await check('hub');
   const start=await snapshot();
+  for(const block of ['schedule','season-tools']){
+    const panel=page.locator('details.'+block);
+    const toggle=panel.locator('summary');
+    assert.ok((await toggle.boundingBox()).height>=44);
+    assert.equal(await panel.locator('button').isVisible(),false);
+    await toggle.tap();
+    assert.equal(await panel.locator('button').isVisible(),true);
+    await check(block);
+    await toggle.tap();
+    assert.equal(await panel.locator('button').isVisible(),false);
+    assert.deepEqual(await snapshot(),start);
+  }
   await tap('simulateDate()');
   const expected=await snapshot();
   assert.equal(expected[3],start[3]+1);
