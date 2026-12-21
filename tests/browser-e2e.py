@@ -41,7 +41,7 @@ cmd('Runtime.enable');cmd('Log.enable');cmd('Page.enable');cmd('Emulation.setDev
 cmd('Page.navigate',{'url':'about:blank'});time.sleep(.2)
 shim="Object.defineProperty(window,'localStorage',{configurable:true,value:(()=>{let d={};return {getItem:k=>Object.prototype.hasOwnProperty.call(d,k)?d[k]:null,setItem:(k,v)=>d[k]=String(v),removeItem:k=>delete d[k],clear:()=>d={}}})()});window.__alerts=[];window.alert=(m)=>window.__alerts.push(String(m));window.confirm=()=>true;window.requestAnimationFrame=(cb)=>{window.__rafN=(window.__rafN||0)+1;return window.__rafN};window.cancelAnimationFrame=()=>{};"
 ev(shim+'void 0');ev('document.open();document.write('+json.dumps(html,ensure_ascii=False)+');document.close();',25);time.sleep(.4)
-ck('menu_initial','BRFOOT' in body() and 'Nova carreira' in body() and 'Minhas carreiras' in body(),body()[:150])
+ck('menu_initial','BRFOOT' in body() and 'Nova carreira' in body() and 'Suas carreiras' in body(),body()[:150])
 # start career via actual controls
 click('button[onclick="startSetup()"]');ck('setup_step1','PASSO 1 DE 3' in body(),body()[:120])
 click('button[onclick="chooseDivision(\'A\')"]');ck('setup_step2','PASSO 2 DE 3' in body() and 'Flamengo' in body(),body()[:150])
