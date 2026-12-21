@@ -95,6 +95,7 @@ async function run(){
   const saved=await page.evaluate(()=>S.clubs[S.clubId].startingXI.ids);
   assert.equal(new Set(saved).size,11);
   await page.reload();
+  await page.locator('[onclick="selectCareer(0)"]').tap();
   await page.waitForFunction(()=>S&&UI.screen==='hub');
   assert.deepEqual(await page.evaluate(()=>S.clubs[S.clubId].startingXI.ids),saved);
   const start=await snapshot();
@@ -138,6 +139,7 @@ async function run(){
   await page.locator('#loadFile').setInputFiles(file);
   await page.waitForFunction(i=>UI.screen==='hub'&&S.agenda.index===i,expected[3]);
   await page.reload();
+  await page.locator('[onclick="selectCareer(0)"]').tap();
   await check('restored');
   assert.deepEqual(await snapshot(),expected);
   await tap('simulateDate()');
@@ -173,6 +175,7 @@ async function run(){
   await tap('openCareerMenu()');
   await tap('selectCareer(1)');
   await page.reload();
+  await page.locator('[onclick="selectCareer(1)"]').tap();
   await page.waitForFunction(()=>S&&UI.screen==='hub');
   assert.equal((await snapshot())[1],'B4');
   await check('career-switch-reload');
