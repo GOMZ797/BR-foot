@@ -1614,7 +1614,11 @@ function getLiveSide(side){
   else{const venue=S.clubs[LV.h];const alt=ALTITUDES[venue.city]||0;atk*=(1-(alt/3600)*0.06);}
   if(LV.weather==='rain'){atk*=0.94;def*=0.97;}
   if(LV.isDerby){atk*=1.03;def*=0.97;}
-  return{atk:clamp(atk,25,99),def:clamp(def,25,99),style:LV[side+'Style'],club,lineup,isH};
+  // Keep ratings bounded, but preserve venue and tactical multipliers in
+  // the match calculation, just as simulateMatch does.
+  const style=LV[side+'Style'];
+  const effective={atk:Math.max(25,atk),def:Math.max(25,def),style};
+  return {atk:clamp(atk,25,99),def:clamp(def,25,99),style,club,lineup,isH,effective};
 }
 
 function initLiveParticipation(side){
@@ -1727,7 +1731,7 @@ function simulateMinute(m){
   if(!LV||m<1||m>90+LV.stoppage) return;
   if(m===55||m===70||m===80) aiReact(m);
   const h=getLiveSide('h'),a=getLiveSide('a');
-  const event=matchMinute(h,a,m);
+  const event=matchMinute(h.effective,a.effective,m);
   const side=event.side,attacker=side==='h'?h:a;
   LV.shotActive=false;
   const carrier=updateLivePossession(m,0,true,event);

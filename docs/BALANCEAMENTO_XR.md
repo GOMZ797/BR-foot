@@ -38,3 +38,20 @@ Modos isolados com os mesmos pares de elencos deram 9.349 gols em simulação r�
 ## Navegação
 
 [Controle e saída](https://www.nngroup.com/articles/user-control-and-freedom/), [tamanho dos alvos](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) e [foco sob barra fixa](https://www.w3.org/WAI/WCAG22/Techniques/failures/F110). O alvo de 48 px para a formação é próprio do jogo. A aprovação em WebKit emulado não certifica o aparelho físico nem a acessibilidade completa.
+
+## Paridade ao vivo após a integração
+
+Base b2a3e8a. A comparação usa os mesmos pares iniciais, com mando alternado do usuário e sem comandos do jogador. A partida rápida e a ao vivo consomem aleatoriedade diferente. Os resultados descrevem estas amostras, sem garantia de placares iguais ou de significância estatística.
+
+| Experimento | Jogos por modo | Gols rápidos | Gols ao vivo |
+|---|---:|---:|---:|
+| Base | 3800 | 9349 | 8933 |
+| Sem corte superior da força | 3800 | 9349 | 9098 |
+| Sem penalidade de chuva | 3800 | 9349 | 9051 |
+| Sem trocas regulares da IA | 3800 | 9349 | 8929 |
+| Sem reação da IA aos 55, 70 e 80 | 3800 | 9349 | 8873 |
+| Validação base | 11400 | 28091 | 27291 |
+| Validação sem penalidade da chuva | 11400 | 28091 | 27685 |
+| Validação com força efetiva | 11400 | 28091 | 27816 |
+
+O teste final encontrou 2304 ataques mandantes acima de 99 no pontapé inicial. A alteração mantém chuva, substituições e resposta tática. Rode node tests/modes.js e node tests/modes.js 30 100. Não some as repetições como se fossem partidas independentes. Em 100 jogos ao vivo houve 50 trocas no teste específico. O ganho médio do treinador adaptável no ensaio pareado foi de 0,11 ponto por partida.
