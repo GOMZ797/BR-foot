@@ -700,6 +700,59 @@ body{padding:0!important}
  #app .screen-live .live-team,#app .screen-live .live-team.away{flex-direction:column;gap:5px;text-align:center}
  #app .screen-live .live-head{gap:6px}
 }
+/* Matchday interface */
+:root{--lime:#b9e8ff;--line:#30415c;--muted:#a9bcd5}
+html,body{background:#0b1424;color:#f0f5ff}
+#app.session{background:#0b1424}
+#app .career-header,#app .hdr{background:#10213b}
+#app .nav{background:#10213b;border-color:#30415c}
+#app .nav button.on{background:#214b75;color:#d9f2ff}
+#app .card,#app .central-block{background:#14243a;border-color:#30415c;border-radius:2px}
+#app .stage-head{border-color:#385779}
+#app .hero-club{background:#18375b;border-left:6px solid #66c9ff;border-radius:0}
+#app .match-hero{background:#173355;border:1px solid #37638b;border-radius:0}
+#app .hub-metrics{background:#12223a;border-color:#385779}
+#app .metric b,#app .hub-section-title{color:#c7eeff}
+#app .btn.green,#app .v3-primary{background:#b9e8ff;color:#0b1c30}
+#app .section-nav button.on,#app .tabs button.on{background:#235582;color:#e8f7ff}
+#app.launch-v3{max-width:1140px;margin:auto;padding:18px 22px 36px}
+.v3-top{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #365374;padding:0 0 16px;margin-bottom:18px;color:#b9cce3;font-size:13px;font-weight:700}
+.v3-logo{font-size:27px;font-weight:1000;letter-spacing:-2px;color:#f4f8ff;line-height:1}
+.v3-logo span{color:#8dd9ff}
+.v3-launch{display:grid;gap:22px}
+.v3-feature{position:relative;overflow:hidden;isolation:isolate;min-height:310px;display:grid;grid-template-columns:1fr 1fr;align-items:center;background:linear-gradient(115deg,#153e70,#102847 65%,#16548a);border-top:4px solid #8cd8ff}
+.v3-feature-copy{padding:26px 22px;z-index:1}
+.v3-kicker{font-size:11px;font-weight:850;letter-spacing:2px;color:#9edfff;margin:0 0 12px}
+.v3-feature h1{font-size:clamp(50px,9vw,100px);font-weight:1000;letter-spacing:-.08em;line-height:.88;margin:0 0 16px;color:#f5f8ff}
+.v3-feature-copy>p:not(.v3-kicker){font-size:16px;color:#cfdef1;line-height:1.45}
+.v3-primary,.v3-test,.v3-import{font:inherit;font-weight:800;cursor:pointer;min-height:48px;padding:10px 16px;border:0}
+.v3-primary{display:flex;justify-content:space-between;gap:16px;width:100%;max-width:310px;text-align:left}
+.v3-test{display:block;color:#d7eeff;background:transparent;border:1px solid #78bde7;margin-top:8px;width:100%;max-width:310px}
+.v3-field{color:#84c9f5;opacity:.85;transform:rotate(-12deg) scale(1.12);pointer-events:none}
+.stadium-plan{display:block;width:100%;height:auto}
+.v3-section-title{display:flex;align-items:baseline;justify-content:space-between;border-bottom:2px solid #4e87b3;padding-bottom:9px}
+.v3-section-title h2{font-size:26px;letter-spacing:-1px;margin:0;color:#f0f5ff}
+.v3-section-title span{color:#9fc5e3;font-weight:750;font-size:14px}
+.v3-saves .career-list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.v3-slot{display:flex;align-items:center;gap:9px;text-align:left;min-height:76px;background:#14243a;color:#eaf4ff;border:1px solid #385779;padding:12px;font:inherit;cursor:pointer}
+.v3-slot div{flex:1}.v3-slot b,.v3-slot small{display:block}.v3-slot small{color:#a9bcd5;margin-top:3px}
+.v3-slot-icon{font-size:24px;color:#9edfff}
+.v3-import{background:transparent;color:#9edfff;padding-left:0}
+#app .career-entry{background:#14243a;border-color:#385779;border-radius:0}
+#app .setup-progress span.current{color:#9edfff;border-color:#9edfff}
+#app .league-option{border-radius:0;background:#18375b;--accent:#9edfff}
+#app .choice-card{background:#14243a;border-color:#30415c}
+@media(max-width:650px){
+ #app.launch-v3{padding:12px 12px 25px}
+ .v3-feature{grid-template-columns:1fr;min-height:0}
+ .v3-feature-copy{padding:20px 16px}
+ .v3-field{position:absolute;right:-21%;top:3%;width:51%;z-index:0;opacity:.27}
+ .v3-saves .career-list{grid-template-columns:1fr}
+ .v3-launch{gap:16px}
+}
+#app .test-banner{display:flex;align-items:center;justify-content:space-between;gap:8px;background:#183c60;border-bottom:2px solid #8dd9ff;padding:8px 12px;font-size:13px;color:#def1ff}
+#app .test-banner button{min-height:44px;border:0;background:transparent;color:#b9e8ff;font:inherit;font-weight:800}
+
 </style>
 </head>
 <body>
@@ -1027,6 +1080,8 @@ let APP_ERROR=false;
 // Slot 1 retains the legacy storage key. Other slots are completely independent.
 const CAREER_KEYS=['bm26_v1','bm26_v1_slot2','bm26_v1_slot3'],ACTIVE_CAREER='bm26_active_career';
 let KEY=CAREER_KEYS[0];
+const TEST_KEY='brfoot_volatile_test';
+let TEST_SAVE=null;
 function careerSlots(){
   return CAREER_KEYS.map((key,index)=>{
     try{
@@ -1038,7 +1093,7 @@ function careerSlots(){
     }catch(e){return {key,index,invalid:true};}
   });
 }
-function rememberCareer(){try{localStorage.setItem(ACTIVE_CAREER,KEY);}catch(e){}}
+function rememberCareer(){if(KEY===TEST_KEY)return;try{localStorage.setItem(ACTIVE_CAREER,KEY);}catch(e){}}
 function initialCareerKey(){
   try{
     const active=localStorage.getItem(ACTIVE_CAREER);
@@ -1212,7 +1267,7 @@ function migrateSaveData(d){
   return S;
 }
 let agendaBusy=false;
-const save=()=>{if(agendaBusy)return false;try{if(!S)return false;localStorage.setItem(KEY,JSON.stringify(S));SAVE_WARNING='';return true;}catch(e){SAVE_WARNING='O Safari não conseguiu salvar automaticamente esta carreira. Exporte um backup JSON antes de fechar a página.';return false;}};
+const save=()=>{if(agendaBusy)return false;try{if(!S)return false;if(KEY===TEST_KEY){TEST_SAVE=JSON.stringify(S);}else{localStorage.setItem(KEY,JSON.stringify(S));}SAVE_WARNING='';return true;}catch(e){SAVE_WARNING='O Safari não conseguiu salvar automaticamente esta carreira. Exporte um backup JSON antes de fechar a página.';return false;}};
 const load=()=>{
   let raw=null;
   try{
@@ -3983,6 +4038,7 @@ function render(){
     const subnav=sectionNav(scr);
     $('#app').innerHTML=`
     ${careerHeader(me,scr)}
+    ${KEY===TEST_KEY?'<div class="test-banner">Teste temporário · não salva ao recarregar <button onclick="openCareerMenu()">Sair do teste</button></div>':''}
     ${SAVE_WARNING?'<div class="warn save-warning">'+esc(SAVE_WARNING)+' <button class="btn ghost sm2" style="margin-top:8px" onclick="go(\'save\')">Abrir backups</button></div>':''}
     <main class="screen-content screen-${scr}">${subnav?'':routeBar(scr)}${stageHead(scr)}${subnav}${body()}</main>
     ${UI.screen==='fired'?'':nav()}`;
@@ -4046,22 +4102,44 @@ function sectionNav(scr){
   return `<div class="section-nav" aria-label="Seções">${group.items.map(([key,label])=>`<button class="${key===scr?'selected':''}" aria-current="${key===scr?'page':'false'}" onclick="go('${key}')">${label}</button>`).join('')}</div>`;
 }
 function careerBadge(c){return `<span class="badge lg" style="--c1:${esc(c.c1||'#39484b')};--c2:${esc(c.c2||'#1c2425')}">${esc(c.abbr||'BR')}</span>`;}
+function stadiumPlan(){
+  return `<svg class="stadium-plan" viewBox="0 0 360 260" role="img" aria-label="Diagrama de campo de futebol">
+  <g fill="none" stroke="currentColor" stroke-width="1.5">
+    <path d="M55 30 L305 30 L345 224 L15 224 Z M180 30 L180 224"/>
+    <ellipse cx="180" cy="127" rx="34" ry="28"/>
+    <path d="M42 90 H95 L88 164 H27 M318 90 H265 L272 164 H333 M49 108 H68 L64 145 H37 M311 108 H292 L296 145 H323"/>
+    <path d="M110 58 L133 92 L109 135 L133 176 L110 207 M250 58 L227 92 L251 135 L227 176 L250 207" stroke-dasharray="4 5" opacity=".65"/>
+  </g>
+  <g fill="currentColor">${[[110,58],[133,92],[109,135],[133,176],[110,207],[250,58],[227,92],[251,135],[227,176],[250,207],[180,127]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5"/>`).join('')}</g></svg>`;
+}
+function startTestSetup(){
+  if(LV||agendaBusy)return;
+  if(S&&!save()){alert('Não foi possível preservar a carreira atual.');return;}
+  SETUP={step:1,division:'A',clubIndex:null,managerName:'',test:true};
+  UI.screen='setup';render();window.scrollTo(0,0);
+}
 function renderMenu(){
-  const slots=careerSlots(),active=slots.find(x=>x.key===KEY&&!x.empty&&!x.invalid),saved=slots.filter(x=>!x.empty);
-  $('#app').className='landing';
+  const slots=careerSlots(),saved=slots.filter(x=>!x.empty);
+  $('#app').className='landing launch-v3';
   $('#app').innerHTML=`
-  <header class="launch-top"><div class="brand-mark">BR<span>FOOT</span></div><span>MODO CARREIRA</span></header>
-  <section class="launch-hero"><div class="launch-lines" aria-hidden="true"></div><p>GESTÃO DE FUTEBOL BRASILEIRO</p><h1>O futebol<br>é seu.</h1><div class="launch-meta">40 clubes <span>·</span> Séries A e B <span>·</span> Partidas ao vivo</div>
-  <div class="launch-actions">${active?`<button class="btn green" onclick="cont()">Continuar ${esc(active.club.name)} <span>›</span></button>`:''}
-  <button class="btn ${active?'ghost':'green'}" onclick="startSetup()">Nova carreira <span>＋</span></button></div></section>
+  <header class="v3-top"><div class="v3-logo">BR<span>FOOT</span></div><span>Central de carreiras</span></header>
+  <main class="v3-launch">
+    <section class="v3-feature">
+      <div class="v3-feature-copy"><p class="v3-kicker">FUTEBOL BRASILEIRO</p><h1>Modo<br>Carreira</h1>
+      <p>Escolha um clube e comece uma temporada do zero.</p>
+      <button class="v3-primary" onclick="startSetup()">Nova carreira <span>↗</span></button>
+      <button class="v3-test" onclick="startTestSetup()">Iniciar teste do zero</button></div>
+      <div class="v3-field">${stadiumPlan()}</div>
+    </section>
+    <section class="v3-saves"><div class="v3-section-title"><h2>Suas carreiras</h2><span>${saved.length} / ${slots.length}</span></div>
+    <div class="career-list">${slots.map(slot=>slot.empty?`<button class="v3-slot empty" onclick="startSetup(${slot.index})"><span class="v3-slot-icon">＋</span><div><b>Nova vaga</b><small>Carreira ${slot.index+1}</small></div><span>›</span></button>`:
+    slot.invalid?`<div class="career-entry"><b>Arquivo não reconhecido</b><button onclick="downloadCareer(${slot.index})">Exportar</button></div>`:
+    `<article class="career-entry"><button class="career-resume" onclick="selectCareer(${slot.index})">${careerBadge(slot.club)}<div><b>${esc(slot.club.name)}</b><small>${esc(slot.name)} · Série ${esc(slot.club.div)} · ${slot.season}</small></div><span>Abrir ›</span></button><div class="career-controls"><button onclick="downloadCareer(${slot.index})">Exportar backup</button><button onclick="deleteCareer(${slot.index})">Excluir</button></div></article>`).join('')}</div>
+    <button class="v3-import" onclick="openImport()">Importar backup</button><section id="menuImport" hidden>${importMarkup()}</section>
+    </section>
+  </main>
   ${SAVE_WARNING?`<div class="warn">${esc(SAVE_WARNING)}</div>`:''}
-  <div class="section-heading"><h2>Minhas carreiras</h2><small>${saved.length}/${CAREER_KEYS.length} vagas</small></div>
-  <div class="career-list">${slots.map(slot=>slot.empty?`<button class="career-empty" onclick="startSetup(${slot.index})"><span>＋</span><div><b>Carreira ${slot.index+1}</b><small>Vaga livre</small></div><span>›</span></button>`:
-     slot.invalid?`<div class="career-entry"><b>Carreira ${slot.index+1} · arquivo não reconhecido</b><div class="career-controls"><button onclick="downloadCareer(${slot.index})">Exportar arquivo</button><button onclick="deleteCareer(${slot.index})">Excluir</button></div></div>`:
-     `<article class="career-entry"><button class="career-resume" onclick="selectCareer(${slot.index})">${careerBadge(slot.club)}<div><b>${esc(slot.club.name)}</b><small>${esc(slot.name)} · Série ${esc(slot.club.div)} · ${slot.season} · ${slot.fired?'Demitido':'Rodada '+(slot.round+1)}</small></div><span>${slot.key===KEY?'Atual':'Abrir'} ›</span></button><div class="career-controls"><button onclick="downloadCareer(${slot.index})">Exportar backup</button><button onclick="deleteCareer(${slot.index})">Excluir</button></div></article>`).join('')}</div>
-  <button class="btn ghost" onclick="openImport()">Importar backup .json</button>
-  <section id="menuImport" hidden>${importMarkup()}</section>
-  <p class="local-note">Carreiras salvas neste navegador. Exporte backups para manter cópias independentes do aparelho.</p>`;
+  <p class="local-note">O teste é temporário. As carreiras salvas continuam neste navegador.</p>`;
 }
 function openImport(){const panel=document.getElementById('menuImport');if(panel){panel.hidden=false;panel.scrollIntoView({block:'start'});}}
 function startSetup(index){
@@ -4071,7 +4149,7 @@ function startSetup(index){
   if(!slot||!slot.empty){UI.screen='menu';render();alert('Todas as vagas estão ocupadas. Exporte uma carreira e exclua somente a vaga que quiser liberar.');return;}
   SETUP={step:1,division:'A',clubIndex:0,managerName:'',slot:slot.index};UI.screen='setup';render();window.scrollTo(0,0);
 }
-function chooseDivision(d){if(!DB[d])return;SETUP.division=d;SETUP.clubIndex=0;SETUP.step=2;render();window.scrollTo(0,0);}
+function chooseDivision(d){if(!DB[d])return;SETUP.division=d;SETUP.clubIndex=null;SETUP.step=2;render();window.scrollTo(0,0);}
 function chooseClub(i){if(!DB[SETUP.division]?.[i])return;SETUP.clubIndex=i;SETUP.step=3;render();window.scrollTo(0,0);}
 function backSetup(){if(SETUP.step>1)SETUP.step--;else UI.screen='menu';render();window.scrollTo(0,0);}
 function renderSetup(){
@@ -4084,6 +4162,15 @@ function renderSetup(){
   return head+lead('Assuma o comando')+`<section class="signed-club" style="--club-color:${selected[2]}"><div class="badge lg" style="--c1:${selected[2]};--c2:${selected[3]}">${selected[1]}</div><h2>${esc(selected[0])}</h2><p>Série ${SETUP.division} · ${esc(selected[4])}/${esc(selected[5])}</p><div class="signed-stats"><div><b>${selected[6]}</b><small>Força</small></div><div><b>2026</b><small>Temporada inicial</small></div></div></section><div class="card manager-field"><label for="managerName">Nome do treinador</label><input id="managerName" type="text" maxlength="28" placeholder="Treinador" value="${esc(SETUP.managerName)}" oninput="SETUP.managerName=this.value"></div><button class="btn green" onclick="beginCareer()">Começar com ${esc(selected[0])}</button><p class="local-note">Uma nova carreira independente. Os outros saves permanecem disponíveis.</p>`;
 }
 function beginCareer(){
+  if(SETUP.test){
+    const previous=S,previousKey=KEY,previousUI={...UI},previousPid=pid;
+    try{
+      KEY=TEST_KEY;newGame(SETUP.clubIndex,SETUP.division,document.getElementById('managerName')?.value||'Treinador',false);
+      if(!save())throw Error('Falha no teste');
+      render();window.scrollTo(0,0);
+    }catch(e){S=previous;KEY=previousKey;pid=previousPid;Object.assign(UI,previousUI);alert('Não foi possível iniciar o teste.');render();}
+    return;
+  }
   const slot=careerSlots()[SETUP.slot];
   if(!slot||!slot.empty){alert('A vaga não está livre. Volte às carreiras e escolha outra.');return;}
   const previous=S,previousKey=KEY,previousUI={...UI},previousPid=pid,previousWarning=SAVE_WARNING;
@@ -4827,8 +4914,7 @@ function wipeSave(){
 
 function bootGame(){
   try{
-    KEY=initialCareerKey();if(load()){resetCareerUI();save();rememberCareer();render();}
-    else{UI.screen='menu';renderMenu();}
+    KEY=initialCareerKey();S=null;UI.screen='menu';renderMenu();
   }catch(err){showAppError(err);}
 }
 if(typeof window!=='undefined'&&window.addEventListener){
@@ -4837,6 +4923,8 @@ if(typeof window!=='undefined'&&window.addEventListener){
 }
 bootGame();
 
+
 </script>
 </body>
 </html>
+
