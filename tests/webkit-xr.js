@@ -127,6 +127,19 @@ async function run(){
   await tap('simulateDate()');
   assert.equal((await snapshot())[3],expected[3]+1);
   await check('continued');
+  await page.locator('.last-score').tap();
+  await check('result');
+  await page.locator('.route-bar button').first().tap();
+  await tap('doMatch()');
+  await tap('showSubs()');
+  assert.equal(await page.evaluate(()=>LV.playing),false);
+  await check('live-substitutions');
+  await tap('pickOut(1)');
+  await tap("setLiveFormation('3-5-2')");
+  assert.equal(await page.evaluate(()=>SUB_STATE),null);
+  await tap('requestFinish()');
+  await page.waitForFunction(()=>UI.screen==='match'&&!LV);
+  await check('live-result');
   console.log('WebKit XR: touch, rotation, restart, backup, import and next match passed');
 }
 run().catch(async err=>{
