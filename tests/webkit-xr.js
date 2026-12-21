@@ -56,7 +56,44 @@ async function run(){
   await tap('beginCareer()');
   assert.ok(await page.evaluate(()=>window.xrTouches>=4),'Missing trusted touch events');
   await check('hub');
+  await tap("go('squad')");
+  await check('pitch');
+  assert.equal(await page.locator('.xi-man').count(),11);
+  for(const size of [{width:414,height:896},{width:896,height:414}]){
+    await page.setViewportSize(size);
+    const areas=await page.locator('.xi-man').evaluateAll(nodes=>nodes.map(el=>{
+      const {width,height,left,top,right,bottom}=el.getBoundingClientRect();
+      return {width,height,left,top,right,bottom};
+    }));
+    for(const [i,a] of areas.entries()){
+      assert.ok(a.width>=44 && a.height>=44);
+      for(const b of areas.slice(i+1))assert.ok(a.right<=b.left||b.right<=a.left||a.bottom<=b.top||b.bottom<=a.top);
+    }
+    await check('pitch-'+size.width);
+  }
+  await page.setViewportSize({width:414,height:896});
+  await tap('openSquadSwap(1)');
+  await page.locator('[data-choice="0"]').tap();
+  await check('pitch-compare');
+  await page.locator('#xiSwap .green').tap();
+  const saved=await page.evaluate(()=>S.clubs[S.clubId].startingXI.ids);
+  assert.equal(new Set(saved).size,11);
+  await page.reload();
+  await page.waitForFunction(()=>S&&UI.screen==='hub');
+  assert.deepEqual(await page.evaluate(()=>S.clubs[S.clubId].startingXI.ids),saved);
   const start=await snapshot();
+  for(const block of ['schedule','season-tools']){
+    const panel=page.locator('details.'+block);
+    const toggle=panel.locator('summary');
+    assert.ok((await toggle.boundingBox()).height>=44);
+    assert.equal(await panel.locator('button').isVisible(),false);
+    await toggle.tap();
+    assert.equal(await panel.locator('button').isVisible(),true);
+    await check(block);
+    await toggle.tap();
+    assert.equal(await panel.locator('button').isVisible(),false);
+    assert.deepEqual(await snapshot(),start);
+  }
   await tap('simulateDate()');
   const expected=await snapshot();
   assert.equal(expected[3],start[3]+1);
@@ -90,6 +127,19 @@ async function run(){
   await tap('simulateDate()');
   assert.equal((await snapshot())[3],expected[3]+1);
   await check('continued');
+  await page.locator('.last-score').tap();
+  await check('result');
+  await page.locator('.route-bar button').first().tap();
+  await tap('doMatch()');
+  await tap('showSubs()');
+  assert.equal(await page.evaluate(()=>LV.playing),false);
+  await check('live-substitutions');
+  await tap('pickOut(1)');
+  await tap("setLiveFormation('3-5-2')");
+  assert.equal(await page.evaluate(()=>SUB_STATE),null);
+  await tap('requestFinish()');
+  await page.waitForFunction(()=>UI.screen==='match'&&!LV);
+  await check('live-result');
   console.log('WebKit XR: touch, rotation, restart, backup, import and next match passed');
 }
 run().catch(async err=>{
