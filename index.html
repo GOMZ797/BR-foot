@@ -681,6 +681,25 @@ body{padding:0!important}
 #app .sub-player{background:#253129;border-color:#506252;border-radius:4px}
 #app #xiSwap{background:#1c261e;border-color:#657763;border-radius:6px}
 #app .xi-list button{background:#29352b;border-radius:4px}
+
+/* Match centre */
+#app .screen-live .live-shell{background:#17221b;border:1px solid #384b3c;border-radius:6px;padding:16px}
+#app .screen-live .live-head{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:0 0 8px}
+#app .screen-live .live-team{display:flex;align-items:center;gap:10px;min-width:0}
+#app .screen-live .live-team.away{flex-direction:row-reverse;text-align:right}
+#app .screen-live .live-team strong{font-size:clamp(13px,2vw,20px);line-height:1.15;overflow-wrap:anywhere}
+#app .screen-live .live-head .num{font-size:clamp(26px,5vw,48px);font-variant-numeric:tabular-nums;line-height:1.1}
+#app .screen-live .live-formations{display:flex;justify-content:space-between;color:#b5c4b3;font-size:12px;border-bottom:1px solid #384b3c;padding-bottom:10px}
+#app .screen-live .live-possession{margin:12px 0 8px}
+#app .screen-live #field{max-height:none;border-radius:3px}
+#app .screen-live .mini-pitch-legend{display:flex;justify-content:space-between;font-size:12px;margin:8px 0}
+#app .screen-live .live-ctrl{display:grid;grid-template-columns:2fr repeat(4,1fr);gap:6px}
+#app .screen-live .live-ctrl button{min-width:0;min-height:44px;padding:8px 4px}
+@media(max-width:520px){
+ #app .screen-live .live-shell{padding:10px}
+ #app .screen-live .live-team,#app .screen-live .live-team.away{flex-direction:column;gap:5px;text-align:center}
+ #app .screen-live .live-head{gap:6px}
+}
 </style>
 </head>
 <body>
@@ -2255,14 +2274,12 @@ function scrLive(){
   return `
   <div class="live-shell">
     <div class="live-head">
-      ${badge(LV.h,true)}
-      <div class="score">
-        <div class="num" id="liveScore">${LV.gh} - ${LV.ga}</div>
-        <div class="min"><span id="liveMin">${minText}'</span> · ${wx}${LV.isDerby?' · CLÁSSICO':''}</div>
-        <div class="form">${esc(H.name)} · ${LV.hFormation} | ${LV.aFormation} · ${esc(A.name)}</div>
-      </div>
-      ${badge(LV.a,true)}
+      <div class="live-team home">${badge(LV.h,true)}<strong>${esc(H.name)}</strong></div>
+      <div class="score"><div class="num" id="liveScore">${LV.gh} - ${LV.ga}</div>
+        <div class="min"><span id="liveMin">${minText}'</span> · ${wx}${LV.isDerby?' · CLÁSSICO':''}</div></div>
+      <div class="live-team away">${badge(LV.a,true)}<strong>${esc(A.name)}</strong></div>
     </div>
+    <div class="live-formations"><span>${LV.hFormation}</span><span>${LV.aFormation}</span></div>
     <div class="live-possession" aria-live="polite"><span class="live-possession-kicker">POSSE DA BOLA</span><strong id="livePossession">${esc(LV.possessionLabel||'Disputa pela posse no meio-campo')}</strong></div>
     <canvas id="field" aria-label="Campo tático animado da partida"></canvas>
     <div class="mini-pitch-legend"><span>🔵 ${esc(H.abbr)}</span><span>⚽ Bola</span><span>🔴 ${esc(A.abbr)}</span></div>

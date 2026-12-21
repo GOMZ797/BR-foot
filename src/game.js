@@ -1558,14 +1558,12 @@ function scrLive(){
   return `
   <div class="live-shell">
     <div class="live-head">
-      ${badge(LV.h,true)}
-      <div class="score">
-        <div class="num" id="liveScore">${LV.gh} - ${LV.ga}</div>
-        <div class="min"><span id="liveMin">${minText}'</span> · ${wx}${LV.isDerby?' · CLÁSSICO':''}</div>
-        <div class="form">${esc(H.name)} · ${LV.hFormation} | ${LV.aFormation} · ${esc(A.name)}</div>
-      </div>
-      ${badge(LV.a,true)}
+      <div class="live-team home">${badge(LV.h,true)}<strong>${esc(H.name)}</strong></div>
+      <div class="score"><div class="num" id="liveScore">${LV.gh} - ${LV.ga}</div>
+        <div class="min"><span id="liveMin">${minText}'</span> · ${wx}${LV.isDerby?' · CLÁSSICO':''}</div></div>
+      <div class="live-team away">${badge(LV.a,true)}<strong>${esc(A.name)}</strong></div>
     </div>
+    <div class="live-formations"><span>${LV.hFormation}</span><span>${LV.aFormation}</span></div>
     <div class="live-possession" aria-live="polite"><span class="live-possession-kicker">POSSE DA BOLA</span><strong id="livePossession">${esc(LV.possessionLabel||'Disputa pela posse no meio-campo')}</strong></div>
     <canvas id="field" aria-label="Campo tático animado da partida"></canvas>
     <div class="mini-pitch-legend"><span>🔵 ${esc(H.abbr)}</span><span>⚽ Bola</span><span>🔴 ${esc(A.abbr)}</span></div>
