@@ -3264,6 +3264,77 @@ function scrHub(){
       <button class="btn ghost" onclick="simulateSeason()">Simular temporada inteira</button>
     </details>`;
 }
+function squadOptions(me,xi,index){
+  const starter=xi[index];
+  if(!starter)return [];
+  const used=new Set(xi.map(x=>x.id)),adj=selectionAdjustments(me);
+  return me.squad.map((p,i)=>({p,i,score:scoreForSlot(starter.slot.r,p)+adj[i]}))
+    .filter(({p})=>!used.has(p.id)&&!p.injured&&((starter.slot.r==='GK')===(p.pos==='GK')))
+    .sort((a,b)=>b.score-a.score);
+}
+function commitSquadSwap(index,from,to,formation){
+  const me=S.clubs[S.clubId],xi=pickLineup(me,me.formation);
+  if(me.formation!==formation||xi.length!==11||xi[index]?.id!==from||
+    !squadOptions(me,xi,index).some(({p})=>p.id===to))return false;
+  const previous=me.startingXI;
+  me.startingXI={formation,ids:xi.map((x,i)=>i===index?to:x.id)};
+  if(save())return true;
+  if(previous)me.startingXI=previous;else delete me.startingXI;
+  return false;
+}
+function openSquadSwap(index){
+  const me=S.clubs[S.clubId],formation=me.formation,xi=pickLineup(me,formation);
+  const starter=xi[index]?.player,dialog=document.getElementById('xiSwap');
+  if(!starter||!dialog||xi.length!==11)return;
+  const options=squadOptions(me,xi,index);
+  const stat=p=>esc(p.name)+' · '+esc(p.pos)+' · '+p.ovr+' OVR · '+Math.round(p.fatigue||0)+'% desgaste';
+  dialog.innerHTML=`<form method="dialog"><button class="xi-close">Fechar</button></form>
+    <div class="xi-tag">SAI · TITULAR</div><h3 id="swapTitle">${stat(starter)}</h3>
+    <div class="xi-tag">ENTRA · RESERVAS APTOS</div>
+    <p>Ordem sugerida pela comissão para esta vaga.</p>
+    <div class="xi-list">${options.map(({p},n)=>`<button type="button" aria-pressed="false" data-choice="${n}">${stat(p)}</button>`).join('')||'Sem reserva apto para esta vaga.'}</div>
+    <div role="status"></div><button class="btn green" disabled>Confirmar e salvar o XI</button>`;
+  const submit=dialog.querySelector('.green'),status=dialog.querySelector('[role=status]');
+  let selected;
+  dialog.querySelectorAll('[data-choice]').forEach(btn=>btn.onclick=()=>{
+    dialog.querySelectorAll('[data-choice]').forEach(b=>b.setAttribute('aria-pressed',String(b===btn)));
+    selected=options[Number(btn.dataset.choice)].p;
+    const diff=n=>(n>0?'+':'')+n;
+    status.textContent='Entra '+selected.name+' · '+diff(selected.ovr-starter.ovr)+' OVR · '+diff(Math.round(selected.fatigue||0)-Math.round(starter.fatigue||0))+' p.p. de desgaste';
+    submit.disabled=false;
+  });
+  submit.onclick=()=>{
+    if(!selected||!commitSquadSwap(index,starter.id,selected.id,formation)){
+      status.textContent='Troca não salva. Verifique o elenco e o espaço disponível.';return;
+    }
+    dialog.close();render();
+    document.getElementById('xiSlot'+index)?.focus({preventScroll:true});
+  };
+  dialog.showModal();
+}
+function squadPitch(me,formation,xi,saved){
+  const slots=FORMATIONS_POS[formation].h,used=new Set(xi.map(x=>x.id));
+  const bench=me.squad.filter(p=>!used.has(p.id)&&!p.injured).sort((a,b)=>b.ovr-a.ovr);
+  const rows=[1,...formation.split('-').map(Number)];
+  let cursor=0;
+  const lines=rows.map(size=>{
+    const line=slots.slice(cursor,cursor+size);cursor+=size;
+    return '<div class="xi-line">'+line.map(slot=>{
+      const idx=xi.findIndex(x=>x.slot===slot),p=xi[idx]?.player;
+      if(!p)return '<span class="xi-empty">Vaga</span>';
+      const wear=Math.round(p.fatigue||0);
+      return `<button id="xiSlot${idx}" class="xi-man" ${xi.length<11?'disabled':''} onclick="openSquadSwap(${idx})" aria-label="${esc(p.name)}, ${esc(p.pos)}, ${p.ovr} OVR, ${wear}% desgaste. Ver reservas">
+        <span><i>${esc(p.pos)}</i> ${p.ovr}</span><b>${esc(p.name.trim().split(/\s+/).pop())}</b>
+        <small class="${wear>60?'xi-hot':''}">${wear>60?'! ':''}${wear}%</small></button>`;
+    }).join('')+'</div>';
+  }).reverse().join('');
+  return `<section class="xi-board"><div class="xi-head"><div><div class="xi-tag">PRÓXIMO JOGO · ${saved?'XI SALVO':me.startingXI?'XI AJUSTADO':'AUTOMÁTICO'}</div><h2>Titulares <small>${xi.length}/11</small></h2></div>
+    <button onclick="go('tactics')">${esc(formation)} ↗</button></div>
+    <div class="xi-grass"><div class="xi-circle"></div>${lines}</div>
+    <p>${xi.length===11?'Toque em um titular para trocar.':'Faltam atletas aptos.'} % = desgaste.</p>
+    <details><summary>Reservas aptos · ${bench.length}</summary>${bench.map(p=>`<div class="xi-sub"><span>${esc(p.pos)} · ${esc(p.name)}</span><b>${p.ovr} OVR · ${Math.round(p.fatigue||0)}%</b></div>`).join('')}</details>
+    <dialog id="xiSwap" aria-labelledby="swapTitle"></dialog></section>`;
+}
 function scrSquad(){
   const me=S.clubs[S.clubId];
   const order={GK:0,ZAG:1,LAT:2,VOL:3,MEI:4,PON:5,ATA:6};
@@ -3277,16 +3348,14 @@ function scrSquad(){
   const savedComplete=savedFormationMatches&&me.startingXI.ids.length===11&&activeLineup.length===11&&activeLineup.every((x,i)=>x.id===me.startingXI.ids[i]);
   const lineupWarning=hasSaved&&!savedComplete
     ?savedFormationMatches
-      ?'Sua escalação salva contém atleta indisponível ou está incompleta. A sugestão acima mostra a seleção segura; aplique para atualizar.'
-      :'A formação mudou desde a última escalação salva. A sugestão acima usa a formação atual; aplique para salvar os onze novamente.'
+      ?'Sua escalação salva contém atleta indisponível ou está incompleta. O campo acima mostra a seleção segura.'
+      :'A formação mudou desde a última escalação salva. O campo acima usa a formação atual; aplique para salvar os onze novamente.'
     :'';
   const injured=sq.filter(p=>p.injured).length;
   const tired=sq.filter(p=>!p.injured&&Number(p.fatigue||0)>60).length;
-  const lineupCard=`<div class="card">
-    <div class="row" style="justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-      <div><div class="kicker">PRÓXIMO JOGO</div><h3 style="margin:4px 0 0">Escalação sugerida</h3></div>
-      <span class="st" style="padding:7px 10px;border-radius:10px">Escalação e sugestão</span>
-    </div>
+  const lineupCard=`${squadPitch(me,formation,activeLineup,savedComplete)}
+    ${lineupWarning?'<p class="hint" style="color:var(--gold)">'+lineupWarning+'</p>':''}
+    <div class="card"><h3>Escalação sugerida</h3>
     <label for="lineupPlan">Estratégia de escalação</label>
     <select id="lineupPlan" style="width:100%;min-height:44px;font-size:16px" onchange="setLineupPlan(this.value)">
       ${Object.entries(LINEUP_PLANS).map(([key,plan])=>`<option value="${key}" ${lineupPlan(me)===key?'selected':''}>${plan.name}</option>`).join('')}
@@ -3301,17 +3370,10 @@ function scrSquad(){
       <span class="st" style="padding:7px 10px;border-radius:10px">${injured?'🚑 '+injured+' lesionado(s)':'✅ Sem lesionados'}</span>
       <span class="st" style="padding:7px 10px;border-radius:10px">${tired?'⚠️ '+tired+' com desgaste alto':'💚 Desgaste controlado'}</span>
     </div>
-    <div style="max-height:270px;overflow:auto">
-      ${activeLineup.map((x,i)=>`<div class="st" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px">
-        <span style="display:flex;align-items:center;gap:8px;min-width:0"><span style="color:var(--muted);font-size:10px;width:16px">${i+1}</span><span class="pos ${x.player.pos}">${x.player.pos}</span><b style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.player.name)}</b></span>
-        <span style="font-size:10px;color:var(--muted);white-space:nowrap">OVR ${x.player.ovr} · ${Math.round(x.player.fatigue||0)}% desgaste</span>
-      </div>`).join('')}
-    </div>
     <div class="row" style="gap:8px;flex-wrap:wrap;margin-top:12px">
-      <button class="btn green sm2" onclick="applySuggestedLineup()" ${suggested.length!==11?'disabled':''}>${savedComplete?'Atualizar escalação':'Aplicar escalação sugerida'}</button>
+      <button class="btn green sm2" onclick="applySuggestedLineup()" ${suggested.length!==11?'disabled':''}>${savedComplete?'Aplicar sugestão ao XI':'Aplicar escalação sugerida'}</button>
       ${hasSaved?'<button class="btn ghost sm2" onclick="clearSavedLineup()">Voltar à seleção automática</button>':''}
     </div>
-    ${lineupWarning?'<p class="hint" style="color:var(--gold)">'+lineupWarning+'</p>':''}
     <p class="hint">Sem escalação salva, o jogo continua escolhendo automaticamente a cada partida. O desgaste influencia a prioridade, mas não bloqueia sozinho um atleta.</p>
   </div>`;
   return `<div class="row"><button class="btn ghost sm2" onclick="go('tactics')">🧠 Táticas</button><button class="btn ghost sm2" onclick="go('academy')">🌱 Base de jovens</button></div>${requests.length?`<div class="card" style="border-color:#9b713a"><h3>⚠️ Insatisfação no elenco (${requests.length})</h3>${requests.map(p=>`<div class="st"><span>${esc(p.name)} · ${p.personality?.label||'Jogador'}</span><b>${esc(p.requestReason||'Quer sair')}</b></div>`).join('')}<p class="hint">Recuperar espaço em campo pode fazer o jogador retirar o pedido.</p></div>`:''}${lineupCard}<div class="card">
