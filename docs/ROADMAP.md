@@ -11,13 +11,14 @@ O jogo deve permitir avançar rapidamente na carreira e oferecer gestão detalha
 - [x] Validar partidas rápidas e ao vivo, temporadas A/B, folgas, rotação, saves legados e layout em Chromium. O Quality Gate da integração passou em `645fad0`.
 - [ ] Validar retomada e backup no Safari de um iPhone XR físico e confirmar a publicação antes de fechar a versão.
 
-## v15 — Mercado e economia · em desenvolvimento no [PR #21](https://github.com/GOMZ797/BR-foot/pull/21)
+## v15 — Mercado e economia · base integrada pelo [PR #21](https://github.com/GOMZ797/BR-foot/pull/21)
 
 - [x] Receber por empréstimo com divisão salarial, opção de compra e devolução automática.
 - [x] Comparar ofertas pelo mesmo atleta e negociar separadamente. Manter o preço revisado após recarga, validar caixa, folha e limites dos elencos e encerrar as ofertas concorrentes ao vender.
 - [x] Implementar renovações com luvas e multa rescisória. Conferir o custo real da renovação e da contratação de livres, com recarga e virada anual.
-- [ ] Aprofundar empresários, pedidos de saída, valorização e planejamento da IA. Revisar patrocínios e o equilíbrio de receitas e despesas.
-- [ ] Validar a integração da v15 com o Quality Gate completo e confirmar a publicação.
+- [ ] Aprofundar empresários, pedidos de saída, valorização e planejamento da IA. Revisar patrocínios.
+- [x] Comparar receitas, despesas, caixa e crédito em carreiras de 15 temporadas. Ver [Economia](ECONOMIA.md).
+- [ ] Validar o ajuste do PR #29 no Safari físico e confirmar publicação.
 
 ## Próximas entregas aprovadas
 

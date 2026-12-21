@@ -1,6 +1,6 @@
 # BR Foot | Contexto vigente
 
-Atualizado em 12/12/2026. Este arquivo substitui a fotografia anterior do projeto. O histórico completo permanece nos commits e PRs do GitHub.
+Atualizado em 20/12/2026. Este arquivo substitui a fotografia anterior do projeto. O histórico completo permanece nos commits e PRs do GitHub.
 
 ## Produto
 BR Foot (Brasil Manager 26) é um jogo local de carreira e gestão de futebol brasileiro, executado em um único arquivo HTML. Diretriz: **realismo no motor, simplicidade na mão do jogador**. EA SPORTS FC 26 é referência de categorias e experiência, não de código, telas, textos, marcas ou assets.
@@ -9,8 +9,10 @@ BR Foot (Brasil Manager 26) é um jogo local de carreira e gestão de futebol br
 - Contratos v15 (16/12/2026) usam luvas à vista e multa opcional como limite para novas ofertas e contrapropostas. O usuário confirma a venda. Saves antigos continuam sem multa.
 - A versão estável declarada é v13.0.0. A v14 foi integrada à `main` pelo PR #20 em `645fad0` e aguarda validação física no Safari e publicação.
 - Repositório oficial: https://github.com/GOMZ797/BR-foot
-- A v15 continua em `feature/v15-emprestimos` no [PR #21](https://github.com/GOMZ797/BR-foot/pull/21). Consulte o [handoff](docs/HANDOFF.md) e o [roadmap](docs/ROADMAP.md) antes de retomar.
+- A base v15 entrou na main pelo [PR #21](https://github.com/GOMZ797/BR-foot/pull/21). Consulte o [handoff](docs/HANDOFF.md) e o [roadmap](docs/ROADMAP.md) antes de retomar.
 - O HTML da branch é autocontido: CSS e JavaScript embutidos, sem scripts/ativos externos. O espelho `src/game.js` deve permanecer idêntico ao script de `index.html`.
+
+O [ajuste econômico](docs/ECONOMIA.md) do PR #29 mantém o formato de save e inclui projeção mensal, simulação de contratações e cota por desempenho.
 
 ## Sistemas atuais
 Brasileirão A/B, Copa do Brasil, Libertadores simplificada, cinco copas macro-regionais, base anual de jovens, mercado, finanças, diretoria, notícias, partidas ao vivo, calendário e saves locais.

@@ -525,7 +525,7 @@ function annualFinanceIncome(club){
   const audience=1+Math.max(0,club.s-70)*0.02;
   const mediaBase=club.div==='B'?7e6:club.div==='SA'?12e6:18e6;
   const mediaSlope=club.div==='B'?1e6:club.div==='SA'?1.7e6:2.45e6;
-  const mediaFixed=mediaBase+level*mediaSlope+(club.div==='B'?15e6:0);
+  const mediaFixed=mediaBase+level*mediaSlope+(club.div==='B'?15e6+clamp(72-club.s,0,12)*0.95e6:0);
   // Prior division determines the award. Promotion changes recurring rights,
   // not the value of a title already earned. First season starts neutral.
   const memory=club.memory||{};
@@ -609,7 +609,7 @@ function returnLoanedPlayers(){
   S.playerLoans=[];
 }
 function structureCost(club){
-  const share=club.div==='A'?0.34:club.div==='B'?0.06:0;
+  const share=club.div==='A'?clamp(0.34+(club.s-81)*0.009,0.15,0.44):club.div==='B'?0.06:0;
   if(!share)return 0;
   const r=annualFinanceIncome(club);
   return share*(r.mediaFixed+r.matchday+r.membership+1.22*sponsorBase(club))/12;
@@ -1944,7 +1944,14 @@ function runAITransferWindow(kind){
   S.marketLastWindow=windowKey;
   const clubs=Object.values(S.clubs).filter(c=>c.div==='A'||c.div==='B');
   const moved=new Set();
-  const buyers=clubs.slice().sort((a,b)=>aiClubTransferBudget(b)-aiClubTransferBudget(a));
+  // Alternate divisions so a shared window cannot be exhausted by the richest clubs alone.
+  const ranked=clubs.slice().sort((a,b)=>aiClubTransferBudget(b)-aiClubTransferBudget(a));
+  const first=ranked.filter(c=>c.div==='A'),second=ranked.filter(c=>c.div==='B');
+  const buyers=[];
+  for(let i=0;i<Math.max(first.length,second.length);i++){
+    if(first[i])buyers.push(first[i]);
+    if(second[i])buyers.push(second[i]);
+  }
   let deals=0;
   const dealLimit=kind==='mid'?12:16;
   for(const buyer of buyers){
@@ -3602,7 +3609,7 @@ function financeOutlook(me,p){
       ${series.map(r=>`<div class="ml-title"><span>${r.label}</span><b class="${r.cash<0?'risk':''}">${fmtCash(r.cash)}</b></div>`).join('')}
     </details>
     <p>Projeção com receitas e elenco atuais, sem novas vendas ou crédito. Saldo negativo indica quanto faltaria para pagar em dia.</p>
-    <details id="dealLab"><summary>Simular uma contratação</summary>
+    <details id="dealLab" ontoggle="if(this.open)this.scrollIntoView({block:'center'})"><summary>Simular uma contratação</summary>
       <label>Compra e luvas (R$ mil)<input id="dealFee" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex. 5000" oninput="previewDeal()"></label>
       <label>Salário mensal (R$ mil)<input id="dealWage" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex. 120" oninput="previewDeal()"></label>
       <output id="dealResult" aria-live="polite">Digite os valores para testar sem gastar.</output>
