@@ -9,7 +9,7 @@ BR Foot (Brasil Manager 26) é um jogo local de carreira e gestão de futebol br
 - Repositório oficial https://github.com/GOMZ797/BR-foot
 - A evolução atual conecta passes animados, posse e finalização ao campo ao vivo, inclui trocas por arraste e toque, penalidade por posição e artilharia persistente.
 - Classificação mostra zonas de acesso e queda. A Série B tem dois acessos diretos e dois via playoffs.
-- Consulte docs/HANDOFF.md para a situação da publicação e continuidade. O grafo anterior pode estar desatualizado.
+- PR #42 integrado em `cd53d71`. Site privado publicado e validado em 22/12/2026. Consulte docs/HANDOFF.md para os SHAs e continuidade. O grafo anterior pode estar desatualizado.
 
 ## Sistemas atuais
 Brasileirão A/B, Copa do Brasil, Libertadores simplificada, estaduais por UF em formato adaptado, base anual de jovens, mercado, finanças, diretoria, notícias, partidas ao vivo, calendário e saves locais.
