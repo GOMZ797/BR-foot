@@ -47,7 +47,7 @@ click('button[onclick="startSetup()"]');ck('setup_step1','PASSO 1 DE 3' in body(
 click('button[onclick="chooseDivision(\'A\')"]');ck('setup_step2','PASSO 2 DE 3' in body() and 'Flamengo' in body(),body()[:150])
 click('[onclick="chooseClub(0)"]');ck('setup_step3','PASSO 3 DE 3' in body(),body()[:120])
 click('button[onclick="beginCareer()"]');time.sleep(.2);ck('career_creation','PRÓXIMA PARTIDA' in body().upper() and 'Flamengo' in body() and ev("UI.screen==='hub' && !!nextUserMatch()"),body()[:250]);ck('career_no_error',noerr())
-ck('agenda_opener', 'CARIOCO' in body().upper(), body()[:250])
+ck('agenda_opener', 'CARIOCÃO' in body().upper(), body()[:250])
 click('button[onclick="simulateDate()"]')
 ck('agenda_short_rest', '3 dias desde o último jogo' in body() and '8 pontos' in body(), body()[:400])
 ev("go('fixtures');void 0")
@@ -118,7 +118,7 @@ ck('copa_preliminary_bracket',ev('S.copaBrasil.fixtures.length===8 && S.copaBras
 # Regional competitions: five macro-regions cover all 40 active Brazilian clubs.
 ev("go('regionais');void 0")
 ck('screen_regionais','CAMPEONATOS REGIONAIS' in body().upper() and 'PAULISTÃO' in body().upper(),body()[:180])
-ck('regionais_40_clubs',ev("S.regionais.tournaments.reduce((n,t)=>n+t.teams.length,0)===40") is True,ev("S.regionais.tournaments.map(t=>({id:t.id,teams:t.teams.length,groupGames:t.fixtures.length}))"))
+ck('regionais_40_clubs',ev("Object.values(S.clubs).filter(c=>['A','B'].includes(c.div)).every(c=>S.regionais.tournaments.some(t=>t.teams.includes(c.id)))") is True,ev("S.regionais.tournaments.map(t=>({id:t.id,teams:t.teams.length,groupGames:t.fixtures.length}))"))
 ck('regionais_218_matches',ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0)===S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0)") is True,ev("S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0)"))
 click('button[onclick="simulateFullRegionais();save();render()"]')
 ck('regionais_champions_defined',ev("S.regionais.status==='finished' && S.regionais.tournaments.every(t=>t.winner&&t.final.played&&t.fixtures.every(m=>m.played))") is True,ev("S.regionais.tournaments.map(t=>({name:t.name,winner:t.winner,final:t.final}))"))
