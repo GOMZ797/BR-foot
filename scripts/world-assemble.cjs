@@ -31,6 +31,8 @@ replace("const event=matchMinute(h.effective,a.effective,m,LV.possessionSide);",
   "const event=matchMinute(h.effective,a.effective,m,LV.playState||null);LV.playState=event;");
 replace("inj.player.fatigue=clamp(inj.player.fatigue+50,0,100);",
   "inj.player.fatigue=clamp(inj.player.fatigue+50,0,100);registerWorldInjury(inj,side,m);");
+replace('<div class="mini-pitch-legend"><span>🔵 ${esc(H.abbr)}</span><span>⚽ Bola</span><span>🔴 ${esc(A.abbr)}</span></div>',
+  '${worldKitLegend()}');
 const at=js.indexOf('function bootGame()');if(at<0)throw Error('Missing boot');
 js=js.slice(0,at)+begin+'\n'+read('src/match-world.js')+'\n'+end+'\n'+js.slice(at);
 write('src/game.js',js);

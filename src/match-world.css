@@ -46,6 +46,10 @@
 }
 #app .live-competition{border-left:4px solid var(--world-b);padding:9px 12px;font-weight:800}
 #app .screen-live #field{box-shadow:0 6px 24px #0d253855;border-radius:6px}
+#app .kit-swatch{display:inline-block;width:15px;height:15px;border:1px solid #e4eff5;border-radius:3px;
+ background:linear-gradient(135deg,var(--kit) 60%,var(--trim) 60%);vertical-align:middle;margin-right:4px}
+#app .possession-bar .h{background:var(--kit-home,#43a4ff)!important}
+#app .possession-bar .a{background:var(--kit-away,#ff685b)!important}
 @media(max-width:520px){
  #app .world-story{gap:10px}
  #app .world-story .world-art{width:92px}

@@ -1726,7 +1726,7 @@ function scrLive(){
     <canvas id="field" aria-label="Campo tático animado da partida"></canvas>
     <section class="other-feed"><h3>Gols em outros jogos</h3><div id="otherGoals"></div></section>
     <div id="liveDuel">${renderDuelPanel()}</div>
-    <div class="mini-pitch-legend"><span>🔵 ${esc(H.abbr)}</span><span>⚽ Bola</span><span>🔴 ${esc(A.abbr)}</span></div>
+    ${worldKitLegend()}
     <div class="possession-bar"><div class="h" id="livePossHBar" style="width:${posH}%"></div><div class="a" id="livePossABar" style="width:${100-posH}%"></div></div>
     <div style="display:flex;justify-content:space-between;font-size:10px;color:#91a4ba;margin-top:5px"><span id="livePossHText">Posse ${esc(H.abbr)} ${posH}%</span><span id="livePossAText">${100-posH}% ${esc(A.abbr)}</span></div>
     <div class="live-ctrl">
@@ -5183,6 +5183,14 @@ function matchKit(club,side,other){
   }
   return raw;
 }
+function worldKitLegend(){
+  if(!LV)return '';
+  const h=S.clubs[LV.h],a=S.clubs[LV.a];
+  const hk=matchKit(h,'h',a),ak=matchKit(a,'a',h);
+  return `<div class="mini-pitch-legend">
+    <span><i class="kit-swatch" style="--kit:${hk[0]};--trim:${hk[1]}"></i>${esc(h.abbr)}</span>
+    <span>⚽ Bola</span><span><i class="kit-swatch" style="--kit:${ak[0]};--trim:${ak[1]}"></i>${esc(a.abbr)}</span></div>`;
+}
 function drawField(){
   const c=document.getElementById('field');if(!c||!LV)return;
   const ctx=c.getContext('2d');if(!ctx)return;
@@ -5395,6 +5403,11 @@ function render(){
   root.dataset.competition=kind;
   root.style.setProperty('--world-a',theme[0]);root.style.setProperty('--world-b',theme[1]);
   root.style.setProperty('--world-ink',theme[2]);
+  if(LV){
+    const h=S.clubs[LV.h],a=S.clubs[LV.a];
+    root.style.setProperty('--kit-home',matchKit(h,'h',a)[0]);
+    root.style.setProperty('--kit-away',matchKit(a,'a',h)[0]);
+  }
 }
 
 /* BRFOOT WORLD END */
