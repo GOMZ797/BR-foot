@@ -104,3 +104,11 @@ html,body{background:#101713}
  #app .xi-kit strong{top:9px;font-size:10px}
  #app .xi-man b{font-size:10px}
 }
+
+@media(max-width:1000px){
+ #app .section-nav{flex-wrap:wrap;overflow:visible;gap:2px 4px}
+ #app .section-nav button{padding:8px 10px}
+}
+#app .v9-hub .hero-match{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr)}
+#app .v9-hub .hero-team{min-width:0;overflow-wrap:anywhere}
+#app .v9-hub .hero-team .badge{max-width:100%;flex-shrink:1}
