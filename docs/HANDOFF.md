@@ -3,7 +3,9 @@
 ## Estado e continuidade
 - Código oficial: https://github.com/GOMZ797/BR-foot
 - Site privado: https://br-foot-xr.enchantingpatch32.chatgpt.site/
-- A próxima publicação deve usar o SHA de `main` após integrar este PR. Confira o status do site e o SHA publicado antes de afirmar que está atualizado.
+- PR #42 integrado em `cd53d7122511d5b659900ff316dd3e4fe16c74b3`. Quality Gate aprovado nos quatro jobs.
+- Site privado publicado com sucesso em 22/12/2026, commit do site `3cb38cf5e4c2e321df49bec05ebc6daa8feadff9`. Acesso mantido para o proprietário.
+- Verificado no site publicado com teste temporário de Flamengo, classificação, artilharia, escalação e campo ao vivo.
 - Grafo de consulta anterior: https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site/ . Pode estar desatualizado. A fonte e este documento prevalecem.
 
 ## O que mudou
