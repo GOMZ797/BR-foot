@@ -1,36 +1,28 @@
 # BR Foot — retomada
 
-## Estado
+## Estado publicado
 - Código oficial https://github.com/GOMZ797/BR-foot
 - Site privado https://br-foot-xr.enchantingpatch32.chatgpt.site/
-- Consulte main e o Quality Gate para a versão integrada. A publicação deve usar o index.html de main.
-- O grafo anterior pode estar desatualizado. Código e este handoff prevalecem.
+- PR #47 e #48 integrados. Main no merge de #48 `f92280c2dea0e803f0b12f28f4a1d6f03c8d6faa`.
+- Site publicado com sucesso no commit `1104fbada365846fc72816464c5986b883f42d48`, acesso do proprietário preservado.
+- Quality Gate aprovado nos quatro jobs do PR #48, incluindo Chromium, WebKit XR e 200 mil partidas de stress.
+- O teste temporário no site confirmou abertura da partida. Nenhum save existente foi apagado.
 
-## Experiência
-- Campo em perspectiva 2.5D com atletas desenhados, bola e movimentos ligados ao motor tático.
-- Gols de outros jogos da data aparecem no minuto correspondente. Os resultados são os mesmos registrados ao concluir a rodada.
-- Tabela mostra cor e nome da zona em cada linha. Vagas continentais são indicativas.
-- Notícias usam imagens ilustrativas locais. Marcas gráficas das competições são originais.
-- Mercado mostra impacto imediato da oferta e salário antes de confirmar. Finanças começam com caixa e saldo mensal.
-- Arte original do campo brasileiro e paleta azul, turquesa e magenta na interface.
+## Experiência atual
+- Posse com progressão e chances compartilhadas entre simulação rápida e ao vivo. Movimentos por função, pressão de dois jogadores, cobertura e velocidades individuais.
+- Campo 2.5D com articulação, biotipo aproximado e uniformes por clube. Legenda e barra usam as cores dos uniformes escolhidos.
+- Entrosamento persistente por escalação, desgaste por calendário, lesões e ajuste de força na virada da temporada.
+- Notícias de resultados, tática, lesões e mercado. Reações fictícias ligadas a resultados e clássicos. 384 ilustrações editoriais locais e fotografias ilustrativas existentes.
+- Temas por tipo de competição e contraste de seleção em menus.
 
-## Fontes e testes
-- Editar src/experience.js, src/experience.css e as fontes de arte em src/cover-art.b64 e src/news-images.json.
-- Executar npm run sync:html para montar src/game.js e index.html. O código base continua em src/game.js fora do bloco gerado.
-- Executar npm run check e node tests/experience.cjs. O Quality Gate cobre funcional, stress, Chromium e WebKit XR.
-- Preservar saves v15. WebKit emulado não substitui iPhone físico.
-
-## Publicação vigente
-- PR #45 integrado em 75dad36eb786c0c27953c2d2e7bfd911ba5744cc.
-- Site privado publicado com sucesso a partir do index.html integrado. Commit do repositório do Site: 276909cc126a5e95833e2cc842e079772b2e711a.
-- Endereço e acesso do proprietário preservados: https://br-foot-xr.enchantingpatch32.chatgpt.site/
-- Quality Gate aprovado nos quatro jobs, incluindo WebKit XR e stress de 200 mil partidas.
-- Verificação no site publicado abriu a classificação e o campo ao vivo em teste temporário. Nenhum save existente foi apagado.
-
-## Próxima sessão
-1. Ler PROJECT_CONTEXT.md, docs/HANDOFF.md e docs/ROADMAP.md e conferir main e PRs abertos.
-2. Validar mudanças com npm run sync:html, npm run check e o Quality Gate.
-3. Publicar o index.html integrado no mesmo Site privado após aprovação dos testes. Registrar os SHAs e preservar saves v15.
+## Fontes e validação
+- Editar `src/match-world.js`, `src/match-world.css` e, quando necessário, `scripts/world-assemble.cjs`. A experiência anterior fica em `src/experience.js` e `src/experience.css`.
+- Rodar `npm run sync:html` para gerar `src/game.js` e `index.html`. O montador preserva a fonte anterior e injeta blocos identificados.
+- Rodar `npm run check`, `node tests/world.cjs` e o Quality Gate no PR. Preservar saves v15.
+- Próxima publicação usa o index.html integrado no mesmo Site privado, com acesso inalterado. Registrar os SHAs após publicar.
 
 ## Limites
-A câmera é uma representação 2.5D em canvas, sem física 3D completa. Marcas de competição são desenhos próprios. Regulamentos continentais e estaduais ainda têm adaptações. Safari em iPhone físico não foi testado.
+Campo em canvas 2.5D, sem física 3D completa. Uniformes alternativos têm cobertura parcial. Notícias e reações são ficcionais, com ilustrações locais. Regulamentos simplificados. WebKit emulado não substitui teste em iPhone físico.
+
+## Retomada
+Ler PROJECT_CONTEXT.md e docs/ROADMAP.md, conferir main e PRs abertos. Trabalhar em branch e integrar após os testes. O grafo antigo pode estar desatualizado. Código e este handoff prevalecem.
