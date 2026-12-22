@@ -318,7 +318,7 @@ d=ev('({w:innerWidth,doc:document.documentElement.scrollWidth,body:document.body
 ck('desktop_no_horizontal_overflow',d['doc']<=d['w']+1 and d['body']<=d['w']+1,d)
 desktop_nav=ev("({position:getComputedStyle(document.querySelector('.workspace-nav')).position,display:getComputedStyle(document.querySelector('.workspace-nav')).display})")
 ck('desktop_side_navigation',desktop_nav['position']=='sticky' and desktop_nav['display']=='block',desktop_nav)
-desktop_grid=ev("({display:getComputedStyle(document.querySelector('.v6-hub-grid')).display,columns:getComputedStyle(document.querySelector('.v6-hub-grid')).gridTemplateColumns})")
+desktop_grid=ev("({display:getComputedStyle(document.querySelector('.v9-feature-grid')).display,columns:getComputedStyle(document.querySelector('.v9-feature-grid')).gridTemplateColumns})")
 ck('desktop_content_grid',desktop_grid['display']=='grid' and len(desktop_grid['columns'].split(' '))>=2,desktop_grid)
 # Capture actual browser screenshot after game load
 ss=cmd('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})
