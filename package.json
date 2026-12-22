@@ -12,7 +12,7 @@
     "test:scenarios": "node tests/scenarios.js",
     "test:finance": "node tests/finance.js && node tests/finance-path.js",
     "test:migrations": "node tests/migrations.js",
-    "test": "npm run check && node tests/calendar.js && node tests/career-flow.js && node tests/career-slots.js && node tests/entry-v3.cjs && node tests/rotation.js && node tests/contracts.js && node tests/player-loans.js && node tests/competing-offers.js && npm run test:regression && npm run test:live && npm run test:ten-year && npm run test:clubs && npm run test:scenarios && npm run test:finance && npm run test:copa && npm run test:regionais-base && npm run test:migrations && npm run test:balance && node tests/matchday-depth.js && npm run test:matchday && npm run test:experience",
+    "test": "npm run check && node tests/calendar.js && node tests/career-flow.js && node tests/career-slots.js && node tests/entry-v3.cjs && node tests/rotation.js && node tests/contracts.js && node tests/player-loans.js && node tests/competing-offers.js && npm run test:regression && npm run test:live && npm run test:ten-year && npm run test:clubs && npm run test:scenarios && npm run test:finance && npm run test:copa && npm run test:regionais-base && npm run test:migrations && npm run test:balance && node tests/matchday-depth.js && npm run test:matchday && npm run test:experience && npm run test:world",
     "test:browser": "python tests/browser-e2e.py",
     "test:copa": "node tests/copa-brasil.js",
     "test:regionais-base": "node tests/regionais-base.js",
@@ -21,7 +21,8 @@
     "test:combination-matrix": "node tests/combination-matrix.js",
     "test:balance": "node tests/tactical-balance.js",
     "test:matchday": "node tests/matchday-balance.js && node tests/matchday-visual.js",
-    "sync:html": "node scripts/assemble.cjs",
-    "test:experience": "node tests/experience.cjs"
+    "sync:html": "node scripts/world-assemble.cjs",
+    "test:experience": "node tests/experience.cjs",
+    "test:world": "node tests/world.cjs"
   }
 }
