@@ -1,6 +1,6 @@
 # BR Foot — roadmap aprovado, v14 a v20
 
-O jogo deve permitir avançar rapidamente na carreira e oferecer gestão detalhada a quem quiser. Consulte [a passagem de bastão](HANDOFF.md) para saber qual branch retomar. A versão estável declarada é v13.0.0.
+O jogo deve permitir avançar rapidamente na carreira e oferecer gestão detalhada a quem quiser. Consulte [a passagem de bastão](HANDOFF.md) para saber qual branch retomar. Consulte o handoff para a versão publicada.
 
 ## v14 — Gestão do elenco e calendário · integrada à main pelo PR #20
 
@@ -42,3 +42,10 @@ O jogo deve permitir avançar rapidamente na carreira e oferecer gestão detalha
 ## Como avançar
 
 Trabalhe em incrementos testáveis. Cada entrega exige fluxo normal da interface, tratamento de erros, persistência, regressão e documentação atualizada. Confira a integração antes de iniciar a versão seguinte. Mantenha os resultados em números observados e registre separadamente implementação, testes, merge e lançamento.
+
+## Partidas e apresentação
+- [x] Unificar chances e posse na simulação rápida e ao vivo.
+- [x] Exibir decisões dos treinadores e respostas a mudanças táticas.
+- [x] Desacelerar a partida e separar movimentos e eventos por função.
+- [x] Reorganizar início e elenco com energia gráfica e detalhes expansíveis.
+- [ ] Validar fluidez percebida e toque em iPhone físico.

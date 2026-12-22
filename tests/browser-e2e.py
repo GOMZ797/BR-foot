@@ -77,7 +77,7 @@ for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Séri
 ev("go('roster');void 0")
 ck('roster_filter_present',ev("!!document.getElementById('rosterFilter') && document.querySelector('.section-nav button.selected').innerText==='Jogadores'"))
 ev("document.getElementById('rosterFilter').value='xi';document.getElementById('rosterFilter').dispatchEvent(new Event('change'));void 0")
-ck('roster_filter_starters',ev("document.querySelectorAll('.screen-roster .p').length===11"))
+ck('roster_filter_starters',ev("document.querySelectorAll('.screen-roster .roster-athlete').length===11"))
 # Squad automation: suggested XI is visible, can be applied, and persists.
 ev("go('squad');void 0")
 squad_text=body().upper(); ck('squad_lineup_suggestion_visible','ESCALAÇÃO SUGERIDA' in squad_text and 'APLICAR ESCALAÇÃO SUGERIDA' in squad_text,squad_text[:260])
@@ -254,7 +254,7 @@ try:
  ck('live_ui_started','Pausar' in body(),body()[:180])
  ck('live_possession_visible','POSSE DA BOLA' in body(),body()[:250])
  ck('live_possession_identifies_player',ev("!!LV.possessionPlayerName && document.getElementById('livePossession').innerText.includes(LV.possessionPlayerName)") is True,body()[:250])
- ck('slower_default_speed',ev('LV.speed===0.5') is True,ev('LV.speed'))
+ ck('paced_default_speed',ev('LV.speed===1') is True,ev('LV.speed'))
  click('button[onclick="toggleLive()"]')
  click('button[onclick="setSpeed(4)"]')
  ev("setLiveTab('tactics');void 0")
@@ -282,12 +282,12 @@ try:
  ev("setLiveTab('stats');void 0")
  ck('live_stats_tab','Finalizações' in body() and 'Posse' in body(),body()[:180])
  # Run first half by ticking liveLoop with a fake 100 ms frame and 4x speed.
- ev("LV.playing=true;LV.halftime=false;LV.secondHalf=false;LV.speed=4;LV.lastTime=0;LV.rafId=1;for(let i=1;i<300&&!LV.halftime;i++)liveLoop(i*100);void 0",15)
+ ev("LV.playing=true;LV.halftime=false;LV.secondHalf=false;LV.speed=4;LV.lastTime=0;LV.rafId=1;for(let i=1;i<500&&!LV.halftime;i++)liveLoop(i*100);void 0",15)
  ck('halftime_reached',ev('!!LV&&LV.halftime') is True,body()[:200])
  ck('halftime_ui','INTERVALO' in body() and 'Começar 2º tempo' in body(),body()[:250])
  click('button[onclick="startSecondHalf()"]')
  ck('second_half_started',ev('!!LV&&LV.secondHalf&&!LV.halftime') is True,body()[:150])
- ev("LV.playing=true;LV.speed=4;LV.lastTime=0;LV.rafId=1;for(let i=1;i<400&&!(!LV);i++){if(!LV)break;liveLoop(i*100);}void 0",15)
+ ev("LV.playing=true;LV.speed=4;LV.lastTime=0;LV.rafId=1;for(let i=1;i<600&&!(!LV);i++){if(!LV)break;liveLoop(i*100);}void 0",15)
  ck('final_whistle',ev("UI.screen==='match' && !LV") and 'RESULTADO' in body().upper(),body()[:250])
  ck('post_match_valid',noerr(),body()[:250])
 except Exception as e:ck('live_full_workflow',False,str(e))
@@ -386,6 +386,11 @@ ck('scorers_navigation',ev("!!document.querySelector('#scorerComp') && UI.screen
 ev("go('squad');void 0")
 ck('squad_drag_targets',ev("document.querySelectorAll('.xi-man[data-xi-index]').length===11 && document.querySelectorAll('[data-bench-id]').length>0") is True,body()[-180:])
 ck('squad_effective_rating',ev("document.querySelectorAll('.xi-fit').length===11") is True,body()[-180:])
+
+# New matchday UI and coaching feedback.
+ev("go('roster');void 0")
+ck('roster_energy_meters',ev("document.querySelectorAll('.roster-athlete .energy-meter').length>0") is True)
+ev("go('hub');void 0")
 
 # runtime errors
 exc=[e for e in events if e['method']=='Runtime.exceptionThrown']

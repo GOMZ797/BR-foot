@@ -1,25 +1,29 @@
 # BR Foot — retomada
 
-## Estado e continuidade
-- Código oficial: https://github.com/GOMZ797/BR-foot
-- Site privado: https://br-foot-xr.enchantingpatch32.chatgpt.site/
-- PR #42 integrado em `cd53d7122511d5b659900ff316dd3e4fe16c74b3`. Quality Gate aprovado nos quatro jobs.
-- Site privado publicado com sucesso em 22/12/2026, commit do site `3cb38cf5e4c2e321df49bec05ebc6daa8feadff9`. Acesso mantido para o proprietário.
-- Verificado no site publicado com teste temporário de Flamengo, classificação, artilharia, escalação e campo ao vivo.
-- Grafo de consulta anterior: https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site/ . Pode estar desatualizado. A fonte e este documento prevalecem.
+## Estado vigente
+- Código oficial https://github.com/GOMZ797/BR-foot
+- Site privado https://br-foot-xr.enchantingpatch32.chatgpt.site/
+- Consulte o último commit de main e o Quality Gate antes de continuar. A publicação deve corresponder ao index.html de main.
+- O grafo anterior pode estar desatualizado. Este arquivo e o código prevalecem.
 
-## O que mudou
-- Campo ao vivo com passes animados, identificação de posse, finalização e jogadores desenhados.
-- Escalação com nota efetiva por posição, troca por toque ou arraste e salvamento do XI.
-- Classificação com zonas de acesso, copas continentais e queda. Série B com playoffs de ida e volta para duas vagas.
-- Artilharia por competição e escudos de reserva com cores e siglas do clube.
-- Correções de formatação financeira e nota de jogador que causavam falhas na interface.
+## Partidas e interface
+- O motor compartilha a resolução de chances entre simulação rápida e ao vivo. A posse alterna por ações e a criação depende de força, tática e posicionamento.
+- Treinadores podem reagir ao placar, à pressão e às mudanças do adversário em momentos definidos. O painel da partida mostra a resposta e o motivo.
+- O campo usa deslocamentos independentes por função, eventos em etapas e pausa no intervalo. A velocidade pode ser ajustada durante a partida.
+- Início, elenco e partida receberam composição visual própria, informações progressivas e indicadores gráficos de energia.
+- Edite src/game.js e src/matchday.css. Execute npm run sync:html para atualizar o HTML distribuível e npm run check para conferir o JavaScript incorporado.
 
-## Validar e publicar
-1. Verifique `main`, os resultados do Quality Gate e o SHA do merge.
-2. No repositório de origem do Site, preserve `.openai/hosting.json`, atualize `dist/index.html` com o arquivo de `main` e publique como privado no endereço existente.
-3. Confirme status `succeeded` e teste partida, classificação, artilharia e troca de jogadores em viewport de iPhone XR.
-4. Atualize este handoff com o SHA e resultado da publicação. Não apague saves locais.
+## Verificação
+- tests/matchday-balance.js cobre confrontos equilibrados e de forças distintas nas duas modalidades.
+- tests/matchday-visual.js cobre ritmo, movimentos independentes, eventos, intervalo e respostas táticas.
+- O Quality Gate também executa regressão, stress, Chromium e WebKit. Teste em viewport XR não substitui iPhone físico.
+- Preserve saves existentes. O formato continua v15.
+
+## Publicação
+1. Trabalhe em branch e abra PR. Confira todos os jobs do Quality Gate.
+2. Após merge, copie o index.html de main para dist/index.html no repositório do Site, preservando .openai/hosting.json.
+3. Publique como privado no mesmo endereço e mantenha as permissões atuais. Confirme succeeded e teste o link.
+4. Atualize este arquivo com o SHA de main, PR e SHA do Site após a publicação.
 
 ## Limites
-As regras continentais e a Copa do Brasil ainda usam um formato adaptado ao conjunto de clubes. Escudos sem imagem cadastrada são representações próprias. WebKit emulado e viewport móvel não substituem um iPhone físico.
+O campo é uma representação tática 2D orientada por eventos. Regulamentos e escudos ainda têm simplificações documentadas no código.

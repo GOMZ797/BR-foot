@@ -1,6 +1,6 @@
 # BR Foot | Brasil Manager 26
 
-Jogo de carreira e gestão de futebol brasileiro em um único HTML. Versão estável declarada: **v13.0.0**.
+Jogo de carreira e gestão de futebol brasileiro em um único HTML. Versão de desenvolvimento contínuo.
 
 ## Jogar
 
@@ -23,8 +23,9 @@ Brasileirão A/B, Copa do Brasil, Libertadores simplificada, estaduais por UF co
 
 ## Projeto
 - `index.html`: jogo distribuível e autocontido.
-- `src/game.js`: espelho do JavaScript incorporado; deve ser idêntico.
-- `tests/`: suíte funcional, simulações, stress, migração e Chromium E2E.
+- `src/game.js`: fonte do JavaScript incorporado.
+- `src/matchday.css`: estilos da interface de partidas e elenco. Após editar as fontes, execute `npm run sync:html`.
+- `tests/`: suíte funcional, simulações, stress, migração, Chromium e WebKit E2E.
 - `PROJECT_CONTEXT.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`: continuidade atual; substituir o estado em cada sessão em vez de acrescentar diários.
 
 ## Testes

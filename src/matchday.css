@@ -1,0 +1,106 @@
+/* Matchday presentation */
+#app{--v6-text:#e8efeb;--v6-muted:#a0b0aa;--v6-line:#34463e;--v6-panel:#18231e;--v6-accent:#b9ee78;--lime:#b9ee78}
+html,body{background:#101713}
+#app .stage-head{padding:14px 0 20px;border-bottom:1px solid #34463e;margin-bottom:14px}
+#app .stage-head h1,#app .hub-title h1{font-weight:800;letter-spacing:-.055em}
+#app .section-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin;gap:10px}
+#app .section-nav button{flex:0 0 auto;padding:10px 12px;border-radius:0;font-size:13px}
+#app .v9-hub .hub-title{margin:4px 0 22px;align-items:center}
+#app .v9-hub .hub-title p{margin:4px 0;color:var(--v6-muted)}
+.v9-feature-grid,.v9-briefing{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(220px,.85fr);gap:18px;align-items:stretch}
+.v9-briefing{margin-top:24px;grid-template-columns:minmax(220px,.85fr) minmax(0,1.65fr)}
+#app .v9-hub .match-stage{position:relative;isolation:isolate;overflow:hidden;min-height:280px;padding:20px;background:radial-gradient(ellipse at 90% 0%,#496b43 0%,transparent 48%),linear-gradient(130deg,#263b2e,#14231b);border:0;border-top:3px solid #b9ee78;border-radius:4px}
+#app .v9-hub .match-stage:before{content:"";position:absolute;z-index:-1;inset:16% -8% -46% 22%;border:1px solid #c2edaa33;transform:perspective(350px) rotateX(35deg) rotate(-13deg);background:repeating-linear-gradient(0deg,transparent 0 28px,#afdf9310 28px 55px)}
+#app .v9-hub .stage-meta{display:flex;justify-content:space-between;gap:10px;font-size:11px;letter-spacing:.09em;color:#b9d8ae}
+#app .v9-hub .hero-match{padding:26px 0 14px;display:flex;align-items:center;justify-content:space-evenly;gap:10px}
+#app .v9-hub .hero-team{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}
+#app .v9-hub .hero-team .badge{width:56px;height:56px}
+#app .v9-hub .hero-team b{font-size:clamp(16px,2.2vw,26px);letter-spacing:-.04em}
+#app .v9-hub .hero-team small,#app .v9-hub .match-rest{color:#b9cdb7}
+#app .v9-hub .hero-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+#app .v9-hub .hero-actions button{min-height:46px;border-radius:4px}
+#app .v9-hub .hero-actions .hub-play{background:#b9ee78;color:#17220f;border-color:#b9ee78}
+#app .v9-hub .hub-tactics,#app .v9-hub .hub-table,#app .v9-hub .hub-decisions{border:0;border-top:1px solid #435448;background:transparent;border-radius:0;padding:12px 0}
+#app .v9-hub .hub-pitch{max-height:245px;max-width:184px;box-shadow:inset 0 0 35px #14281e80}
+#app .v9-hub .pitch-dot{width:22px;height:22px;font-size:10px;box-shadow:none}
+#app .v9-hub .hub-management{border-top:1px solid #34463e;padding-top:12px}
+#app .v9-hub .hub-management button{flex:1;background:#1a2920;border:0;border-radius:4px}
+.energy-meter{display:inline-flex;align-items:center;gap:7px;min-width:86px;color:#a7e27e;white-space:nowrap}
+.energy-meter.mid{color:#e5c274}.energy-meter.low{color:#ef8275}
+.energy-meter .energy-track{position:relative;width:52px;height:7px;display:block;background:#405148;overflow:hidden;border-radius:2px}
+.energy-meter .energy-track>i{display:block;height:100%;background:currentColor}
+.energy-meter .energy-track:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 8px,#17231c 8px 10px)}
+.energy-meter b{font-size:11px;font-weight:750;font-variant-numeric:tabular-nums}
+#app .xi-board{background:transparent;border:0;padding:0;border-radius:0}
+#app .xi-grass{gap:10px;padding:18px 5px;background:repeating-linear-gradient(0deg,#214631 0 12.5%,#294e37 12.5% 25%);border:1px solid #557a59;border-radius:5px}
+#app .xi-line .xi-man{background:transparent;border:0;box-shadow:none;min-height:74px;padding:2px;gap:1px;border-radius:4px;flex:0 1 88px;color:#eef8e9}
+#app .xi-man:hover,#app .xi-man:focus-visible{background:#172a20aa}
+#app .xi-man .xi-kit{position:relative;display:grid;place-items:center;width:36px;height:33px;color:#c5e89a}
+#app .xi-kit .kit-glyph{width:36px;height:33px}
+#app .xi-kit strong{position:absolute;color:#1a271b;font-size:12px;top:11px}
+#app .xi-man b{font-size:12px;text-shadow:0 1px 3px #0d1b13}
+#app .xi-man .xi-fit{font-size:10px!important;color:#d1e1c7!important}
+#app .xi-man .energy-meter{min-width:0;gap:3px}
+#app .xi-man .energy-track{width:24px;height:5px}
+#app .xi-man .energy-meter b{font-size:9px}
+.roster-sheet{border-top:1px solid #34463e}
+.roster-toolbar,.roster-athlete summary{display:flex;align-items:center;gap:12px}
+.roster-toolbar{justify-content:space-between;padding:16px 0}
+.roster-toolbar small,.roster-name small,.roster-ovr small{color:#a0b0aa;font-size:11px}
+.roster-toolbar h2{font-size:24px;letter-spacing:-.05em;margin:2px 0}
+.roster-toolbar h2 span{font-size:15px;font-weight:500;color:#a0b0aa}
+.roster-toolbar label{font-size:12px;color:#a0b0aa}
+.roster-toolbar select{min-height:44px;font-size:16px}
+.roster-athlete{border-top:1px solid #34463e}
+.roster-athlete summary{min-height:68px;cursor:pointer;list-style:none;padding:8px 4px}
+.roster-athlete summary::-webkit-details-marker{display:none}
+.roster-athlete[open]{background:#19271f}
+.roster-kit{width:36px;display:grid;place-items:center;color:#afd78c;flex:none}
+.roster-kit .kit-glyph{width:31px;height:30px}
+.roster-name{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.roster-name b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.roster-ovr{display:flex;align-items:center;flex-direction:column;min-width:30px}
+.roster-ovr b{font-size:20px;line-height:1}
+.roster-chevron{color:#9bab9d}
+.athlete-detail{padding:8px 14px 16px;color:#b1c0b5;font-size:13px}
+.attribute-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.attribute-grid>div{display:grid;grid-template-columns:1fr auto;gap:4px;font-size:12px}
+.attribute-grid>div>i{grid-column:1/-1;background:#36483b;height:5px;overflow:hidden}
+.attribute-grid>div>i>i{display:block;background:#a8d77b;height:100%}
+.roster-sheet footer{padding:14px 0;color:#a0b0aa;display:flex;justify-content:space-between}
+#app .screen-live .live-shell{background:#14221a;border:0;border-top:3px solid #b9ee78;border-radius:4px;padding:14px}
+#app .screen-live .live-head{border-bottom:1px solid #3b4d3e;padding-bottom:12px}
+#app .screen-live .live-possession{border:0;border-left:3px solid #b9ee78;background:#23382a;border-radius:0}
+#app .screen-live .live-action{background:transparent;color:#b9d5b8;padding:5px 0}
+#app .screen-live #field{max-width:540px;aspect-ratio:.82/1;border:1px solid #75936c;border-radius:3px}
+.duel-panel{margin:12px 0;border-top:1px solid #49614d;padding:10px 0}
+.duel-panel header,.duel-sides{display:flex;justify-content:space-between;gap:10px}
+.duel-panel header b{font-size:16px}.duel-panel header small,.duel-side small{color:#a4b8a3;font-size:10px;letter-spacing:.08em}
+.duel-sides{margin:10px 0;align-items:stretch}
+.duel-side{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;padding-left:8px;border-left:2px solid #a9d97b}
+.duel-side+ .duel-side{border-color:#dfad6f}
+.duel-side strong{font-size:14px}.duel-side span,.duel-panel p{color:#b5c6b5;font-size:12px}
+.duel-panel p{margin:6px 0}
+#app .screen-live .live-ctrl button{border-radius:4px}
+#app .screen-live .tactical,#app .live-event .tactical{color:#b9ee78}
+@media(min-width:900px){
+ #app .screen-live .live-shell{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(250px,.8fr);column-gap:20px;align-items:start}
+ #app .screen-live .live-competition,#app .screen-live .live-head{grid-column:1/-1}
+ #app .screen-live #field{grid-column:1;grid-row:3/12;width:100%;max-width:540px;justify-self:center}
+ #app .screen-live .live-shell>*:not(#field):not(.live-competition):not(.live-head){grid-column:2}
+}
+@media(max-width:700px){
+ .v9-feature-grid,.v9-briefing{grid-template-columns:1fr;gap:12px}
+ #app .v9-hub .hub-tactics{display:grid;grid-template-columns:1fr 110px;align-items:center}
+ #app .v9-hub .hub-pitch{grid-column:2;grid-row:1/3;width:100%;max-height:145px}
+ #app .v9-hub .pitch-caption{grid-column:1}
+ #app .v9-hub .match-stage{min-height:0;padding:14px}
+ .roster-athlete summary{gap:7px}
+ .roster-kit{width:25px}.roster-kit .kit-glyph{width:24px}
+ .energy-meter.compact .energy-track{width:30px}
+ .energy-meter.compact{min-width:55px;gap:3px}
+ #app .xi-kit .kit-glyph{width:30px;height:28px}
+ #app .xi-man .xi-kit{width:30px;height:28px}
+ #app .xi-kit strong{top:9px;font-size:10px}
+ #app .xi-man b{font-size:10px}
+}
