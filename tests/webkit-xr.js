@@ -74,6 +74,7 @@ async function run(){
   await page.fill('#dealWage','120');
   assert.match(await page.innerText('#dealResult'),/Margem após reserva/);
   assert.deepEqual(await snapshot(),prior);
+  await page.locator('#dealResult').evaluate(el=>el.scrollIntoView({block:'center'}));
   await page.waitForFunction(()=>document.getElementById('dealResult').getBoundingClientRect().bottom<innerHeight-90);
   await check('finance-preview');
   await page.evaluate(()=>{go('hub')});
