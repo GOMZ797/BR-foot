@@ -1,16 +1,15 @@
 # BR Foot | Contexto vigente
 
-Atualizado em 20/12/2026. Este arquivo substitui a fotografia anterior do projeto. O histórico completo permanece nos commits e PRs do GitHub.
+Atualizado em 22/12/2026. Este arquivo substitui a fotografia anterior do projeto. O histórico completo permanece nos commits e PRs do GitHub.
 
 ## Produto
 BR Foot (Brasil Manager 26) é um jogo local de carreira e gestão de futebol brasileiro, executado em um único arquivo HTML. Diretriz: **realismo no motor, simplicidade na mão do jogador**. EA SPORTS FC 26 é referência de categorias e experiência, não de código, telas, textos, marcas ou assets.
 
 ## Estado do projeto
 - Repositório oficial https://github.com/GOMZ797/BR-foot
-- PR #39 integrado em 2bf64a6. Posse, formação, estilo, reação tática da IA e identificação do torneio conectados ao motor ao vivo. Resultados registrados nas tabelas e no arquivo da partida.
-- PR #40 integrado em a9c3ebd. Paulistão, Cariocão e Gauchão usam os participantes de 2026 publicados pelas federações. Formato de disputa adaptado em turno único e final. Outros estaduais usam os clubes disponíveis.
-- Quality Gate do PR #40 passou em Chromium, WebKit emulado, funcional e stress. O link privado foi publicado com #39. A publicação de #40 ainda está pendente por indisponibilidade do ambiente de execução.
-- Consulte docs/HANDOFF.md para publicação e continuidade. O grafo está desatualizado.
+- A evolução atual conecta passes animados, posse e finalização ao campo ao vivo, inclui trocas por arraste e toque, penalidade por posição e artilharia persistente.
+- Classificação mostra zonas de acesso e queda. A Série B tem dois acessos diretos e dois via playoffs.
+- Consulte docs/HANDOFF.md para a situação da publicação e continuidade. O grafo anterior pode estar desatualizado.
 
 ## Sistemas atuais
 Brasileirão A/B, Copa do Brasil, Libertadores simplificada, estaduais por UF em formato adaptado, base anual de jovens, mercado, finanças, diretoria, notícias, partidas ao vivo, calendário e saves locais.

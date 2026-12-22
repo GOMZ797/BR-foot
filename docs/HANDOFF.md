@@ -1,21 +1,23 @@
 # BR Foot — retomada
 
-## Estado confirmado
-- GitHub main inclui PR #39 (motor ao vivo e placares) e PR #40 (participantes de 2026 de SP, RJ e RS). Integração de #40 em a9c3ebd.
-- Quality Gate de #40 passou nos quatro jobs, incluindo WebKit emulado e stress.
-- Link privado publicado com #39. #40 ainda precisa ser publicado. O executor desconectou antes do push.
-- Grafo de consulta desatualizado. Use a fonte e estes documentos.
+## Estado e continuidade
+- Código oficial: https://github.com/GOMZ797/BR-foot
+- Site privado: https://br-foot-xr.enchantingpatch32.chatgpt.site/
+- A próxima publicação deve usar o SHA de `main` após integrar este PR. Confira o status do site e o SHA publicado antes de afirmar que está atualizado.
+- Grafo de consulta anterior: https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site/ . Pode estar desatualizado. A fonte e este documento prevalecem.
 
-## Retomar
-1. Conferir main e o estado atual do site privado.
-2. Publicar index.html de main no repositório do site, preservando .openai/hosting.json e permissões. Gerar o tar do commit, salvar e publicar como privado.
-3. Conferir status succeeded e abrir o link. Em teste temporário, verificar posse, formação, resultado e tabelas dos estaduais.
-4. Atualizar este handoff com o SHA publicado. Reconstruir o grafo quando a ferramenta estiver disponível.
+## O que mudou
+- Campo ao vivo com passes animados, identificação de posse, finalização e jogadores desenhados.
+- Escalação com nota efetiva por posição, troca por toque ou arraste e salvamento do XI.
+- Classificação com zonas de acesso, copas continentais e queda. Série B com playoffs de ida e volta para duas vagas.
+- Artilharia por competição e escudos de reserva com cores e siglas do clube.
+- Correções de formatação financeira e nota de jogador que causavam falhas na interface.
 
-## Acesso
-- Jogo https://br-foot-xr.enchantingpatch32.chatgpt.site
-- Grafo https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site
-- Código https://github.com/GOMZ797/BR-foot
+## Validar e publicar
+1. Verifique `main`, os resultados do Quality Gate e o SHA do merge.
+2. No repositório de origem do Site, preserve `.openai/hosting.json`, atualize `dist/index.html` com o arquivo de `main` e publique como privado no endereço existente.
+3. Confirme status `succeeded` e teste partida, classificação, artilharia e troca de jogadores em viewport de iPhone XR.
+4. Atualize este handoff com o SHA e resultado da publicação. Não apague saves locais.
 
 ## Limites
-Os três estaduais usam os participantes de 2026 e formato adaptado. Demais estaduais têm composição parcial. Saves com estaduais em andamento preservam a disputa anterior até a virada. WebKit emulado não substitui Safari físico. Preserve saves e backups.
+As regras continentais e a Copa do Brasil ainda usam um formato adaptado ao conjunto de clubes. Escudos sem imagem cadastrada são representações próprias. WebKit emulado e viewport móvel não substituem um iPhone físico.

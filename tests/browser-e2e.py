@@ -378,6 +378,15 @@ for route in ['hub','squad','table','fixtures','match','live','save','transfers'
 cmd('Emulation.setDeviceMetricsOverride',{'width':1440,'height':900,'deviceScaleFactor':1,'mobile':False})
 ev("go('hub');void 0")
 
+# Matchday navigation and touch-friendly squad controls.
+ev("go('table');setComp('B');void 0")
+ck('series_b_access_markers',ev("document.querySelectorAll('.zone-promotion').length===2 && document.querySelectorAll('.zone-playoff').length===4 && document.querySelectorAll('.zone-relegation').length===4") is True,body()[-180:])
+ev("go('scorers');void 0")
+ck('scorers_navigation',ev("!!document.querySelector('#scorerComp') && UI.screen==='scorers'") is True,body()[-180:])
+ev("go('squad');void 0")
+ck('squad_drag_targets',ev("document.querySelectorAll('.xi-man[data-xi-index]').length===11 && document.querySelectorAll('[data-bench-id]').length>0") is True,body()[-180:])
+ck('squad_effective_rating',ev("document.querySelectorAll('.xi-fit').length===11") is True,body()[-180:])
+
 # runtime errors
 exc=[e for e in events if e['method']=='Runtime.exceptionThrown']
 console_errors=[e for e in events if e['method']=='Runtime.consoleAPICalled' and e.get('params',{}).get('type')=='error']
