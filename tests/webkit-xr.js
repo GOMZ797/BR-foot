@@ -19,6 +19,7 @@ async function open(profile){
     userAgent:devices['iPhone XR']?.userAgent||'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',viewport:{width:414,height:896},
     isMobile:true,hasTouch:true,deviceScaleFactor:2,acceptDownloads:true
   });
+  await ctx.route('**/*',route=>{const u=new URL(route.request().url());return u.hostname==='127.0.0.1'?route.continue():route.abort();});
   page=ctx.pages()[0]||await ctx.newPage();
   page.setDefaultTimeout(12000);
   page.on('pageerror',err=>errors.push(err.message));
@@ -73,6 +74,7 @@ async function run(){
   await page.fill('#dealWage','120');
   assert.match(await page.innerText('#dealResult'),/Margem após reserva/);
   assert.deepEqual(await snapshot(),prior);
+  await page.locator('#dealResult').evaluate(el=>el.scrollIntoView({block:'center'}));
   await page.waitForFunction(()=>document.getElementById('dealResult').getBoundingClientRect().bottom<innerHeight-90);
   await check('finance-preview');
   await page.evaluate(()=>{go('hub')});

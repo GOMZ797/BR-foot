@@ -1,29 +1,30 @@
 # BR Foot — retomada
 
-## Estado vigente
+## Estado
 - Código oficial https://github.com/GOMZ797/BR-foot
 - Site privado https://br-foot-xr.enchantingpatch32.chatgpt.site/
-- Consulte o último commit de main e o Quality Gate antes de continuar. A publicação deve corresponder ao index.html de main.
-- O grafo anterior pode estar desatualizado. Este arquivo e o código prevalecem.
+- Consulte main e o Quality Gate para a versão integrada. A publicação deve usar o index.html de main.
+- O grafo anterior pode estar desatualizado. Código e este handoff prevalecem.
 
-## Partidas e interface
-- O motor compartilha a resolução de chances entre simulação rápida e ao vivo. A posse alterna por ações e a criação depende de força, tática e posicionamento.
-- Treinadores podem reagir ao placar, à pressão e às mudanças do adversário em momentos definidos. O painel da partida mostra a resposta e o motivo.
-- O campo usa deslocamentos independentes por função, eventos em etapas e pausa no intervalo. A velocidade pode ser ajustada durante a partida.
-- Início, elenco e partida receberam composição visual própria, informações progressivas e indicadores gráficos de energia.
-- Edite src/game.js e src/matchday.css. Execute npm run sync:html para atualizar o HTML distribuível e npm run check para conferir o JavaScript incorporado.
+## Experiência
+- Campo em perspectiva 2.5D com atletas desenhados, bola e movimentos ligados ao motor tático.
+- Gols de outros jogos da data aparecem no minuto correspondente. Os resultados são os mesmos registrados ao concluir a rodada.
+- Tabela mostra cor e nome da zona em cada linha. Vagas continentais são indicativas.
+- Notícias usam imagens ilustrativas locais. Marcas gráficas das competições são originais.
+- Mercado mostra impacto imediato da oferta e salário antes de confirmar. Finanças começam com caixa e saldo mensal.
+- Arte original do campo brasileiro e paleta azul, turquesa e magenta na interface.
 
-## Verificação
-- tests/matchday-balance.js cobre confrontos equilibrados e de forças distintas nas duas modalidades.
-- tests/matchday-visual.js cobre ritmo, movimentos independentes, eventos, intervalo e respostas táticas.
-- O Quality Gate também executa regressão, stress, Chromium e WebKit. Teste em viewport XR não substitui iPhone físico.
-- Preserve saves existentes. O formato continua v15.
+## Fontes e testes
+- Editar src/experience.js, src/experience.css e as fontes de arte em src/cover-art.b64 e src/news-images.json.
+- Executar npm run sync:html para montar src/game.js e index.html. O código base continua em src/game.js fora do bloco gerado.
+- Executar npm run check e node tests/experience.cjs. O Quality Gate cobre funcional, stress, Chromium e WebKit XR.
+- Preservar saves v15. WebKit emulado não substitui iPhone físico.
 
 ## Publicação
-1. Trabalhe em branch e abra PR. Confira todos os jobs do Quality Gate.
-2. Após merge, copie o index.html de main para dist/index.html no repositório do Site, preservando .openai/hosting.json.
-3. Publique como privado no mesmo endereço e mantenha as permissões atuais. Confirme succeeded e teste o link.
-4. Atualize este arquivo com o SHA de main, PR e SHA do Site após a publicação.
+1. Integrar por PR após os quatro jobs verdes.
+2. Copiar index.html de main para dist/index.html no repositório do Site, preservando .openai/hosting.json.
+3. Publicar no mesmo endereço privado e confirmar status succeeded.
+4. Atualizar este handoff com os SHAs do merge e do Site após publicar. Não apagar saves.
 
 ## Limites
-O campo é uma representação tática 2D orientada por eventos. Regulamentos e escudos ainda têm simplificações documentadas no código.
+A câmera é uma representação 2.5D em canvas, sem física 3D completa. Marcas de competição são desenhos próprios. Regulamentos continentais e estaduais ainda têm adaptações.

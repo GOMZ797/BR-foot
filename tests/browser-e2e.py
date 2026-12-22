@@ -69,7 +69,7 @@ ev("go('hub');void 0")
 m=ev('({w:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,app:document.getElementById("app").getBoundingClientRect().width})')
 ck('mobile_no_overflow',m['doc']<=m['w']+1 and m['body']<=m['w']+1,m)
 # Core pages
-for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Série A'),('fixtures','CALENDÁRIO'),('save','SALVAR'),('finance','CAIXA E PROJEÇÃO ANUAL'),('tactics','FORMAÇÃO PADRÃO'),('board','DIRETORIA'),('news','NOTÍCIAS'),('libertadores','LIBERTADORES')]:
+for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Série A'),('fixtures','CALENDÁRIO'),('save','SALVAR'),('finance','FINANÇAS DO CLUBE'),('tactics','FORMAÇÃO PADRÃO'),('board','DIRETORIA'),('news','NOTÍCIAS'),('libertadores','LIBERTADORES')]:
  try:
   ev(f"go('{screen}');void 0"); txt=body();ck('screen_'+screen,needle.lower() in txt.lower(),txt[:140]);ck('no_error_'+screen,noerr())
  except Exception as e:ck('screen_'+screen,False,str(e))

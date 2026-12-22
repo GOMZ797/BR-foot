@@ -6,11 +6,11 @@ Atualizado em 22/12/2026. Este arquivo substitui a fotografia anterior do projet
 BR Foot (Brasil Manager 26) é um jogo local de carreira e gestão de futebol brasileiro, executado em um único arquivo HTML. Diretriz: **realismo no motor, simplicidade na mão do jogador**. EA SPORTS FC 26 é referência de categorias e experiência, não de código, telas, textos, marcas ou assets.
 
 ## Estado do projeto
-- Repositório oficial https://github.com/GOMZ797/BR-foot
-- Partidas rápidas e ao vivo compartilham o modelo de chances. O duelo de técnicos aparece no campo com respostas táticas contextualizadas.
-- O campo tem deslocamentos independentes, eventos em etapas e controle de velocidade. Início e elenco usam hierarquia visual e energia gráfica.
-- Consulte docs/HANDOFF.md para publicação e continuidade. O grafo anterior pode estar desatualizado.
-
+- Código oficial https://github.com/GOMZ797/BR-foot
+- Partidas usam modelo compartilhado de chances e duelo tático. O campo apresenta jogadores em perspectiva 2.5D e gols paralelos da rodada.
+- Classificações mostram zonas por linha. Mercado apresenta impacto de caixa e salário, com confirmação.
+- Notícias ilustradas e identidade visual brasileira com arte original. Consulte docs/HANDOFF.md para publicação.
+ 
 ## Sistemas atuais
 Brasileirão A/B, Copa do Brasil, Libertadores simplificada, estaduais por UF em formato adaptado, base anual de jovens, mercado, finanças, diretoria, notícias, partidas ao vivo, calendário e saves locais.
 
@@ -56,3 +56,6 @@ A contraproposta aceita preserva o preço anterior e espera confirmação. Recus
 
 ## Fontes visuais
 Edite src/game.js e src/matchday.css. Execute npm run sync:html e npm run check antes do commit.
+
+## Experiência visual
+Edite src/experience.js e src/experience.css. Execute npm run sync:html. Os arquivos de arte são locais e incorporados ao HTML.
