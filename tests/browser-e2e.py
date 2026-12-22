@@ -380,7 +380,7 @@ ev("go('hub');void 0")
 
 # Matchday navigation and touch-friendly squad controls.
 ev("go('table');setComp('B');void 0")
-ck('series_b_access_markers',ev("document.querySelectorAll('.zone-promotion').length===2 && document.querySelectorAll('.zone-playoff').length===4 && document.querySelectorAll('.zone-relegation').length===4") is True,body()[-180:])
+ck('series_b_access_markers',ev("document.querySelectorAll('tr.zone-promotion').length===2 && document.querySelectorAll('tr.zone-playoff').length===4 && document.querySelectorAll('tr.zone-relegation').length===4") is True,body()[-180:])
 ev("go('scorers');void 0")
 ck('scorers_navigation',ev("!!document.querySelector('#scorerComp') && UI.screen==='scorers'") is True,body()[-180:])
 ev("go('squad');void 0")
