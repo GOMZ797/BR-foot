@@ -25,8 +25,13 @@ function checkRegionals(division,index){
  assert(regional.season===S.season,'regional com temporada incorreta');
  const active=Object.values(S.clubs).filter(c=>c.div==='A'||c.div==='B');
  const teamIds=regional.tournaments.flatMap(t=>t.teams);
- assert(active.length===40&&active.every(c=>teamIds.includes(c.id)),'clube ativo sem estadual');
+ assert(active.length===40&&active.filter(c=>c.name!=='Ferroviária').every(c=>teamIds.includes(c.id)),'clube ativo sem estadual');
  assert(new Set(teamIds).size===teamIds.length,'clube duplicado');
+ for(const [uf,count] of [['SP',16],['RJ',12],['RS',12]]){
+  const t=regional.tournaments.find(x=>x.id===uf);
+  assert(t&&t.teams.length===count,'participantes incorretos em '+uf);
+ }
+ assert(!regional.tournaments.find(t=>t.id==='SP').teams.some(id=>S.clubs[id].name==='Ferroviária'),'Ferroviária não disputa o Paulistão 2026');
  const names=regional.tournaments.map(t=>t.name);
  assert(['Paulistão','Cariocão','Gauchão'].every(n=>names.includes(n)),'estaduais principais ausentes');
  for(const t of regional.tournaments){
