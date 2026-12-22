@@ -19,7 +19,7 @@ Em Mercado → Propostas, compare os compradores de cada jogador. **Negociar** p
 A primeira janela abre após a rodada 10. A rodada 35 substitui as propostas e a 38 encerra as negociações.
 
 ## Conteúdo
-Brasileirão A/B, Copa do Brasil, Libertadores simplificada, cinco regionais, mercado, finanças, diretoria, base de jovens, partidas ao vivo e carreira longa.
+Brasileirão A/B, Copa do Brasil, Libertadores simplificada, estaduais por UF com formato adaptado, mercado, finanças, diretoria, base de jovens, partidas ao vivo e carreira longa.
 
 ## Projeto
 - `index.html`: jogo distribuível e autocontido.
@@ -39,7 +39,7 @@ npm run test:combination-matrix
 
 Para o E2E, instale `requirements-e2e.txt` em um ambiente virtual Python e inicie o Chromium headless com um perfil descartável. O runner usa CDP em `http://127.0.0.1:9222`. Quando essa porta for reservada, use outra porta livre no Chromium e informe o endereço em `BR_FOOT_CDP_URL` ao executar `npm run test:browser` com o ambiente virtual ativo.
 
-O Quality Gate oficial possui três jobs: funcional/simulação, Chromium E2E e stress. Para iPhone XR, os testes de navegador emulam 414×896 e 896×414 CSS px com DPR 2. Isso não substitui teste em Safari real.
+O Quality Gate oficial possui quatro jobs: funcional/simulação, Chromium E2E, WebKit e stress. Para iPhone XR, os testes de navegador emulam 414×896 e 896×414 CSS px com DPR 2. Isso não substitui teste em Safari real.
 
 ## Desenvolvimento
 `main` permanece estável. Trabalhar em branches `feature/*` ou `fix/*`, revisar o diff e só integrar após Quality Gate. Não incluir credenciais, tokens ou saves pessoais.

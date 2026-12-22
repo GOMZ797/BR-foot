@@ -1,15 +1,21 @@
 # BR Foot — retomada
 
-## Estado
-V7 em validação na branch feature/match-state-v7. Base main 8bfbf7d.
-Campo ao vivo ligado à posse, formação com efeito nas linhas e reação da IA. Placar e contexto de competição visíveis. Estaduais por UF com clubes disponíveis e formato adaptado. Saves antigos mantêm o estadual em andamento.
+## Estado confirmado
+- GitHub main inclui PR #39 (motor ao vivo e placares) e PR #40 (participantes de 2026 de SP, RJ e RS). Integração de #40 em a9c3ebd.
+- Quality Gate de #40 passou nos quatro jobs, incluindo WebKit emulado e stress.
+- Link privado publicado com #39. #40 ainda precisa ser publicado. O executor desconectou antes do push.
+- Grafo de consulta desatualizado. Use a fonte e estes documentos.
 
-## Validação
-Execute npm test e Quality Gate. Confirme placares após partida ao vivo, recarga e classificação. Confira WebKit e Chromium. A publicação privada precisa ser confirmada após merge.
+## Retomar
+1. Conferir main e o estado atual do site privado.
+2. Publicar index.html de main no repositório do site, preservando .openai/hosting.json e permissões. Gerar o tar do commit, salvar e publicar como privado.
+3. Conferir status succeeded e abrir o link. Em teste temporário, verificar posse, formação, resultado e tabelas dos estaduais.
+4. Atualizar este handoff com o SHA publicado. Reconstruir o grafo quando a ferramenta estiver disponível.
 
 ## Acesso
-Jogo https://br-foot-xr.enchantingpatch32.chatgpt.site
-Grafo https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site
+- Jogo https://br-foot-xr.enchantingpatch32.chatgpt.site
+- Grafo https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site
+- Código https://github.com/GOMZ797/BR-foot
 
-## Próxima ação
-Validar no iPhone e reconstruir Graphify após integração. O grafo anterior está desatualizado; consulte a fonte para V7. Preserve saves e backups.
+## Limites
+Os três estaduais usam os participantes de 2026 e formato adaptado. Demais estaduais têm composição parcial. Saves com estaduais em andamento preservam a disputa anterior até a virada. WebKit emulado não substitui Safari físico. Preserve saves e backups.

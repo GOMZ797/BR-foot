@@ -6,16 +6,14 @@ Atualizado em 20/12/2026. Este arquivo substitui a fotografia anterior do projet
 BR Foot (Brasil Manager 26) é um jogo local de carreira e gestão de futebol brasileiro, executado em um único arquivo HTML. Diretriz: **realismo no motor, simplicidade na mão do jogador**. EA SPORTS FC 26 é referência de categorias e experiência, não de código, telas, textos, marcas ou assets.
 
 ## Estado do projeto
-- Contratos v15 (16/12/2026) usam luvas à vista e multa opcional como limite para novas ofertas e contrapropostas. O usuário confirma a venda. Saves antigos continuam sem multa.
-- A versão estável declarada é v13.0.0. A v14 foi integrada à `main` pelo PR #20 em `645fad0` e aguarda validação física no Safari e publicação.
-- Repositório oficial: https://github.com/GOMZ797/BR-foot
-- A base v15 entrou na main pelo [PR #21](https://github.com/GOMZ797/BR-foot/pull/21). Consulte o [handoff](docs/HANDOFF.md) e o [roadmap](docs/ROADMAP.md) antes de retomar.
-- O HTML da branch é autocontido: CSS e JavaScript embutidos, sem scripts/ativos externos. O espelho `src/game.js` deve permanecer idêntico ao script de `index.html`.
-
-O [ajuste econômico](docs/ECONOMIA.md) do PR #29 mantém o formato de save e inclui projeção mensal, simulação de contratações e cota por desempenho.
+- Repositório oficial https://github.com/GOMZ797/BR-foot
+- PR #39 integrado em 2bf64a6. Posse, formação, estilo, reação tática da IA e identificação do torneio conectados ao motor ao vivo. Resultados registrados nas tabelas e no arquivo da partida.
+- PR #40 integrado em a9c3ebd. Paulistão, Cariocão e Gauchão usam os participantes de 2026 publicados pelas federações. Formato de disputa adaptado em turno único e final. Outros estaduais usam os clubes disponíveis.
+- Quality Gate do PR #40 passou em Chromium, WebKit emulado, funcional e stress. O link privado foi publicado com #39. A publicação de #40 ainda está pendente por indisponibilidade do ambiente de execução.
+- Consulte docs/HANDOFF.md para publicação e continuidade. O grafo está desatualizado.
 
 ## Sistemas atuais
-Brasileirão A/B, Copa do Brasil, Libertadores simplificada, cinco copas macro-regionais, base anual de jovens, mercado, finanças, diretoria, notícias, partidas ao vivo, calendário e saves locais.
+Brasileirão A/B, Copa do Brasil, Libertadores simplificada, estaduais por UF em formato adaptado, base anual de jovens, mercado, finanças, diretoria, notícias, partidas ao vivo, calendário e saves locais.
 
 ## Decisões permanentes
 1. Não aposentar atletas automaticamente.
@@ -46,7 +44,7 @@ Os saves são locais no navegador via `localStorage`, com exportação/importaç
 - Node.js 22 para testes locais; o jogo não requer servidor nem dependência de runtime.
 
 ## Limites conhecidos
-Série C/D, estaduais completos e suspensão acumulada não estão implementados. Os regionais são cinco competições macro-regionais. Libertadores e outros sistemas ainda usam simplificações documentadas no código. A agenda compacta reúne os torneios em 72 datas. A carreira legada adota a agenda na primeira virada com abertura de janeiro ainda disponível.
+Séries C/D, regulamentos estaduais completos e suspensão acumulada não estão implementados. Os participantes de 2026 de SP, RJ e RS estão documentados em src/game.js. Libertadores e outros sistemas ainda usam simplificações documentadas no código. A agenda compacta reúne os torneios em 72 datas. A carreira legada adota a agenda na primeira virada com abertura de janeiro ainda disponível.
 
 ## Regra de continuidade
 Ao terminar cada sessão, substituir o estado vigente em `PROJECT_CONTEXT.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` e `README.md`; manter documentos concisos. Não anexar diários repetitivos. Não registrar tokens, credenciais ou saves pessoais.
