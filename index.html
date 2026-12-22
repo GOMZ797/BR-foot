@@ -1541,6 +1541,7 @@ const monthKey=ms=>{const d=new Date(ms);return `${d.getFullYear()}-${String(d.g
 const monthSerial=key=>{const [y,m]=key.split('-').map(Number);return y*12+(m-1);};
 const serialMonth=n=>`${Math.floor(n/12)}-${String(n%12+1).padStart(2,'0')}`;
 const ovrCls=v=>v>=85?'o85':v>=75?'o75':v>=65?'o65':'o00';
+const dateStr=()=>S&&Number.isFinite(S.day)?new Date(S.day).toLocaleDateString('pt-BR'):'—';
 const fmtCash=v=>{
   const value=Number(v)||0,abs=Math.abs(value),sign=value<0?'-':'';
   if(abs>=1e9)return `${sign}R$ ${(abs/1e9).toFixed(2).replace('.',',')} bi`;
@@ -4076,6 +4077,11 @@ function advanceAgenda(stopIndex){
 function startAgenda(){
   S.agenda={start:openingDay(S.season),index:0,results:[]};
   advanceAgenda(0);
+}
+function simulateSeason(){
+  if(!S?.agenda||agendaBusy||LV||S.fired)return false;
+  advanceAgenda(SEASON_SLOTS.length);
+  save();return S.agenda.index===SEASON_SLOTS.length;
 }
 function simulateDate(){
   if(!S?.agenda||agendaBusy||LV||S.fired||!nextUserMatch())return;
