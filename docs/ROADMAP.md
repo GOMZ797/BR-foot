@@ -20,6 +20,14 @@ O jogo deve permitir avançar rapidamente na carreira e oferecer gestão detalha
 - [x] Comparar receitas, despesas, caixa e crédito em carreiras de 15 temporadas. Ver [Economia](ECONOMIA.md).
 - [ ] Validar o ajuste do PR #29 no Safari físico e confirmar publicação.
 
+## Partidas e estaduais · PRs #39 e #40
+- [x] Conectar posse, formação, estilo e reação do adversário à partida ao vivo.
+- [x] Registrar resultados e atualizar classificações.
+- [x] Usar participantes de 2026 do Paulistão, Cariocão e Gauchão.
+- [x] Validar funcional, Chromium, WebKit emulado e stress.
+- [ ] Publicar #40 no link privado e validar no Safari físico.
+- [ ] Implementar regulamentos oficiais e ampliar composição dos demais estaduais.
+
 ## Próximas entregas aprovadas
 
 | Versão | Funcionalidades | Critério para encerrar |
