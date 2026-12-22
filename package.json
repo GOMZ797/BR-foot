@@ -23,6 +23,6 @@
     "test:matchday": "node tests/matchday-balance.js && node tests/matchday-visual.js",
     "sync:html": "node scripts/world-assemble.cjs",
     "test:experience": "node tests/experience.cjs",
-    "test:world": "node tests/world.cjs"
+    "test:world": "node tests/world.cjs && node tests/world-motion.cjs"
   }
 }
