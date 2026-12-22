@@ -49,3 +49,8 @@ Trabalhe em incrementos testáveis. Cada entrega exige fluxo normal da interface
 - [x] Desacelerar a partida e separar movimentos e eventos por função.
 - [x] Reorganizar início e elenco com energia gráfica e detalhes expansíveis.
 - [ ] Validar fluidez percebida e toque em iPhone físico.
+
+## Campo e identidade visual
+- [x] Campo em perspectiva, gols paralelos e notícias ilustradas.
+- [x] Zonas visíveis por linha e impacto financeiro antes da oferta.
+- [ ] Validar sensação de jogo no Safari físico e aprofundar animações de contato.

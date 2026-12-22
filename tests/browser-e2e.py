@@ -69,7 +69,7 @@ ev("go('hub');void 0")
 m=ev('({w:innerWidth,doc:document.documentElement.scrollWidth,body:document.body.scrollWidth,app:document.getElementById("app").getBoundingClientRect().width})')
 ck('mobile_no_overflow',m['doc']<=m['w']+1 and m['body']<=m['w']+1,m)
 # Core pages
-for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Série A'),('fixtures','CALENDÁRIO'),('save','SALVAR'),('finance','CAIXA E PROJEÇÃO ANUAL'),('tactics','FORMAÇÃO PADRÃO'),('board','DIRETORIA'),('news','NOTÍCIAS'),('libertadores','LIBERTADORES')]:
+for screen,needle in [('squad','ELENCO'),('transfers','MERCADO'),('table','Série A'),('fixtures','CALENDÁRIO'),('save','SALVAR'),('finance','FINANÇAS DO CLUBE'),('tactics','FORMAÇÃO PADRÃO'),('board','DIRETORIA'),('news','NOTÍCIAS'),('libertadores','LIBERTADORES')]:
  try:
   ev(f"go('{screen}');void 0"); txt=body();ck('screen_'+screen,needle.lower() in txt.lower(),txt[:140]);ck('no_error_'+screen,noerr())
  except Exception as e:ck('screen_'+screen,False,str(e))
@@ -318,7 +318,7 @@ d=ev('({w:innerWidth,doc:document.documentElement.scrollWidth,body:document.body
 ck('desktop_no_horizontal_overflow',d['doc']<=d['w']+1 and d['body']<=d['w']+1,d)
 desktop_nav=ev("({position:getComputedStyle(document.querySelector('.workspace-nav')).position,display:getComputedStyle(document.querySelector('.workspace-nav')).display})")
 ck('desktop_side_navigation',desktop_nav['position']=='sticky' and desktop_nav['display']=='block',desktop_nav)
-desktop_grid=ev("({display:getComputedStyle(document.querySelector('.v9-feature-grid')).display,columns:getComputedStyle(document.querySelector('.v9-feature-grid')).gridTemplateColumns})")
+desktop_grid=ev("({display:getComputedStyle(document.querySelector('.v6-hub-grid')).display,columns:getComputedStyle(document.querySelector('.v6-hub-grid')).gridTemplateColumns})")
 ck('desktop_content_grid',desktop_grid['display']=='grid' and len(desktop_grid['columns'].split(' '))>=2,desktop_grid)
 # Capture actual browser screenshot after game load
 ss=cmd('Page.captureScreenshot',{'format':'png','captureBeyondViewport':False})
