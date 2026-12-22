@@ -1,7 +1,21 @@
-# BR Foot — retomada
+# BR Foot — estado atual
 
-Leia AGENTS.md e docs/PROMPT_MESTRE.md. Consulte primeiro graphify-out/graph.json e GRAPH_REPORT.md para localizar funções. O visualizador privado está em https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site . O grafo é um snapshot de src/game.js da main 66db81a (V5). Não inclui saves ou análise semântica de documentos. Confira a fonte antes de editar.
+## Retomar
+Leia AGENTS.md, consulte graphify-out/GRAPH_REPORT.md ou graph.json e confirme a função em src/game.js. O código e os testes prevalecem sobre este resumo. Confira a ponta da main e PRs abertos antes de editar.
 
-V5 publicada no jogo privado https://br-foot-xr.enchantingpatch32.chatgpt.site . PR #35 integrado. Elencos ESPN 2026 em 36 clubes, posições específicas aproximadas, aplicados somente em novas carreiras. Quatro baterias aprovadas. A publicação do grafo é separada do jogo.
+## Entrega · espaço de trabalho V6
+Base anterior: main 354ffa7 (V5 e índice Graphify). Esta entrega reorganiza a navegação da carreira por áreas, adiciona acesso direto a todas as seções, reconstrói a central com partida, campo do XI, classificação e prioridades. As telas de área ganham contexto e navegação própria. O HTML continua autocontido para Safari. Nenhuma alteração no formato dos saves ou na simulação.
+ 
+## Validação
+Execute npm test, npm run test:browser com Chrome CDP e o workflow Quality Gate. O grafo cobre src/game.js e foi reconstruído com graphifyy 0.9.132. Confira o resultado do PR e o SHA efetivamente publicado no Site privado antes de declarar implantação concluída. Emulação não substitui teste em iPhone físico.
 
-Para atualizar o índice, instale graphifyy==0.9.132 em ambiente virtual e execute python graphify-out/rebuild.py. Não exige API de modelo para código. Atualize o site do grafo para refletir mudanças posteriores. Preserve saves e mantenha src/game.js e index.html sincronizados.
+## Acesso
+- Jogo privado https://br-foot-xr.enchantingpatch32.chatgpt.site
+- Grafo privado https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site
+- Repositório https://github.com/GOMZ797/BR-foot
+
+## Próxima ação
+Validar a central e a navegação em retrato e paisagem no link privado. Registrar falhas com rota e largura. Antes da próxima entrega, sincronizar src/game.js com index.html, reconstruir o grafo e substituir este handoff. Preservar saves existentes.
+
+## Reversão
+Reverter o PR da V6 e republicar o commit anterior no mesmo Site. Não limpar localStorage. O usuário autorizou atualizar o link privado para a versão validada.

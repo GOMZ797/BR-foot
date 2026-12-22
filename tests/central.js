@@ -15,13 +15,10 @@ const assert=require('node:assert/strict');
 for(let d of ['A','B'])for(let i=0;i<20;i++){
  A.newGame(i,d,'Teste');
  const s=A.getS(),html=A.scrHub();
- assert(html.includes('class="central-block schedule"'));
- assert(!html.includes('action-tile'));
+ for(const cls of ['match-stage','hub-tactics','hub-table','hub-decisions','hub-pitch'])assert(html.includes(cls),cls);
  assert(html.includes('doMatch()'));
  s.incomingOffers=[{},{}];s.boardConfidence=20;s.youthAcademy.status='available';
- const busy=A.scrHub();assert(busy.includes('Mais decisões'));
- assert(busy.indexOf("go('offers')")<busy.indexOf('Mais decisões'));
- assert(busy.includes("go('board')"));assert(busy.includes("go('academy')"));
- assert.equal((busy.match(/simulateSeason\(\)/g)||[]).length,1);
+ const busy=A.scrHub();
+ for(const route of ['transfers','board','academy'])assert(busy.includes("go('"+route+"')"),route);
 }
-console.log('40 clubs OK')
+console.log('40 clubs: central, pitch and decisions OK');

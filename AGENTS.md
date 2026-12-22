@@ -6,6 +6,10 @@ Antes de ler arquivos grandes, consulte [o grafo Graphify](graphify-out/graph.js
 
 Comece pelo [handoff único](docs/HANDOFF.md). Leia o [prompt mestre integral](docs/PROMPT_MESTRE.md) como diretriz de engenharia, segurança, auditoria e design em todo o repositório. Em branches antigas, consulte estes três arquivos na main atual antes de agir. Use PROJECT_CONTEXT.md para regras, docs/ROADMAP.md para prioridades, docs/UX_REFERENCE.md para interface e docs/CALENDARIO.md para agenda. O histórico fica no Git.
 
+## Continuidade entre chats
+
+A fonte única de estado é docs/HANDOFF.md na main. Leia-a primeiro e confira o SHA e os PRs antes de agir. Ao concluir cada etapa, substitua o handoff no mesmo PR com decisões, testes, pendências, próxima ação e links privados. Reconstrua o grafo após mudanças em src/game.js. Registre separadamente merge e publicação. Nunca presuma acesso a outro chat ou a saves locais.
+
 ## Aplicação ao jogo
 
 - O contexto real do BR Foot substitui o exemplo de SaaS. Verifique a arquitetura no código. Mapeie ações, transições, gravação e recuperação da carreira. Aplique os controles de LLM, grafo, custos e isolamento quando esses componentes existirem. Não introduza infraestrutura para satisfazer exemplos do prompt.
