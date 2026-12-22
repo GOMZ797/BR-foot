@@ -29,7 +29,11 @@ assert(!!LV,'doMatch did not create live match');const end=90+LV.stoppage;const 
  const restored=JSON.parse(JSON.stringify(S));
  const league=restored.fixturesA.concat(restored.fixturesB).find(f=>f.h===fixture.h&&f.a===fixture.a&&f.played&&f.gh===fixture.gh&&f.ga===fixture.ga);
  const state=restored.regionais.tournaments.flatMap(t=>t.fixtures.concat(t.final?[t.final]:[])).find(f=>f.h===fixture.h&&f.a===fixture.a&&f.played&&f.gh===fixture.gh&&f.ga===fixture.ga);
- assert(!!(league||state),'placar ausente do save da competição');
+ const cup=restored.copaBrasil?.fixtures||[];
+ const lib=[...(restored.libertadores?.groups||[]).flatMap(g=>g.matches||[]),...(restored.libertadores?.knockout||[])];
+ const other=cup.concat(lib).some(f=>f.h===fixture.h&&f.a===fixture.a&&f.played&&f.gh===fixture.gh&&f.ga===fixture.ga);
+ const archive=restored.matchArchive?.some(f=>f.season===restored.season&&f.h===fixture.h&&f.a===fixture.a&&f.gh===fixture.gh&&f.ga===fixture.ga);
+ assert(!!(league||state||other||archive),'placar ausente do save da competição');
  
  const afterMap=new Map(S.clubs[S.clubId].squad.map(p=>[p.id,p.careerMinutes]));
  // Sum observed added minutes for players still at the club, adjusted by players who may have moved only in windows.

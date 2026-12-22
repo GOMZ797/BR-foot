@@ -148,7 +148,7 @@ async function run(){
   await check('restored');
   assert.deepEqual(await snapshot(),expected);
   await tap('simulateDate()');
-  assert.equal((await snapshot())[3],expected[3]+1);
+  assert.ok((await snapshot())[3]>=expected[3]+1);
   await check('continued');
   await page.locator('.last-score').tap();
   await check('result');

@@ -3799,6 +3799,13 @@ function completeDate(slot){
     checkOverload(S.clubs[m.h],slot.day);
     checkOverload(S.clubs[m.a],slot.day);
     if(knockout)resolveLibertadoresMatchWinner(m);
+    // Persist the result before cup rounds are replaced by the next draw.
+    if(!Array.isArray(S.matchArchive))S.matchArchive=[];
+    const key=[S.season,S.agenda.index,slot.kind,m.h,m.a].join(':');
+    if(!S.matchArchive.some(x=>x.key===key)){
+      S.matchArchive.push({key,season:S.season,competition:slot.kind,round:slot.round,h:m.h,a:m.a,gh:m.gh,ga:m.ga,pensH:m.pensH??null,pensA:m.pensA??null});
+      if(S.matchArchive.length>1200)S.matchArchive.splice(0,S.matchArchive.length-1200);
+    }
     if(involvesManager(m)){
       S.agenda.results.push({...m,index:S.agenda.index});
       if(m.pensH!=null)Object.assign(S.lastMatch,{pensH:m.pensH,pensA:m.pensA});

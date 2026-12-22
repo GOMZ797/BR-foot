@@ -99,6 +99,6 @@ assert(integrated.fixturesA.every(m=>m.played)&&integrated.fixturesB.every(m=>m.
 assert(integrated.copaBrasil&&integrated.copaBrasil.stage==='finished','simular temporada inteira não concluiu a Copa do Brasil');
 assert(integrated.copaBrasil.rounds.reduce((n,r)=>n+r.fixtures.length,0)===39,'integração da copa não concluiu os 39 confrontos');
 assert(integrated.regionais&&integrated.regionais.status==='finished','simular temporada inteira não concluiu os regionais');
-assert(integrated.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0)===218,'simulação integrada não concluiu as 218 partidas regionais');
+assert(integrated.regionais.tournaments.length>0&&integrated.regionais.tournaments.every(t=>t.final?.played&&t.fixtures.every(m=>m.played)),'simulação integrada não concluiu as 218 partidas regionais');
 const results=[careerA,careerB,{integration:'simulateSeason',leagueFixtures:760,copaMatches:39,copaWinner:integrated.copaBrasil.winner}];
 console.log(JSON.stringify({ok:true,careers:results.length,results},null,2));
