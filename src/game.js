@@ -3521,7 +3521,7 @@ function scrHub(){
     <button class="hub-play" onclick="go('competitions')">Ver competições ›</button>
     ${((S.libertadores&&S.libertadores.stage==='finished')||me.div==='B'||(me.div==='A'&&pos>16))?'<button class="hub-play" onclick="newSeason()">Nova temporada →</button>':''}`;
   const decisions=[];
-  if(offers)decisions.push(['transfers','Propostas recebidas',offers+' aguardando resposta']);
+  if(offers)decisions.push(['offers','Propostas recebidas',offers+' aguardando resposta']);
   if(tired)decisions.push(['squad','Rotação do elenco',tired+' titulares com desgaste alto']);
   if(S.youthAcademy?.status==='available'||S.youthAcademy?.status==='revealed')decisions.push(['academy','Categorias de base','Revisar descoberta']);
   if(projection.monthlyNet<0||projection.buffer<0)decisions.push(['finance','Revisar finanças','Projeção de caixa sob pressão']);
@@ -3539,10 +3539,12 @@ function scrHub(){
     <button class="hub-link" onclick="go('fixtures')">Calendário da temporada ›</button></section>
     <section class="hub-decisions"><div class="v6-section-head"><h2>Prioridades</h2><span>${decisions.length} pendentes</span></div>
     ${decisions.length?decisions.map(([key,label,detail])=>`<button class="decision-row" onclick="go('${key}')"><span><b>${label}</b><small>${esc(detail)}</small></span><strong>›</strong></button>`).join(''):'<p class="empty-state">Nenhuma decisão urgente.</p>'}
-    ${S.lastMatch&&S.clubs[S.lastMatch.h]&&S.clubs[S.lastMatch.a]?`<button class="decision-row" onclick="go('match')"><span><small>Último jogo</small><b>${esc(S.clubs[S.lastMatch.h].abbr)} ${S.lastMatch.gh} × ${S.lastMatch.ga} ${esc(S.clubs[S.lastMatch.a].abbr)}</b></span><strong>›</strong></button>`:''}
+    ${S.lastMatch&&S.clubs[S.lastMatch.h]&&S.clubs[S.lastMatch.a]?`<button class="decision-row last-score" onclick="go('match')"><span><small>Último jogo</small><b>${esc(S.clubs[S.lastMatch.h].abbr)} ${S.lastMatch.gh} × ${S.lastMatch.ga} ${esc(S.clubs[S.lastMatch.a].abbr)}</b></span><strong>›</strong></button>`:''}
     <div class="hub-management"><button onclick="go('transfers')"><small>Mercado</small><b>${S.transferWindow?'Janela aberta':'Janela fechada'} ›</b></button>
     <button onclick="go('finance')"><small>Caixa</small><b>${fmtM(me.money)} ›</b></button></div>
     <button class="hub-link" onclick="go('competitions')">Competições ›</button>
+    ${next?`<details class="schedule"><summary>Agenda · Próximos jogos</summary>
+      ${S.agenda?agendaList(3,true):''}<button class="hub-link" onclick="go('fixtures')">Abrir calendário ›</button></details>`:''}
     ${next?`<details class="season-tools"><summary>Simulação da temporada</summary><button class="btn ghost" onclick="simulateSeason()">Simular temporada inteira</button></details>`:''}
     ${news?`<button class="decision-row" onclick="go('news')"><span><small>Última notícia</small><b>${esc(news.t)}</b></span><strong>›</strong></button>`:''}</section></div>`;
 }

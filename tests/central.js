@@ -19,6 +19,6 @@ for(let d of ['A','B'])for(let i=0;i<20;i++){
  assert(html.includes('doMatch()'));
  s.incomingOffers=[{},{}];s.boardConfidence=20;s.youthAcademy.status='available';
  const busy=A.scrHub();
- for(const route of ['transfers','board','academy'])assert(busy.includes("go('"+route+"')"),route);
+ for(const route of ['offers','board','academy'])assert(busy.includes("go('"+route+"')"),route);
 }
 console.log('40 clubs: central, pitch and decisions OK');

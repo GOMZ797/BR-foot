@@ -1,11 +1,11 @@
-# Graph Report - brfoot-graph-238gisgg  (2026-12-22)
+# Graph Report - brfoot-graph-cwd5c3g9  (2026-12-22)
 
 ## Corpus Check
-- 1 files · ~12,271 words
+- 1 files · ~12,282 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 330 nodes · 1080 edges · 15 communities (14 shown, 1 thin omitted)
+- 330 nodes · 1081 edges · 15 communities (14 shown, 1 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 25 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
@@ -122,7 +122,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Are the 20 inferred relationships involving `render()` (e.g. with `scrAcademy()` and `scrBoard()`) actually correct?**
   _`render()` has 20 INFERRED edges - model-reasoned connections that need verification._
 - **Should `render` be split into smaller, more focused modules?**
-  _Cohesion score 0.05427547363031234 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.05478750640040963 - nodes in this community are weakly interconnected._
 - **Why does `squadPitch()` connect `scrSquad` to `render`, `game.js`?**
   _High betweenness centrality (0.006) - this node is a cross-community bridge._
 - **Should `clamp` be split into smaller, more focused modules?**
