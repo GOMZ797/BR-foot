@@ -20,11 +20,17 @@
 - Executar npm run check e node tests/experience.cjs. O Quality Gate cobre funcional, stress, Chromium e WebKit XR.
 - Preservar saves v15. WebKit emulado não substitui iPhone físico.
 
-## Publicação
-1. Integrar por PR após os quatro jobs verdes.
-2. Copiar index.html de main para dist/index.html no repositório do Site, preservando .openai/hosting.json.
-3. Publicar no mesmo endereço privado e confirmar status succeeded.
-4. Atualizar este handoff com os SHAs do merge e do Site após publicar. Não apagar saves.
+## Publicação vigente
+- PR #45 integrado em 75dad36eb786c0c27953c2d2e7bfd911ba5744cc.
+- Site privado publicado com sucesso a partir do index.html integrado. Commit do repositório do Site: 276909cc126a5e95833e2cc842e079772b2e711a.
+- Endereço e acesso do proprietário preservados: https://br-foot-xr.enchantingpatch32.chatgpt.site/
+- Quality Gate aprovado nos quatro jobs, incluindo WebKit XR e stress de 200 mil partidas.
+- Verificação no site publicado abriu a classificação e o campo ao vivo em teste temporário. Nenhum save existente foi apagado.
+
+## Próxima sessão
+1. Ler PROJECT_CONTEXT.md, docs/HANDOFF.md e docs/ROADMAP.md e conferir main e PRs abertos.
+2. Validar mudanças com npm run sync:html, npm run check e o Quality Gate.
+3. Publicar o index.html integrado no mesmo Site privado após aprovação dos testes. Registrar os SHAs e preservar saves v15.
 
 ## Limites
-A câmera é uma representação 2.5D em canvas, sem física 3D completa. Marcas de competição são desenhos próprios. Regulamentos continentais e estaduais ainda têm adaptações.
+A câmera é uma representação 2.5D em canvas, sem física 3D completa. Marcas de competição são desenhos próprios. Regulamentos continentais e estaduais ainda têm adaptações. Safari em iPhone físico não foi testado.
