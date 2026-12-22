@@ -16,8 +16,8 @@ for (const division of ['A','B']) {
   const game = load(math, {querySelector:()=>null}, {setItem(){}});
   game.newGame(0, division, 'Teste');
   const slots = game.slots;
-  assert.equal(slots.length,72);
-  assert.equal(slots.at(-1).day,315);
+  assert.equal(slots.length,74);
+  assert.equal(slots.at(-1).day,326);
   for (let i=1;i<slots.length;i++) assert(slots[i].day-slots[i-1].day>=3);
   for (const [days,recovered] of [[3,8],[4,11],[7,20]]) {
     const club = {lastMatchDay:0,squad:[{fatigue:50}]};
