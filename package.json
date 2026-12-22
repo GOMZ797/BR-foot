@@ -1,6 +1,6 @@
 {
   "name": "brasil-manager-26",
-  "version": "14.0.0",
+  "version": "15.0.0",
   "private": true,
   "description": "BR Foot — gestão de futebol com partidas e competições.",
   "scripts": {
@@ -12,13 +12,15 @@
     "test:scenarios": "node tests/scenarios.js",
     "test:finance": "node tests/finance.js && node tests/finance-path.js",
     "test:migrations": "node tests/migrations.js",
-    "test": "npm run check && node tests/calendar.js && node tests/career-flow.js && node tests/career-slots.js && node tests/entry-v3.cjs && node tests/rotation.js && node tests/contracts.js && node tests/player-loans.js && node tests/competing-offers.js && npm run test:regression && npm run test:live && npm run test:ten-year && npm run test:clubs && npm run test:scenarios && npm run test:finance && npm run test:copa && npm run test:regionais-base && npm run test:migrations && npm run test:balance && node tests/matchday-depth.js",
+    "test": "npm run check && node tests/calendar.js && node tests/career-flow.js && node tests/career-slots.js && node tests/entry-v3.cjs && node tests/rotation.js && node tests/contracts.js && node tests/player-loans.js && node tests/competing-offers.js && npm run test:regression && npm run test:live && npm run test:ten-year && npm run test:clubs && npm run test:scenarios && npm run test:finance && npm run test:copa && npm run test:regionais-base && npm run test:migrations && npm run test:balance && node tests/matchday-depth.js && npm run test:matchday",
     "test:browser": "python tests/browser-e2e.py",
     "test:copa": "node tests/copa-brasil.js",
     "test:regionais-base": "node tests/regionais-base.js",
     "test:lineup-stress": "node tests/lineup-stress.js",
     "test:match-stress": "node tests/match-engine-stress.js",
     "test:combination-matrix": "node tests/combination-matrix.js",
-    "test:balance": "node tests/tactical-balance.js"
+    "test:balance": "node tests/tactical-balance.js",
+    "test:matchday": "node tests/matchday-balance.js && node tests/matchday-visual.js",
+    "sync:html": "node scripts/sync-html.cjs"
   }
 }

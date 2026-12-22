@@ -7,9 +7,9 @@ BR Foot (Brasil Manager 26) é um jogo local de carreira e gestão de futebol br
 
 ## Estado do projeto
 - Repositório oficial https://github.com/GOMZ797/BR-foot
-- A evolução atual conecta passes animados, posse e finalização ao campo ao vivo, inclui trocas por arraste e toque, penalidade por posição e artilharia persistente.
-- Classificação mostra zonas de acesso e queda. A Série B tem dois acessos diretos e dois via playoffs.
-- PR #42 integrado em `cd53d71`. Site privado publicado e validado em 22/12/2026. Consulte docs/HANDOFF.md para os SHAs e continuidade. O grafo anterior pode estar desatualizado.
+- Partidas rápidas e ao vivo compartilham o modelo de chances. O duelo de técnicos aparece no campo com respostas táticas contextualizadas.
+- O campo tem deslocamentos independentes, eventos em etapas e controle de velocidade. Início e elenco usam hierarquia visual e energia gráfica.
+- Consulte docs/HANDOFF.md para publicação e continuidade. O grafo anterior pode estar desatualizado.
 
 ## Sistemas atuais
 Brasileirão A/B, Copa do Brasil, Libertadores simplificada, estaduais por UF em formato adaptado, base anual de jovens, mercado, finanças, diretoria, notícias, partidas ao vivo, calendário e saves locais.
@@ -21,7 +21,7 @@ Brasileirão A/B, Copa do Brasil, Libertadores simplificada, estaduais por UF em
 4. Navegação principal em cinco áreas: Início, Elenco, Competições, Mercado e Clube.
 5. Mobile com navegação inferior; desktop com barra lateral.
 6. Detalhes avançados progressivos. Toda ação visível deve funcionar e dar feedback.
-7. Alterações incrementais, sem reescrita ampla.
+7. Mudanças devem resolver problemas observáveis e ter testes de comportamento.
 8. Trabalhar em branches e PRs. Não gravar diretamente na `main`.
 
 ## Compatibilidade mobile
@@ -30,7 +30,7 @@ Brasileirão A/B, Copa do Brasil, Libertadores simplificada, estaduais por UF em
 - Inputs com fonte de 16px para evitar zoom automático do Safari.
 - Botões e controles secundários com alvo mínimo de toque de 44px.
 - Navegação inferior considera safe-area e conteúdo reserva espaço para não ficar encoberto.
-- O E2E usa Chromium emulado. Safari real em iPhone ainda precisa de validação manual.
+- O E2E cobre Chromium e WebKit emulados. Safari real em iPhone ainda precisa de validação manual.
 
 ## Saves e privacidade
 Os saves são locais no navegador via `localStorage`, com exportação/importação JSON e tratamento de falha de armazenamento. Para uso contínuo no iPhone, preferir abrir em uma origem HTTPS estável e usar Safari normal, não aba privada. Fazer backup JSON antes de limpar dados do navegador ou trocar a origem. Arquivo aberto via `file://` pode ter persistência diferente conforme o navegador.
@@ -39,7 +39,7 @@ Os saves são locais no navegador via `localStorage`, com exportação/importaç
 - `index.html`: jogo distribuível e executável.
 - `src/game.js`: espelho legível do JavaScript.
 - `tests/`: regressão, partidas ao vivo, carreira longa, cenários, finanças, migrações, matriz combinatória, stress e Chromium E2E.
-- `.github/workflows/quality.yml`: Quality Gate em três jobs: funcional/simulação, Chromium E2E e stress.
+- `.github/workflows/quality.yml`: Quality Gate com testes funcionais, stress, Chromium e WebKit.
 - Node.js 22 para testes locais; o jogo não requer servidor nem dependência de runtime.
 
 ## Limites conhecidos
@@ -53,3 +53,6 @@ Ao terminar cada sessão, substituir o estado vigente em `PROJECT_CONTEXT.md`, `
 A janela da rodada 10 é substituída na 35 e o mercado fecha na 38. Empréstimos dividem a folha e reservam uma vaga no clube de origem até a compra ou devolução. O gerador consulta até 12 clubes com alvos acessíveis por janela. Cada clube faz no máximo uma oferta, com limite de três compradores por jogador. A IA considera necessidade por posição, perfil, pedido de saída e verba disponível.
 
 A contraproposta aceita preserva o preço anterior e espera confirmação. Recusar encerra apenas aquela negociação. Na venda, confira novamente caixa, verba da IA, projeção com salário, sanções, empréstimos e vagas. Transfira o contrato vigente uma vez e encerre todas as ofertas pelo atleta. O formato de save continua v15 e a migração aceita ofertas sem preço anterior.
+
+## Fontes visuais
+Edite src/game.js e src/matchday.css. Execute npm run sync:html e npm run check antes do commit.
