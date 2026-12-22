@@ -150,7 +150,7 @@ async function run(){
   await tap('simulateDate()');
   assert.ok((await snapshot())[3]>expected[3]);
   await check('continued');
-  await page.locator('.last-score').tap();
+  await page.locator('.hub-decisions .decision-row').filter({hasText:'Último jogo'}).tap();
   await check('result');
   await page.locator('.route-bar button').first().tap();
   await tap('doMatch()');
