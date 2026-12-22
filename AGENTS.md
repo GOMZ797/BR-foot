@@ -1,5 +1,9 @@
 # BR Foot | Diretriz central para todos os chats
 
+## Consulta econômica
+Antes de ler arquivos grandes, consulte [o grafo Graphify](graphify-out/graph.json) e [o relatório](graphify-out/GRAPH_REPORT.md). Busca local: `graphify query "função ou assunto" --graph graphify-out/graph.json --budget 500`. Consulte somente os nós relevantes e confirme na fonte. O [visualizador privado](https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site) permite busca web sem modelo. O índice cobre src/game.js, não os saves. Após alterar o código, instale `graphifyy==0.9.132` em ambiente virtual e execute `python graphify-out/rebuild.py`. Atualize o visualizador quando publicar novo snapshot. Se o índice estiver desatualizado, a fonte prevalece.
+
+
 Comece pelo [handoff único](docs/HANDOFF.md). Leia o [prompt mestre integral](docs/PROMPT_MESTRE.md) como diretriz de engenharia, segurança, auditoria e design em todo o repositório. Em branches antigas, consulte estes três arquivos na main atual antes de agir. Use PROJECT_CONTEXT.md para regras, docs/ROADMAP.md para prioridades, docs/UX_REFERENCE.md para interface e docs/CALENDARIO.md para agenda. O histórico fica no Git.
 
 ## Aplicação ao jogo

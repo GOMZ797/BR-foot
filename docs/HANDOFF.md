@@ -1,7 +1,7 @@
-# BR Foot — retomada 21/12/2026
+# BR Foot — retomada
 
-Leia AGENTS.md e docs/PROMPT_MESTRE.md. O jogo está publicado no endereço privado https://br-foot-xr.enchantingpatch32.chatgpt.site, versão 3, commit da hospedagem 6278fdcda09d699012aaee04eb808a9a2a16d3a6. A implantação retornou succeeded, acesso customizado preservado. A navegação no navegador de verificação exigiu login, sem acesso ao jogo autenticado ou ao iPhone físico.
+Leia AGENTS.md e docs/PROMPT_MESTRE.md. Consulte primeiro graphify-out/graph.json e GRAPH_REPORT.md para localizar funções. O visualizador privado está em https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site . O grafo é um snapshot de src/game.js da main 66db81a (V5). Não inclui saves ou análise semântica de documentos. Confira a fonte antes de editar.
 
-A entrada não retoma automaticamente o último save. A tela de carreiras oferece nova carreira e teste temporário isolado, com escolha explícita de divisão e clube. O teste não persiste após recarga. Saves anteriores permanecem no armazenamento do navegador. Nova identidade azul e branca, entrada com diagrama de campo e navegação de seleção redesenhada. O motor permanece preservado.
+V5 publicada no jogo privado https://br-foot-xr.enchantingpatch32.chatgpt.site . PR #35 integrado. Elencos ESPN 2026 em 36 clubes, posições específicas aproximadas, aplicados somente em novas carreiras. Quatro baterias aprovadas. A publicação do grafo é separada do jogo.
 
-Evidência local: node --check e tests/entry-v3.cjs passaram com save sintético do Palmeiras e novo teste Flamengo. Chromium local indisponível por binário ausente; verificar Quality Gate desta branch. Antes de integrar, conferir os testes de navegador e estresse. Próxima ação após integração: avaliar visual das telas internas em navegador autenticado e no iPhone XR, conferir seleção e navegação por toque. Não apagar saves. Reversão da hospedagem pela versão 2. Manter index.html e src/game.js sincronizados.
+Para atualizar o índice, instale graphifyy==0.9.132 em ambiente virtual e execute python graphify-out/rebuild.py. Não exige API de modelo para código. Atualize o site do grafo para refletir mudanças posteriores. Preserve saves e mantenha src/game.js e index.html sincronizados.
