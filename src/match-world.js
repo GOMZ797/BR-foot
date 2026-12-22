@@ -287,6 +287,14 @@ function matchKit(club,side,other){
   }
   return raw;
 }
+function worldKitLegend(){
+  if(!LV)return '';
+  const h=S.clubs[LV.h],a=S.clubs[LV.a];
+  const hk=matchKit(h,'h',a),ak=matchKit(a,'a',h);
+  return `<div class="mini-pitch-legend">
+    <span><i class="kit-swatch" style="--kit:${hk[0]};--trim:${hk[1]}"></i>${esc(h.abbr)}</span>
+    <span>⚽ Bola</span><span><i class="kit-swatch" style="--kit:${ak[0]};--trim:${ak[1]}"></i>${esc(a.abbr)}</span></div>`;
+}
 function drawField(){
   const c=document.getElementById('field');if(!c||!LV)return;
   const ctx=c.getContext('2d');if(!ctx)return;
@@ -499,4 +507,9 @@ function render(){
   root.dataset.competition=kind;
   root.style.setProperty('--world-a',theme[0]);root.style.setProperty('--world-b',theme[1]);
   root.style.setProperty('--world-ink',theme[2]);
+  if(LV){
+    const h=S.clubs[LV.h],a=S.clubs[LV.a];
+    root.style.setProperty('--kit-home',matchKit(h,'h',a)[0]);
+    root.style.setProperty('--kit-away',matchKit(a,'a',h)[0]);
+  }
 }
