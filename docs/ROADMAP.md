@@ -54,3 +54,12 @@ Trabalhe em incrementos testáveis. Cada entrega exige fluxo normal da interface
 - [x] Campo em perspectiva, gols paralelos e notícias ilustradas.
 - [x] Zonas visíveis por linha e impacto financeiro antes da oferta.
 - [ ] Validar sensação de jogo no Safari físico e aprofundar animações de contato.
+
+
+## Mundo da partida e redação
+- [x] Progressão de posse e chances com movimento por função e cobertura defensiva.
+- [x] Uniformes e legenda ligados ao clube, contraste e temas de competição.
+- [x] Notícias contextualizadas, reações fictícias e 384 ilustrações locais.
+- [x] Entrosamento persistente e força ajustada na virada de temporada.
+- [ ] Validar contato físico e fluidez percebida em iPhone XR real.
+- [ ] Ampliar uniformes alternativos e regulamentos oficiais.
