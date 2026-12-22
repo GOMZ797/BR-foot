@@ -29,7 +29,11 @@ async function open(profile){
     document.addEventListener('touchstart',e=>{if(e.isTrusted)window.xrTouches++},{passive:true});
   });
 }
-const tap=fn=>page.locator('[onclick="'+fn+'"]').first().tap();
+const tap=async fn=>{
+  const target=page.locator('[onclick="'+fn+'"]').first();
+  if(!await target.isVisible() && fn.startsWith("go(")) await page.locator('.workspace-toggle').tap();
+  await target.tap();
+};
 const snapshot=()=>page.evaluate(()=>{
   const c=S.clubs[S.clubId];
   return [S.managerName,S.clubId,S.season,S.agenda.index,c.money,c.squad.map(p=>[p.id,p.wage,p.contractYears])];
@@ -191,3 +195,4 @@ run().catch(async err=>{
   server.close();
   fs.rmSync(dir,{recursive:true,force:true});
 });
+

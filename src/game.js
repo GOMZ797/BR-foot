@@ -3288,7 +3288,7 @@ function routeBar(scr){
 function render(){
   try{
     if(UI.screen==='setup'||UI.screen==='menu'||!S){$('#app').className='landing';if(UI.screen==='setup'){$('#app').innerHTML=renderSetup();}else renderMenu();APP_ERROR=false;return;}
-    $('#app').className='session';
+    $('#app').className=UI.screen==='live'?'session live-session':'session';
     if(!validSaveData(S)){throw new Error('Dados da carreira incompletos.');}
     if(S.fired&&UI.screen!=='fired')UI.screen='fired';
     const me=S.clubs[S.clubId];
@@ -3303,7 +3303,7 @@ function render(){
     ${careerHeader(me,scr)}
     ${KEY===TEST_KEY?'<div class="test-banner">Teste temporário · não salva ao recarregar <button onclick="openCareerMenu()">Sair do teste</button></div>':''}
     ${SAVE_WARNING?'<div class="warn save-warning">'+esc(SAVE_WARNING)+' <button class="btn ghost sm2" style="margin-top:8px" onclick="go(\'save\')">Abrir backups</button></div>':''}
-    <main class="screen-content screen-${scr}">${subnav?'':routeBar(scr)}${stageHead(scr)}${subnav}${body()}</main>
+    ${scr==='live'?'':workspaceNav(scr)}<main class="screen-content screen-${scr}">${subnav?'':routeBar(scr)}${stageHead(scr)}${subnav}${body()}</main>
     ${UI.screen==='fired'?'':nav()}`;
     if(UI.screen==='live'&&LV){
       refreshLiveData();
@@ -3349,20 +3349,63 @@ function go(k){
   if(k==='offers'){UI.transTab='offers';k='transfers';}
   UI.screen=k;render();window.scrollTo(0,0);
 }
+const WORKSPACE_AREAS=[
+  {name:'Carreira',items:[['hub','Central','◈'],['fixtures','Calendário','▦']]},
+  {name:'Futebol',items:[['squad','Escalação','▤'],['roster','Jogadores','♙'],['tactics','Tática','⌗'],['academy','Base','◇']]},
+  {name:'Disputas',items:[['competitions','Competições','♜'],['table','Classificação','≡'],['copa','Copa do Brasil','◇'],['regionais','Regionais','◇'],['libertadores','Libertadores','◇']]},
+  {name:'Gestão',items:[['transfers','Mercado','⇄'],['club','Clube','▣'],['finance','Finanças','↗'],['board','Diretoria','◎'],['news','Notícias','▥'],['save','Salvar e recuperar','▣']]}
+];
 function careerHeader(me,scr){
-  return `<header class="masthead"><div class="brand-mark">BR<span>FOOT</span></div><div class="mast-club">${badge(me.id,true)}<div><b>${esc(me.name)}</b><small>${dateStr()} · Série ${esc(me.div)}</small></div></div><button class="career-switch" onclick="openCareerMenu()" ${scr==='live'?'disabled':''}>Carreiras <span>›</span></button></header>`;
+  return `<header class="masthead"><div class="brand-mark">BR<span>FOOT</span></div>
+    <button class="workspace-toggle" onclick="toggleWorkspace()" aria-expanded="false" ${scr==='live'?'hidden':''}>☰ <span>Áreas</span></button>
+    <div class="mast-club">${badge(me.id,true)}<div><b>${esc(me.name)}</b><small>${dateStr()} · Série ${esc(me.div)}</small></div></div>
+    <button class="career-switch" onclick="openCareerMenu()" ${scr==='live'?'disabled':''}>Carreiras <span>›</span></button></header>`;
+}
+function toggleWorkspace(){
+  const rail=document.querySelector('.workspace-nav'),button=document.querySelector('.workspace-toggle');
+  if(!rail||!button)return;
+  const open=rail.classList.toggle('is-open');button.setAttribute('aria-expanded',String(open));
+  if(open)rail.querySelector('[aria-current="page"]')?.focus();
+}
+function workspaceNav(scr){
+  return `<aside class="workspace-nav" aria-label="Áreas da carreira"><div class="rail-caption">Áreas da carreira</div>
+    ${WORKSPACE_AREAS.map(g=>`<section><h2>${g.name}</h2>${g.items.map(([key,label,icon])=>
+      `<button class="${scr===key?'current':''}" ${scr===key?'aria-current="page"':''} onclick="go('${key}')"><span aria-hidden="true">${icon}</span>${label}</button>`).join('')}</section>`).join('')}
+    </aside>`;
 }
 const AREA_TITLES={hub:'Central',squad:'Escalação',roster:'Jogadores',tactics:'Tática',academy:'Categorias de base',competitions:'Competições',table:'Classificação',fixtures:'Calendário',copa:'Copa do Brasil',regionais:'Copas regionais',libertadores:'Libertadores',transfers:'Mercado',club:'Gestão do clube',board:'Diretoria',finance:'Finanças',news:'Notícias',save:'Salvar e recuperar',match:'Resultado',fired:'Fim de ciclo'};
+const AREA_DESCRIPTIONS={
+  squad:'Organize os titulares e as opções para a próxima partida.',
+  roster:'Consulte condição, contratos e participação dos atletas.',
+  tactics:'Defina formação, estilo e postura da equipe.',
+  academy:'Acompanhe a descoberta e a promoção de jovens.',
+  competitions:'Acompanhe as disputas da temporada.',
+  table:'Classificação e desempenho na liga.',
+  fixtures:'A sequência de jogos da temporada.',
+  copa:'Fases e confrontos da Copa do Brasil.',
+  regionais:'Disputas regionais da temporada.',
+  libertadores:'Acompanhe a campanha continental.',
+  transfers:'Negociações, propostas e contratos.',
+  club:'Visão geral da gestão do clube.',
+  finance:'Caixa, receitas e compromissos.',
+  board:'Objetivos e confiança da diretoria.',
+  news:'Acontecimentos da carreira.',
+  save:'Gerencie seus backups e a recuperação da carreira.'
+};
 function stageHead(scr){
   if(scr==='live'||scr==='hub')return '';
-  return `<div class="stage-head"><h1>${AREA_TITLES[scr]||'Carreira'}</h1>${scr==='club'?'<span>Temporada '+S.season+'</span>':''}</div>`;
+  const area=WORKSPACE_AREAS.find(g=>g.items.some(([key])=>key===scr));
+  return `<div class="stage-head"><div><p class="eyebrow">${esc(area?.name||'Carreira')} · Temporada ${S.season}</p>
+    <h1>${AREA_TITLES[scr]||'Carreira'}</h1>${AREA_DESCRIPTIONS[scr]?`<p class="area-description">${AREA_DESCRIPTIONS[scr]}</p>`:''}</div></div>`;
 }
 function sectionNav(scr){
-  const groups=[{routes:['squad','roster','tactics','academy'],items:[['squad','Titulares'],['roster','Jogadores'],['tactics','Tática'],['academy','Base']]},
-    {routes:['competitions','table','fixtures','copa','regionais','libertadores'],items:[['competitions','Visão geral'],['table','Tabela'],['fixtures','Calendário']]},
-    {routes:['club','finance','board','news','save'],items:[['club','Visão geral'],['finance','Finanças'],['board','Diretoria'],['news','Notícias'],['save','Backup']]}];
-  const group=groups.find(g=>g.routes.includes(scr));if(!group)return '';
-  return `<div class="section-nav" aria-label="Seções">${group.items.map(([key,label])=>`<button class="${key===scr?'selected':''}" aria-current="${key===scr?'page':'false'}" onclick="go('${key}')">${label}</button>`).join('')}</div>`;
+  const groups=[
+    [['squad','Escalação'],['roster','Jogadores'],['tactics','Tática'],['academy','Base']],
+    [['competitions','Visão geral'],['table','Tabela'],['fixtures','Calendário'],['copa','Copa do Brasil'],['regionais','Regionais'],['libertadores','Libertadores']],
+    [['club','Visão geral'],['finance','Finanças'],['board','Diretoria'],['news','Notícias'],['save','Backup']]];
+  const group=groups.find(g=>g.some(([key])=>key===scr));if(!group)return '';
+  return `<nav class="section-nav" aria-label="Seções">${group.map(([key,label])=>
+    `<button class="${key===scr?'selected':''}" ${key===scr?'aria-current="page"':''} onclick="go('${key}')">${label}</button>`).join('')}</nav>`;
 }
 function careerBadge(c){if(CRESTS[c.name])return `<span class="badge crest lg"><img alt="" src="${CRESTS[c.name]}"></span>`;return `<span class="badge lg" style="--c1:${esc(c.c1||'#39484b')};--c2:${esc(c.c2||'#1c2425')}">${esc(c.abbr||'BR')}</span>`;}
 function stadiumPlan(){
@@ -3447,77 +3490,63 @@ function beginCareer(){
 }
 function cont(){selectCareer(CAREER_KEYS.indexOf(KEY));}
 
+function hubPitch(me){
+  const formation=FORMATIONS_POS[me.formation]?me.formation:'4-3-3';
+  const xi=pickLineup(me,formation);
+  return `<div class="hub-pitch" role="img" aria-label="Posicionamento da formação ${esc(formation)}">
+    <svg viewBox="0 0 300 400" preserveAspectRatio="none" aria-hidden="true">
+      <g fill="none" stroke="currentColor" stroke-width="1.4">
+      <path d="M12 12H288V388H12Z M12 200H288 M75 12V70H225V12 M75 388V330H225V388 M115 12V32H185V12 M115 388V368H185V388"/>
+      <circle cx="150" cy="200" r="37"/><circle cx="150" cy="200" r="2"/>
+      <path d="M119 70Q150 100 181 70 M119 330Q150 300 181 330"/></g></svg>
+    ${xi.map(({slot,player})=>`<span class="pitch-dot" style="left:${slot.x}%;top:${100-slot.y}%" title="${esc(player.name)} · ${player.ovr}">${player.ovr}</span>`).join('')}
+  </div>`;
+}
 function scrHub(){
-  const me=S.clubs[S.clubId],nm=nextUserMatch(),st=standings(me.div);
-  const pos=Math.max(1,st.findIndex(x=>x.id===me.id)+1);
-  const projection=financeProjection(me),conf=Number(S.boardConfidence)||0;
+  const me=S.clubs[S.clubId],next=nextUserMatch(),table=standings(me.div),row=table.find(x=>x.id===me.id);
+  const pos=table.findIndex(x=>x.id===me.id)+1,xi=pickLineup(me,me.formation);
+  const tired=xi.filter(x=>x.player.fatigue>60).length;
+  const projection=financeProjection(me),offers=S.incomingOffers.length;
   const slot=S.agenda&&SEASON_SLOTS[S.agenda.index];
+  const caption=slot?agendaCaption(slot):'Rodada '+((next?.r??0)+1);
   const interval=slot&&S.agenda.interval;
-  const caption=slot?agendaCaption(slot):'Próximo compromisso · Rodada '+(nm?.r+1);
-  const last=S.lastMatch;
-  const recap=last&&S.clubs[last.h]&&S.clubs[last.a]?`<button class="last-score" onclick="go('match')"><span>Último jogo</span><b>${esc(S.clubs[last.h].abbr)} ${last.gh} × ${last.ga} ${esc(S.clubs[last.a].abbr)}</b><span>Resumo ›</span></button>`:'';
-  const matchCard=nm?(()=>{
-    const home=nm.h===me.id,left=S.clubs[nm.h],right=S.clubs[nm.a];
-    return '<div class="match-hero"><div class="match-tag">'+caption+'</div>'+
-      (interval?'<p class="hint">'+interval+' dias desde o último jogo · Recuperação de até '+recoveryPoints(interval)+' pontos</p>':'')+
-      '<div class="match-teams"><div class="match-team">'+badge(left.id,false,true)+'<div class="teamname">'+esc(left.name)+'</div></div>'+
-      '<div class="versus">'+(home?'CASA':'FORA')+'<br><span style="font-size:17px;color:#fff">×</span></div>'+
-      '<div class="match-team">'+badge(right.id,false,true)+'<div class="teamname">'+esc(right.name)+'</div></div></div>'+
-      '<div style="display:flex;gap:8px"><button class="btn green" style="margin:0;flex:1" onclick="doMatch()">▶ Jogar ao vivo</button>'+
-      '<button class="btn ghost" style="margin:0;width:auto;padding:12px" onclick="go(\'tactics\')">Tática</button></div>'+
-      (slot?'<button class="btn ghost" onclick="simulateDate()">Simular partida</button>':'')+'</div>';
-  })():(()=>{
-    const hasLib=!!S.libertadores;
-    const canStartLib=me.div==='A'&&pos<=16&&!hasLib;
-    const canAdvance=(S.libertadores&&S.libertadores.stage==='finished')||me.div==='B'||(me.div==='A'&&pos>16);
-    return '<div class="match-hero"><div class="match-tag">Fim da temporada</div><h3 style="font-size:17px;color:white;margin:8px 0">'+pos+'º lugar</h3>'+
-      '<p class="section-intro">A competição terminou. Revise o resultado e prepare o próximo ano.</p>'+
-      (hasLib?'<button class="btn green" onclick="go(\'libertadores\')">Ver Libertadores</button>':
-       canStartLib?'<button class="btn green" onclick="startLibertadores();go(\'libertadores\')">Iniciar torneio continental</button>':
-       me.div==='A'?'<p class="hint">Seu clube não alcançou a classificação continental nesta temporada.</p>':'')+
-      (canAdvance?'<button class="btn" onclick="newSeason()">Nova temporada →</button>':'')+'</div>';
-  })();
-  const tasks=[];
-  if(nm){
-    const starters=pickLineup(me,me.formation);
-    if(starters.some(x=>x.player.fatigue>60))tasks.push({label:'Revisar titulares',detail:rotationAdvice(me,starters),target:'squad'});
-  }
-  const bidCount=S.incomingOffers.length;
-  if(bidCount)tasks.push({label:bidCount+(bidCount===1?' proposta':' propostas')+' para responder',detail:'Ver ofertas por jogador',target:'offers'});
-  if(S.youthAcademy&&S.youthAcademy.status==='revealed')tasks.push({label:'Decidir sobre '+esc(S.youthAcademy.prospect?.name||'jovem da base'),detail:'Promover ou dispensar o atleta',target:'academy'});
-  else if(S.youthAcademy&&S.youthAcademy.status==='available')tasks.push({label:'Observar promessa da base',detail:'Uma nova descoberta está disponível',target:'academy'});
-  const shortfall=cashPath(me,projection).find(row=>row.cash<0);
-  if(shortfall||projection.buffer<0||projection.monthlyNet<0)tasks.push({label:'Revisar situação financeira',detail:shortfall?'Falta caixa em '+shortfall.label:projection.buffer<0?'Reserva insuficiente':'Déficit no próximo mês · '+fmtCash(projection.monthlyNet),target:'finance'});
-  if(conf<40)tasks.push({label:'Atenção à confiança da diretoria',detail:'O cargo pode estar sob pressão',target:'board'});
-  const priority=['offers','squad','finance','board','academy'];
-  tasks.sort((a,b)=>priority.indexOf(a.target)-priority.indexOf(b.target));
-  const taskRow=t=>`<div class="p"><div class="inf"><div class="pn">${t.label}</div><div class="ps">${t.detail}</div></div><button class="btn ghost" aria-label="Abrir: ${t.label}" onclick="go('${t.target}')">Abrir</button></div>`;
-  const taskHtml=tasks.length?tasks.slice(0,2).map(taskRow).join('')+
-    (tasks.length>2?`<details><summary>Mais decisões (${tasks.length-2})</summary>${tasks.slice(2).map(taskRow).join('')}</details>`:''):
-    '<p class="hint">Tudo em dia.</p>';
-  const leagueFixtures=me.div==='B'?S.fixturesB:S.fixturesA;
-  const nextFixtures=leagueFixtures.filter(m=>!m.played&&(m.h===me.id||m.a===me.id)&&m!==nm).slice(0,3);
-  const upcoming=S.agenda?agendaList(3,!!nm):nextFixtures.length?nextFixtures.map((m,i)=>{const home=m.h===me.id,opp=S.clubs[home?m.a:m.h];return '<div class="p"><div style="width:26px;color:#7e92aa;font-size:10px;font-weight:900">'+(m.r+1)+'ª</div>'+badge(opp.id,true)+'<div class="inf"><div class="pn">'+(home?'vs':'@')+' '+esc(opp.name)+'</div><div class="ps">'+(home?'Em casa':'Fora de casa')+'</div></div><div class="ps">'+(i===0?'PRÓXIMO':'AGENDADO')+'</div></div>';}).join(''):'<p class="hint">Sem partidas restantes na liga.</p>';
-  const ranking=st.find(x=>x.id===me.id),played=ranking?.p||0;
-  const matches=leagueFixtures.filter(m=>m.played&&(m.h===me.id||m.a===me.id)).slice(-5);
-  const form=matches.map(m=>{const mine=m.h===me.id?m.gh:m.ga,theirs=m.h===me.id?m.ga:m.gh;return mine>theirs?'V':mine===theirs?'E':'D';});
-  const recent=S.news[S.news.length-1];
-  return `<div class="matchday-banner" style="--club-primary:${esc(me.c1)};--club-secondary:${esc(me.c2)}">
-    <div class="matchday-copy"><small>SÉRIE ${esc(me.div)} · ${S.season}</small><h1>Central do clube</h1><span>${esc(me.name)} · ${esc(S.managerName)}</span></div>
-    <div class="matchday-crest">${badge(me.id,false,true)}</div>
-  </div>
-  <div class="hub-columns"><div class="hub-main">
-    <section class="fixture-block"><div class="section-heading"><h2>${nm?'Próxima partida':'Temporada'}</h2><button class="text-button" onclick="go('fixtures')">Calendário ›</button></div>${matchCard}${recap}</section>
-    <div class="section-heading"><h2>Decisões</h2><small>${tasks.length?tasks.length+' pendentes':'Em dia'}</small></div>
-    <section class="central-block decisions">${taskHtml}</section>
-    <div class="quick-actions"><button onclick="go('squad')"><b>Escalação</b><small>${esc(me.formation)} · ${me.squad.filter(p=>!p.injured&&p.fatigue>60).length} desgastados</small><span>›</span></button><button onclick="go('transfers')"><b>Mercado</b><small>${S.transferWindow?'Janela aberta':'Janela fechada'}</small><span>›</span></button></div>
-  </div><aside class="hub-side">
-    <section class="standing-panel"><div class="section-heading"><h2>Brasileirão</h2><button class="text-button" onclick="go('table')">Tabela ›</button></div><div class="standing-core"><div><b>${played?pos+'º':'—'}</b><small>Posição</small></div><div><b>${ranking?.pts||0}<small> pts</small></b><small>${played}/38 jogos</small></div></div><div class="standing-track"><i style="width:${Math.min(100,played/38*100)}%"></i></div><div class="form-strip"><small>Últimos 5</small>${form.length?form.map(v=>`<b class="form-${v}">${v}</b>`).join(''):'<span>Sem jogos disputados</span>'}</div></section>
-    <div class="club-snapshot"><button onclick="go('finance')"><small>Caixa</small><b>${fmtM(me.money)}</b><span>Finanças ›</span></button><button onclick="go('board')"><small>Confiança</small><b>${conf}/100</b><span>Diretoria ›</span></button></div>
-    <details class="central-block schedule"><summary>Agenda <small>Próximos jogos</small></summary>${upcoming}<button class="btn ghost" onclick="go('competitions')">Ver Competições</button></details>
-    ${recent?`<section class="news-brief"><div class="section-heading"><h2>Notícias</h2><button class="text-button" onclick="go('news')">Todas ›</button></div><h3>${esc(recent.t)}</h3><p>${esc(recent.m)}</p></section>`:''}
-    <details class="central-block season-tools"><summary>Temporada <small>Simulação</small></summary><p class="hint">Avance até o fim da temporada.</p>${nm?'<button class="btn ghost" onclick="simulateSeason()">Simular temporada inteira</button>':'<p class="hint">Temporada concluída.</p>'}</details>
-  </aside></div>`;
+  const match=next?`<div class="hero-match">
+    <div class="hero-team">${badge(next.h,false,true)}<b>${esc(S.clubs[next.h].name)}</b><small>Mandante</small></div>
+    <div class="hero-versus">×</div>
+    <div class="hero-team">${badge(next.a,false,true)}<b>${esc(S.clubs[next.a].name)}</b><small>Visitante</small></div>
+    </div>${interval?`<p class="match-rest">${interval} dias desde o último jogo · Recuperação de até ${recoveryPoints(interval)} pontos</p>`:''}<div class="hero-actions"><button class="hub-play" onclick="doMatch()">Jogar ao vivo <span>▶</span></button>
+    <button onclick="go('tactics')">Tática</button>
+    ${slot?'<button onclick="simulateDate()">Simular</button>':''}</div>`:
+    `<h2>Temporada concluída</h2><p>Revise as competições para preparar o próximo ano.</p>
+    <button class="hub-play" onclick="go('competitions')">Ver competições ›</button>
+    ${((S.libertadores&&S.libertadores.stage==='finished')||me.div==='B'||(me.div==='A'&&pos>16))?'<button class="hub-play" onclick="newSeason()">Nova temporada →</button>':''}`;
+  const decisions=[];
+  if(offers)decisions.push(['offers','Propostas recebidas',offers+' aguardando resposta']);
+  if(tired)decisions.push(['squad','Rotação do elenco',tired+' titulares com desgaste alto']);
+  if(S.youthAcademy?.status==='available'||S.youthAcademy?.status==='revealed')decisions.push(['academy','Categorias de base','Revisar descoberta']);
+  if(projection.monthlyNet<0||projection.buffer<0)decisions.push(['finance','Revisar finanças','Projeção de caixa sob pressão']);
+  if(S.boardConfidence<40)decisions.push(['board','Diretoria','Confiança sob pressão']);
+  const nearby=table.slice(Math.max(0,pos-2),Math.max(0,pos-2)+4);
+  const news=S.news[S.news.length-1];
+  return `<div class="hub-title"><div><p class="eyebrow">Carreira · Série ${esc(me.div)} · ${S.season}</p>
+    <h1>Central do clube</h1><p>${esc(me.name)} · ${esc(S.managerName)}</p></div>${badge(me.id,false,true)}</div>
+    <div class="v6-hub-grid"><section class="match-stage"><div class="stage-meta"><span>PRÓXIMA PARTIDA</span><b>${next?esc(caption):'Fim de temporada'}</b></div>${match}</section>
+    <section class="hub-tactics"><div class="v6-section-head"><h2>Em campo</h2><button onclick="go('squad')">Escalação ›</button></div>
+    ${hubPitch(me)}<div class="pitch-caption"><b>${esc(me.formation)}</b><span>${xi.length}/11 titulares</span></div></section>
+    <section class="hub-table"><div class="v6-section-head"><h2>Série ${esc(me.div)}</h2><button onclick="go('table')">Tabela ›</button></div>
+    <div class="table-summary"><b>${row?.p?pos+'º':'—'}</b><span>posição</span><b>${row?.pts||0}</b><span>pontos</span></div>
+    ${nearby.map(r=>`<div class="mini-row ${r.id===me.id?'mine':''}"><span>${table.indexOf(r)+1}</span>${badge(r.id,true)}<b>${esc(S.clubs[r.id].name)}</b><strong>${r.pts} pts</strong></div>`).join('')}
+    <button class="hub-link" onclick="go('fixtures')">Calendário da temporada ›</button></section>
+    <section class="hub-decisions"><div class="v6-section-head"><h2>Prioridades</h2><span>${decisions.length} pendentes</span></div>
+    ${decisions.length?decisions.map(([key,label,detail])=>`<button class="decision-row" onclick="go('${key}')"><span><b>${label}</b><small>${esc(detail)}</small></span><strong>›</strong></button>`).join(''):'<p class="empty-state">Nenhuma decisão urgente.</p>'}
+    ${S.lastMatch&&S.clubs[S.lastMatch.h]&&S.clubs[S.lastMatch.a]?`<button class="decision-row last-score" onclick="go('match')"><span><small>Último jogo</small><b>${esc(S.clubs[S.lastMatch.h].abbr)} ${S.lastMatch.gh} × ${S.lastMatch.ga} ${esc(S.clubs[S.lastMatch.a].abbr)}</b></span><strong>›</strong></button>`:''}
+    <div class="hub-management"><button onclick="go('transfers')"><small>Mercado</small><b>${S.transferWindow?'Janela aberta':'Janela fechada'} ›</b></button>
+    <button onclick="go('finance')"><small>Caixa</small><b>${fmtM(me.money)} ›</b></button></div>
+    <button class="hub-link" onclick="go('competitions')">Competições ›</button>
+    ${next?`<details class="schedule"><summary>Agenda · Próximos jogos</summary>
+      ${S.agenda?agendaList(3,true):''}<button class="hub-link" onclick="go('fixtures')">Abrir calendário ›</button></details>`:''}
+    ${next?`<details class="season-tools"><summary>Simulação da temporada</summary><button class="btn ghost" onclick="simulateSeason()">Simular temporada inteira</button></details>`:''}
+    ${news?`<button class="decision-row" onclick="go('news')"><span><small>Última notícia</small><b>${esc(news.t)}</b></span><strong>›</strong></button>`:''}</section></div>`;
 }
 function squadOptions(me,xi,index){
   const starter=xi[index];
