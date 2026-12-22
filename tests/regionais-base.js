@@ -23,33 +23,30 @@ function checkRegionals(division,index){
  const S=A.getS(),regional=A.startRegionais();
  assert(regional===S.regionais,'startRegionais não foi idempotente');
  assert(regional.season===S.season,'regional com temporada incorreta');
- assert(regional.tournaments.length===5,'deveriam existir cinco copas regionais');
  const active=Object.values(S.clubs).filter(c=>c.div==='A'||c.div==='B');
  const teamIds=regional.tournaments.flatMap(t=>t.teams);
- assert(active.length===40,'elenco de clubes ativos não tem 40 clubes');
- assert(teamIds.length===40,'nem todos os clubes foram alocados');
- assert(new Set(teamIds).size===40,'clube duplicado em regionais');
- assert(active.every(c=>teamIds.includes(c.id)),'clube ativo sem regional');
- const expected={norte:3,nordeste:6,'centro-oeste':4,sudeste:18,sul:9};
+ assert(active.length===40&&active.every(c=>teamIds.includes(c.id)),'clube ativo sem estadual');
+ assert(new Set(teamIds).size===teamIds.length,'clube duplicado');
+ const names=regional.tournaments.map(t=>t.name);
+ assert(['Paulistão','Cariocão','Gauchão'].every(n=>names.includes(n)),'estaduais principais ausentes');
  for(const t of regional.tournaments){
-  assert(t.teams.length===expected[t.id],'quantidade incorreta em '+t.name+': '+t.teams.length);
+  assert(t.teams.every(id=>S.clubs[id].uf===t.id),'clube de outro estado em '+t.name);
   assert(t.fixtures.length===t.teams.length*(t.teams.length-1)/2,'jogos incorretos em '+t.name);
   assert(t.fixtures.every(m=>m.h!==m.a&&t.teams.includes(m.h)&&t.teams.includes(m.a)),'confronto inválido');
   const uniquePairs=new Set(t.fixtures.map(m=>[m.h,m.a].sort().join('|')));
   assert(uniquePairs.size===t.fixtures.length,'confronto repetido em '+t.name);
  }
  const groupMatches=regional.tournaments.reduce((n,t)=>n+t.fixtures.length,0);
- assert(groupMatches===213,'esperados 213 jogos de grupos, recebidos '+groupMatches);
+ assert(groupMatches>0,'sem jogos estaduais');
  const markup=A.scrRegionais();
- assert(markup.includes('Copa Regional Norte')&&markup.includes('Copa Regional Nordeste')&&markup.includes('Copa Regional Centro-Oeste')&&markup.includes('Copa Regional Sudeste')&&markup.includes('Copa Regional Sul'),'tela não mostrou todas as competições');
- assert(markup.includes('218'),'tela não informou as 218 partidas');
+ assert(['Paulistão','Cariocão','Gauchão'].every(n=>markup.includes(n)),'nomes estaduais ausentes');
  A.simulateFullRegionais();
  assert(regional.status==='finished','regionais não foram concluídos');
- assert(S.regionalHistory?.length===1&&S.regionalHistory[0].season===S.season&&S.regionalHistory[0].tournaments.length===5,'campeões regionais não foram arquivados no save');
+ assert(S.regionalHistory?.length===1&&S.regionalHistory[0].season===S.season&&S.regionalHistory[0].tournaments.length===regional.tournaments.length,'campeões regionais não foram arquivados no save');
  assert(regional.tournaments.every(t=>t.stage==='finished'&&t.winner&&t.final?.played),'alguma regional não definiu campeão');
  assert(regional.tournaments.every(t=>t.fixtures.every(m=>m.played)),'alguma partida de grupos ficou pendente');
  const total=regional.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0);
- assert(total===218,'total anual deveria ser 218 jogos');
+ assert(total===groupMatches+regional.tournaments.length,'total anual inválido');
  for(const t of regional.tournaments){
   assert(t.table.length===t.teams.length,'tabela regional incompleta');
   assert(t.final.winner===t.final.h||t.final.winner===t.final.a,'campeão final inválido');
@@ -60,7 +57,7 @@ function checkRegionals(division,index){
  assert(JSON.stringify(A.getS().regionais)===snapshot,'simulação regional repetida alterou competição concluída');
  assert(A.getS().regionalHistory.length===1,'simulação repetida duplicou o histórico regional');
  assert(A.validSaveData(JSON.parse(JSON.stringify(A.getS()))),'save regional inválido');
- return {division,teams:teamIds.length,tournaments:5,groupMatches,totalMatches:total,winners:regional.tournaments.map(t=>t.winner)};
+ return {division,teams:teamIds.length,tournaments:regional.tournaments.length,groupMatches,totalMatches:total,winners:regional.tournaments.map(t=>t.winner)};
 }
 const regionA=checkRegionals('A',0),regionB=checkRegionals('B',7);
 A.newGame(0,'A','Base QA');
@@ -88,7 +85,7 @@ promotedPlayer.age=20;promotedPlayer.potential=Math.max(promotedPlayer.potential
 const beforeGrowth=promotedPlayer.ovr,developmentCeiling=promotedPlayer.potential;
 A.newSeason();S=A.getS();
 assert(promotedPlayer.ovr>=beforeGrowth&&promotedPlayer.ovr<=developmentCeiling,'desenvolvimento ultrapassou o potencial ou regrediu');
-assert(S.regionalHistory.some(r=>r.season===2026&&r.tournaments.length===5&&r.tournaments.every(t=>t.winnerId&&t.winnerName)),'a virada apagou regionais pendentes em vez de concluir e arquivar os campeões');
+assert(S.regionalHistory.some(r=>r.season===2026&&r.tournaments.length>0&&r.tournaments.every(t=>t.winnerId&&t.winnerName)),'a virada apagou regionais pendentes em vez de concluir e arquivar os campeões');
 assert(S.copaBrasil===null,'Copa do Brasil deveria ser finalizada antes do reset de temporada');
 assert(S.season===2027,'virada não avançou a temporada');
 assert(S.youthAcademy.status==='available'&&S.youthAcademy.prospect===null,'nova oportunidade de base não foi liberada');
@@ -112,7 +109,7 @@ delete legacy.regionais;delete legacy.youthAcademy;legacy.v=14;
 A.migrateSaveData(legacy);S=A.getS();
 assert(S.v===15,'migração não atualizou save para v15');
 assert(Array.isArray(S.regionalHistory)&&S.regionalHistory.length===1&&S.regionalHistory[0].season===2026,'migração não preservou o histórico regional existente');
-assert(S.regionais&&S.regionais.season===S.season&&S.regionais.tournaments.length===5,'migração não criou regionais');
+assert(S.regionais&&S.regionais.season===S.season&&S.regionais.tournaments.length>0,'migração não criou regionais');
 assert(S.youthAcademy&&S.youthAcademy.season===S.season&&S.youthAcademy.status==='available','migração não criou base anual');
 assert(A.validSaveData(S),'save migrado inválido');
 
@@ -123,7 +120,7 @@ assert(S.fixturesA.every(m=>m.played)&&S.fixturesB.every(m=>m.played),'Brasileir
 assert(S.regionais&&S.regionais.status==='finished','simulateSeason não concluiu os regionais');
 assert(S.regionais.tournaments.every(t=>t.stage==='finished'&&t.winner&&t.final?.played),'algum regional não definiu campeão na simulação integrada');
 const integratedRegionalMatches=S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+(t.final?.played?1:0),0);
-assert(integratedRegionalMatches===218,'simulação integrada não concluiu as 218 partidas regionais');
+assert(integratedRegionalMatches===S.regionais.tournaments.reduce((n,t)=>n+t.fixtures.length+1,0),'estaduais incompletos');
 assert(S.copaBrasil&&S.copaBrasil.stage==='finished','Copa do Brasil não concluiu na simulação integrada');
 const integratedCupMatches=S.copaBrasil.rounds.reduce((n,r)=>n+r.fixtures.length,0);
 assert(integratedCupMatches===39,'Copa do Brasil não concluiu os 39 jogos');
