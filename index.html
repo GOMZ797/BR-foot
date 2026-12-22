@@ -6169,7 +6169,7 @@ function matchMinute(home,away,minute,previousSide=null){
   const shotChance=progress<50?.035:clamp((.19+(progress-50)/100)*
     Math.pow(ratio,.8)*(team.style==='block'?.85:1),.05,.65);
   const shot=Math.random()<shotChance*.65;
-  const quality=clamp(.87*(.095+(progress-65)*.0017+(phase==='transition'?.025:0))*
+  const quality=clamp(.80*(.095+(progress-65)*.0017+(phase==='transition'?.025:0))*
     Math.pow(ratio,.35)*(1+((profile.finish||65)-65)/350)*
     (1-(cover-65)/500),.045,.32);
   const on=shot&&Math.random()<clamp(.35+((profile.finish||65)-65)/230,.25,.60);
