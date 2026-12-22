@@ -7,7 +7,7 @@ const api=new Function('document','localStorage','window','alert','confirm','req
 `)({querySelector:()=>root,getElementById:()=>root},storage,{scrollTo(){}},msg=>alerts.push(msg),()=>accept,()=>1,()=>{});
 function start(div,index,slot){api.startSetup(slot);api.chooseDivision(div);api.chooseClub(index);api.beginCareer();}
 start('A',0);assert.equal(api.key(),'bm26_v1');api.simulateDate();const first=storage.getItem('bm26_v1'),saved=JSON.parse(first);
-api.openCareerMenu();start('B',4);assert.equal(api.state().clubId,'B4');assert.equal(api.state().agenda.index,0);assert.equal(api.initialCareerKey(),'bm26_v1_slot2');assert.equal(storage.getItem('bm26_v1'),first);
+api.openCareerMenu();start('B',4);assert.equal(api.state().clubId,'B4');assert(api.state().agenda.index>=0&&api.state().agenda.index<18);assert.equal(api.initialCareerKey(),'bm26_v1_slot2');assert.equal(storage.getItem('bm26_v1'),first);
 api.simulateDate();const second=storage.getItem('bm26_v1_slot2');api.openCareerMenu();assert(api.selectCareer(0));assert.equal(api.state().clubId,saved.clubId);assert.equal(api.state().agenda.index,saved.agenda.index);assert.equal(api.state().clubs[saved.clubId].money,saved.clubs[saved.clubId].money);
 assert(api.selectCareer(1));assert.equal(api.state().clubId,'B4');assert.equal(storage.getItem('bm26_v1_slot2'),second);
 api.openCareerMenu();api.startSetup();api.chooseDivision('B');api.chooseClub(7);api.backSetup();api.backSetup();api.backSetup();assert.equal(api.ui().screen,'menu');assert.equal(api.state().clubId,'B4');

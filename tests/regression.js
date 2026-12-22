@@ -58,7 +58,7 @@ function run() {
  for(let c=0;c<3;c++){
   A.newGame(c%20,c%2?'B':'A',`Stress ${c}`);
   const S=A.getS();
-  assert(Object.keys(S.clubs).length===60,'clubs not 60'); assert(new Set(Object.values(S.clubs).filter(c=>['A','B'].includes(c.div)).map(c=>c.project.id)).size>=2,'club projects lack variety');
+  assert(Object.values(S.clubs).filter(c=>c.div!=='E').length===60,'clubs not 60'); assert(new Set(Object.values(S.clubs).filter(c=>['A','B'].includes(c.div)).map(c=>c.project.id)).size>=2,'club projects lack variety');
   for(let t=0;t<5;t++){season(c,t);totalSeasons++;totalMatches+=760;}
   const endS=A.getS(),activeClubs=Object.values(endS.clubs).filter(x=>['A','B'].includes(x.div));assert(activeClubs.every(x=>x.memory.history.length>=5),'club seasons not persisted');assert(activeClubs.some(x=>x.memory.coachChanges>0),'coach market never changed any coach');
  }
