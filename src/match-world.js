@@ -374,15 +374,23 @@ function contextualArticle(entry){
     const rival=mine===h?a:h;
     const key=gf>ga?'win':gf<ga?'loss':'draw';
     const reactions={
-      win:['A arquibancada já pede sequência nesse time.','Hoje a vitória veio com cara de decisão.'],
-      loss:['A torcida vai cobrar uma resposta no próximo jogo.','Tem que rever a marcação antes da próxima rodada.'],
-      draw:['Faltou caprichar na última bola.','Ponto somado, mas a tabela segue apertada.']
+      win:['A arquibancada já pede sequência nesse time.','Hoje a vitória veio com cara de decisão.','Esse resultado muda o clima para a próxima rodada.'],
+      loss:['A torcida vai cobrar uma resposta no próximo jogo.','Tem que rever a marcação antes da próxima rodada.','A cobrança agora vai cair no banco também.'],
+      draw:['Faltou caprichar na última bola.','Ponto somado, mas a tabela segue apertada.','A disputa no meio foi dura até o fim.']
     };
+    const choice=n.artSeed%reactions[key].length;
+    const derby=isDerby(ctx.h,ctx.a);
+    const rivalLine=gf===ga?'No clássico, ficou para a próxima.':gf>ga?
+      'O placar do clássico já virou assunto na arquibancada.':
+      'Hoje a festa é do rival. Na próxima tem resposta.';
+    const lastGoal=ctx.events?.filter(e=>e.type==='shot_goal').at(-1);
     n.context={competition:ctx.competition,home:h.name,away:a.name,score:ctx.gh+' × '+ctx.ga,
       analysis:mine.name+' '+(key==='win'?'venceu':key==='loss'?'perdeu para':'empatou com')+
         (key==='win'?' '+rival.name:' '+rival.name)+'. '+(ctx.shots?
           'Finalizações: '+ctx.shots.h+' a '+ctx.shots.a+'.':'O resultado entra na conta da sequência da temporada.'),
-      reactions:reactions[key].map((text,i)=>({handle:'Torcida'+(i&&isDerby(ctx.h,ctx.a)?rival.abbr:mine.abbr)+'_'+(12+i*7),text}))};
+      highlight:lastGoal?.t||null,
+      reactions:[reactions[key][choice],derby?rivalLine:reactions[key][(choice+1)%3]]
+        .map((text,i)=>({handle:'Torcida'+(i&&derby?rival.abbr:mine.abbr)+'_'+(12+i*7),text}))};
   }
   return n;
 }
@@ -477,6 +485,7 @@ function scrNews(){
       <small>${esc(NEWS_DESK[n.category||newsCategory(n)]||'Bastidores')}${n.day?' · '+new Date(n.day).toLocaleDateString('pt-BR'):''}</small>
       <h3>${esc(n.t)}</h3><p>${esc(n.m)}</p>
       ${n.context?.analysis?`<p class="story-analysis"><b>Análise</b> · ${esc(n.context.analysis)}</p>`:''}
+      ${n.category==='match'&&n.context?.highlight?`<p><b>Momento do jogo</b> · ${esc(n.context.highlight)}</p>`:''}
       ${n.context?.reactions?.length?`<details class="story-reactions"><summary>Reações da torcida</summary>
       <small>Comentários fictícios do universo do jogo</small>${n.context.reactions.map(r=>`<p><b>@${esc(r.handle)}</b> · ${esc(r.text)}</p>`).join('')}</details>`:''}
       </div></article>`).join(''):'<p class="empty-state">Nenhuma notícia nesta editoria ainda.</p>'}</section>`;
