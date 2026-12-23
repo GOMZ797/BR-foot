@@ -5352,6 +5352,21 @@ function worldSectorShape(side,ballX,ballY,attack,style='balanced',mentality=0){
       y:clamp(base+dir*support+posture,7,93)};
   };
 }
+// Pose is visual only. Sample actual displacement, including scripted runs.
+function worldBody(p,old,dt,trait,dir,contact){
+  const b=p.body||(p.body={angle:dir*Math.PI/2,phase:0,speed:0,lean:0,turn:0,brace:0});
+  const dx=p.x-old.x,dy=p.y-old.y,d=Math.min(16*dt,Math.hypot(dx,dy));
+  const speed=d/dt,k=1-Math.exp(-12*dt);
+  const delta=speed>.25?Math.atan2(dy,dx)-b.angle:0;
+  const turn=clamp(Math.atan2(Math.sin(delta),Math.cos(delta)),-7*dt*trait.agility,7*dt*trait.agility);
+  b.angle+=turn;
+  b.phase=(b.phase+d*1.35)%(2*Math.PI);
+  b.turn+=(clamp(turn/(7*dt),-1,1)-b.turn)*k;
+  b.lean+=(clamp((speed-b.speed)*.38+speed*.07,-1,1)-b.lean)*k;
+  b.speed+=(speed-b.speed)*k;
+  b.brace+=(contact/trait.strength-b.brace)*k;
+  return b;
+}
 function updatePlayerMotion(dt){
   if(!LV)return;
   dt=clamp(Number(dt)||0,0,.1);
@@ -5436,6 +5451,20 @@ function updatePlayerMotion(dt){
       steerWorldPlayer(p,tx,ty,pace,dt,trait.agility);
     }
   }
+  for(const side of ['h','a']){
+    const rivals=snapshot[side==='h'?'a':'h'];
+    for(const [i,item] of (LV[side+'Lineup']||[]).entries()){
+      const old=snapshot[side][i],p=LV.positions[side][item.id];
+      let contact=0;
+      if(Math.hypot(old.x-LV.ballX,old.y-LV.ballY)<6){
+        for(const o of rivals){
+          const dx=old.x-o.x,r=Math.hypot(dx,old.y-o.y);
+          if(r<4)contact+=Math.sign(dx||1)*(1-r/4);
+        }
+      }
+      worldBody(p,old,dt,athleteProfile(item.player),side==='h'?-1:1,clamp(contact,-1,1));
+    }
+  }
 }
 function matchKit(club,side,other){
   const raw=WORLD_KITS[club.name]||[club.c1||'#2875a9',club.c2||'#f2f0e9','solid'];
@@ -5484,31 +5513,41 @@ function drawField(){
     const s=p.scale*Math.max(.75,Math.min(1.28,W/440)),x=p.x,y=p.y;
     const trait=athleteProfile(item.player),bulk=trait.build==='forte'?1.2:trait.build==='leve'?.87:1;
     const kit=item.slot.r==='GK'?['#f4bc37','#253348','solid']:kits[side];
-    const moving=clamp(Math.hypot(pos.vx||0,pos.vy||0)/5,0,1);
-    const gait=Math.sin((LV.motionClock||0)*(7+trait.pace*3)+item.id)*moving;
-    const lean=clamp((pos.vx||0)/10,-.65,.65)*s,hip=x+lean;
+    const body=pos.body||{angle:side==='h'?-Math.PI/2:Math.PI/2,phase:0,speed:0,turn:0,lean:0,brace:0};
+    const moving=clamp(body.speed/6,0,1),gait=Math.sin(body.phase)*moving;
+    const fx=Math.cos(body.angle),fy=Math.sin(body.angle);
+    const v=LV.visual,phase=v?LV.curMin-Math.max(0,v.minute-1):0;
+    const hit=v?.breakaway?.runner.id??v?.finish?.runner.id??v?.path?.[3]?.id;
+    const kick=v?.shot&&side===v.side&&item.id===hit?clamp(1-Math.abs(phase-(v.breakaway ? .70 : .73))/.105,0,1):0;
+    const sway=Math.cos(body.phase)*moving*.75;
+    const hip=x+s*(sway+body.brace),chest=hip+s*(fx*body.lean*2.2-body.turn*fy*1.9+body.brace);
+    const lift=s*(Math.abs(gait)*.85-Math.abs(body.turn)*.8-Math.abs(body.brace)-kick*.6);
+    const shoulder=y-15*s-lift,twist=s*(gait*.7+body.turn+kick);
     ctx.fillStyle='rgba(0,25,26,.38)';ctx.beginPath();ctx.ellipse(x+2*s,y+2*s,8*s*bulk,3.4*s,0,0,Math.PI*2);ctx.fill();
     if(carrier){ctx.strokeStyle='#ffeb83';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,10*s,4.7*s,0,0,Math.PI*2);ctx.stroke();}
     const limb=(color,width,pts)=>{ctx.strokeStyle=color;ctx.lineWidth=width*s;ctx.lineCap='round';ctx.lineJoin='round';
       ctx.beginPath();pts.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.stroke();};
     const skin=['#e7b38a','#c88a5d','#955d3e','#75452f'][worldHash(item.player.name)%4];
-    limb('#e9e4d6',2.8,[[hip-2*s,y-7*s],[x-3*s+gait*2*s,y-3*s],[x-4*s+gait*3*s,y]]);
-    limb('#e9e4d6',2.8,[[hip+2*s,y-7*s],[x+3*s-gait*2*s,y-3*s],[x+4*s-gait*3*s,y]]);
-    limb('#172937',2.2,[[x-5*s+gait*3*s,y],[x-2*s+gait*3*s,y]]);
-    limb('#172937',2.2,[[x+3*s-gait*3*s,y],[x+6*s-gait*3*s,y]]);
-    limb(skin,2.5,[[hip-4*s*bulk,y-15*s],[hip-7*s*bulk,y-11*s],[hip-6*s*bulk-gait*2*s,y-8*s]]);
-    limb(skin,2.5,[[hip+4*s*bulk,y-15*s],[hip+7*s*bulk,y-11*s],[hip+6*s*bulk+gait*2*s,y-8*s]]);
-    ctx.fillStyle=kit[1];ctx.fillRect(hip-4*s*bulk,y-9*s,8*s*bulk,3.5*s);
-    ctx.beginPath();ctx.moveTo(hip-5*s*bulk,y-16*s);ctx.lineTo(hip+5*s*bulk,y-16*s);
-    ctx.lineTo(hip+4*s*bulk,y-9*s);ctx.lineTo(hip-4*s*bulk,y-9*s);ctx.closePath();
+    for(const sign of [-1,1]){
+      const strike=sign===trait.preferred?kick:0;
+      const reach=sign*gait*3.7,foot=x+s*(sign*(3.1-Math.abs(fx))+fx*reach+strike*sign*2);
+      const ground=y+s*(fy*reach*.65-Math.max(0,sign*Math.cos(body.phase))*moving*2-strike*3.6);
+      limb('#e9e4d6',2.8,[[hip+sign*2*s,y-7*s-lift],[(hip+foot)/2+s*(sign+fx*moving),ground-3.4*s],[foot,ground]]);
+      limb('#172937',2.2,[[foot,ground],[foot+s*(fx*2+sign),ground+s*fy]]);
+      const arm=chest+sign*4*s*bulk;
+      limb(skin,2.5,[[arm,shoulder+sign*twist],[arm+s*(sign*2.6-fx*reach*.6),shoulder+4*s],[arm+s*(sign*2-fx*reach),shoulder+s*(7-moving*2-fy*reach*.6)]]);
+    }
+    ctx.fillStyle=kit[1];ctx.fillRect(hip-4*s*bulk,y-9*s-lift,8*s*bulk,3.5*s);
+    ctx.beginPath();ctx.moveTo(chest-5*s*bulk,shoulder-s-twist);ctx.lineTo(chest+5*s*bulk,shoulder-s+twist);
+    ctx.lineTo(hip+4*s*bulk,y-9*s-lift);ctx.lineTo(hip-4*s*bulk,y-9*s-lift);ctx.closePath();
     ctx.fillStyle=kit[0];ctx.fill();
     ctx.save();ctx.clip();ctx.fillStyle=kit[1];
     if(kit[2]==='bands')for(let j=0;j<3;j++)ctx.fillRect(hip-6*s*bulk,y-(15-j*2.8)*s,12*s*bulk,1.4*s);
     if(kit[2]==='stripe')ctx.fillRect(hip-1.4*s,y-17*s,2.8*s,9*s);
     if(kit[2]==='sash'){ctx.translate(hip,y-13*s);ctx.rotate(-.65);ctx.fillRect(-2*s,-7*s,3*s,14*s);}
     ctx.restore();
-    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(hip,y-19*s,3.2*s,0,Math.PI*2);ctx.fill();
-    ctx.fillStyle='#30252a';ctx.beginPath();ctx.arc(hip,y-20*s,2.9*s,Math.PI,Math.PI*2);ctx.fill();
+    ctx.fillStyle=skin;ctx.beginPath();ctx.arc(chest+fx*s,shoulder-4*s,3.2*s,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='#30252a';ctx.beginPath();ctx.arc(chest+fx*s,shoulder-5*s,2.9*s,Math.PI,Math.PI*2);ctx.fill();
     if(carrier){ctx.font='bold '+Math.max(10,11*s)+'px system-ui';ctx.textAlign='center';
       ctx.fillStyle='#fff5bf';ctx.fillText(item.player.name.split(' ').pop(),hip,Math.max(12,y-27*s));}
   }
