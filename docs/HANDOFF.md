@@ -1,8 +1,8 @@
 # BR Foot | Retomada
 
-**03B — Domínio, dribles e divididas** · [Plano](DIRETRIZES.md) · [Partidas](CONTEXT_INDEX.md#partidas)
+**04A — Contraste de seleção** · [Plano](DIRETRIZES.md) · [Site privado](https://br-foot-teste-atual.enchantingpatch32.chatgpt.site)
 
-- Base #64 publicada no [site privado](https://br-foot-teste-atual.enchantingpatch32.chatgpt.site). Implantação appgdep_6b2c31f4f3548191a40cc32cbbf13f35 confirmada.
-- worldTouch sincroniza pé, controle, finta e proteção com as fases do lance e proximidade. Apenas visual. Sem novas decisões de posse, sorteios ou mudanças de save.
-- Check, body, touch, breakaway e shot-alignment passaram localmente. Consultar PR 03B para SHA, CI, merge e implantação. Graphify e XR físico não verificados.
-- Próximo passo conferir legibilidade em velocidade normal e acelerada no XR antes de fechar 03. Reversão pelo PR e versão anterior do site.
+- Rodrigo encerrou 03 após notar melhora gradual e ainda discreta. PR #65 integrado, implantação appgdep_6b2c35a62b508191914e9d2e2f7a7cca confirmada.
+- 04A centraliza texto, seleção, foco e toque nos menus. Teste Chromium compara nove grupos em 414×896 e 896×414. Sem mudança de simulação ou saves.
+- Consultar PR 04A para CI, integração e publicação. XR físico e Graphify não verificados. Reverter PR e restaurar versão anterior se necessário.
+- Próximo lote 04B revisar textos secundários, tabelas e modais em cada tema e orientação.
