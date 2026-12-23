@@ -1,8 +1,9 @@
 # BR Foot | Retomada
 
-**Etapa 02 — Inteligência individual.** [Plano](DIRETRIZES.md) · [índice](CONTEXT_INDEX.md#partidas).
+**Etapa 02 — Passe, antecipação e decisões individuais.** [Plano](DIRETRIZES.md) · [índice](CONTEXT_INDEX.md#partidas).
 
-- 1E integrada em ebab41c; usuário confirmou validação. PR #58 integrado em d8f5fe4c4020f37cf987e30a04f5bfdfb4f3a91a, Quality Gate 51395425485 aprovado.
-- Lote atual diferencia escolha do finalizador por função atribuída, posição, técnica, finalização e desgaste. Uma única seleção aleatória preservada. O resultado coletivo permanece no motor compartilhado.
-- Validar testes específicos e Quality Gate na ponta. Próximo lote pode aprofundar passe e antecipação com evidência comparativa. Saves v15 preservados.
-- Site privado requer publicação e confirmação de conteúdo. Reverter merge do lote para desfazer.
+- Base #59 integrada em 3aa42c300c7b2db23a42232ca695b58a1dd7c742, Quality Gate aprovado.
+- Site BR Foot • Teste atualizado, versão 1, implantação succeeded. Conteúdo publicado ainda exige comparação com o hash do GitHub.
+- Receptor ao vivo ponderado por função, técnica, passe, distância e desgaste. Marcação projeta movimento adversário com horizonte ligado à visão.
+- Teste específico e CI do lote pendentes. Resultado da simulação rápida permanece no motor compartilhado. Avaliar paridade visual e próximas decisões.
+- Saves v15 preservados. Publicar no site atualizado e confirmar implantação. Reverter merge para desfazer.

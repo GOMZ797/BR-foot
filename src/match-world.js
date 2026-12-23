@@ -195,6 +195,20 @@ function updateLivePossession(minute,homePossessionChance,countMinute=true,event
   return carrier;
 }
 // Finishing selection uses the assigned role, location and individual attributes.
+// Receiver preference depends on the phase, passing skill and space from the ball.
+function worldReceiverWeight(item,side,progress,ball,position){
+  const p=item.player,role=item.slot.r;
+  const weights=progress<22?{GK:1.8,DEF:4,MID:2.5,ATT:.5}:
+    progress<62?{GK:.1,DEF:1.5,MID:4,ATT:2}:
+    {GK:.03,DEF:.5,MID:3,ATT:4.5};
+  const skill=clamp((Number(p.tec)||65)/75,.65,1.35);
+  const vision=clamp((Number(p.pas)||65)/75,.65,1.35);
+  const fatigue=clamp(1-(Number(p.fatigue)||0)/220,.5,1);
+  const pos=position||item.slot;
+  const distance=ball?Math.hypot(pos.x-ball.x,pos.y-ball.y):12;
+  const proximity=clamp(1.15-distance/100,.65,1.15);
+  return (weights[role]||.1)*skill*vision*fatigue*proximity;
+}
 function worldFinisherWeight(item,side,position){
   const p=item.player,role=item.slot.r;
   if(role==='GK')return 0;
@@ -361,7 +375,9 @@ function assignWorldMarks(defenders,opponents,home,pressers){
   for(const d of defenders){
     if(d.role==='GK'||pressers.includes(d.id))continue;
     for(const o of available){
-      const distance=Math.hypot(d.x-o.x,d.y-o.y);
+      const horizon=clamp((d.vision||1)*.45,.2,.7);
+      const ox=clamp(o.x+(o.vx||0)*horizon,4,96),oy=clamp(o.y+(o.vy||0)*horizon,4,96);
+      const distance=Math.hypot(d.x-ox,d.y-oy);
       const danger=home?o.y:100-o.y;
       const rolePenalty=d.role==='ATT'?5:d.role==='MID'?2:0;
       pairs.push({d,o,cost:distance-danger*.06+rolePenalty});
@@ -423,7 +439,7 @@ function updatePlayerMotion(dt){
     const positions=LV.positions[side]||(LV.positions[side]={});
     for(const item of LV[side+'Lineup']||[]){
       const p=positions[item.id]||(positions[item.id]={x:item.slot.x,y:item.slot.y});
-      snapshot[side].push({id:item.id,x:p.x,y:p.y,role:item.slot.r});
+      snapshot[side].push({id:item.id,x:p.x,y:p.y,vx:p.vx||0,vy:p.vy||0,vision:clamp((Number(item.player.pas)||65)/75,.65,1.35),role:item.slot.r});
     }
   }
   for(const side of ['h','a']){
