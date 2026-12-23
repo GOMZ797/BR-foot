@@ -1,11 +1,8 @@
 # BR Foot | Retomada
 
-**Etapa 01 · 1B — criação e conclusão.** [Plano](DIRETRIZES.md) · [grafo](KNOWLEDGE_GRAPH.md) · [partidas](CONTEXT_INDEX.md#partidas). Graphify externo sem sincronização.
+**Etapa 01 · 1C — variedade de construção.** [Plano](DIRETRIZES.md) · [índice](CONTEXT_INDEX.md#partidas) · [grafo](KNOWLEDGE_GRAPH.md).
 
-- Base #53 integrada em c03d30bb13e4f9909409cd1af62a945bad94f21f, CI 51364731096 verde. Rodrigo relatou evolução, mas jogabilidade ainda muito desregulada e pediu continuidade. Não presumir aprovação visual da 1A.
-- Branch feature/etapa-1b-criacao. Conferir ponta, merge e Quality Gate no GitHub. Reverter o merge do lote para desfazer. Sem alteração de saves v15.
-- src/match-world.js: posse mantida após avanço ≥95 sem chute retorna ao apoio em vez de estagnar. Criação contra cobertura ajusta a abertura para chute no terço final. Chutes comuns alinham finalizador, bola e goleiro no desfecho. O resultado ainda vem do motor, sem física de colisão. O trajeto pode parecer acelerado. Passes intermediários e coordenação dos setores seguem pendentes.
-- V8, mesmos cenários antes/depois. tests/chance-creation.cjs, 2.000 jogos sintéticos de 90 minutos, equipes iguais, sementes 53 e 2026. Médias de ambas as equipes. Posses 42,97 → 43,16. Perdas após um único minuto sem chute 11,17 → 11,25. Entradas ≥73 incluindo reentradas 22,18 → 24,55. Chutes com avanço ≥85 ou cara a cara 12,28 → 12,46. Chutes totais 20,07 → 20,35. Defesas 5,12 → 5,19. Gols 1,91 → 1,91. Repetições em 100 sem chute 3,07 → 0. Amostra isolada, sem acréscimos ou pênaltis.
-- tests/shot-alignment.cjs ampliado para 12 partidas (sementes 993–1004, 34 quadros/minuto). Fora do cara a cara, desvios >5 unidades entre finalizador e ponto do chute no quadro 25 passaram de 143/205 para 0/201. Séries distintas de eventos. Regressão curta no repositório. Testes 1A, ritmo, intervalo, equilíbrio (600 por cenário/modo), índice --write/--check passaram em V8. npm test local, avaliação visual física e publicação NÃO EXECUTADOS.
-- Próxima ação: colher avaliação de 1B em 1× e 4×, observar recuos e velocidade de chegada. Se persistir desregulação, localizar o lance antes de calibrar. Depois 1C, variedade e continuidade dos passes. Não avançar para etapa 02.
-- [Site privado](https://br-foot-xr.enchantingpatch32.chatgpt.site/) com última publicação registrada 1104fbada365846fc72816464c5986b883f42d48. Publicação requer autorização específica.
+- Base #54 integrada em 5c434bfab975bf30b7c9209386fdd927587240da. Quality Gate 51370032789 aprovado.
+- Rotas visuais por espaço e avanço em src/match-world.js. Revisão de cruzamento, profundidade, tabela e condução em andamento. A decisão de resultado continua em matchMinute.
+- Conferir CI do lote, continuidade da bola e segunda bola antes de concluir 1C. Próxima ação após validar 1C é 1D, coordenação dos setores.
+- Saves v15 preservados. Publicação e teste em aparelho físico NÃO EXECUTADOS. Reverter merge do lote para desfazer.
