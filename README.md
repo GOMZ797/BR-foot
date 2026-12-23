@@ -28,7 +28,7 @@ Brasileirão A/B, Copa do Brasil, Libertadores simplificada, estaduais por UF co
 - `src/match-world.js` e `src/match-world.css`: campo, uniformes, redação e temas.
 - `src/matchday.css`: estilos base. Após editar as fontes, execute `npm run sync:html`.
 - `tests/`: suíte funcional, simulações, stress, migração, Chromium e WebKit E2E.
-- `PROJECT_CONTEXT.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md`: continuidade atual; substituir o estado em cada sessão em vez de acrescentar diários.
+- `docs/HANDOFF.md`: estado atual. `docs/CONTEXT_INDEX.md`: rotas de consulta por assunto; `node scripts/context-index.cjs partidas` mostra somente os símbolos necessários. Atualizar contexto e roadmap quando mudarem.
 
 ## Testes
 Requer Node.js 22 ou superior:
