@@ -2,7 +2,7 @@
 
 **Etapa 02 — Inteligência individual.** [Plano](DIRETRIZES.md) · [índice](CONTEXT_INDEX.md#partidas).
 
-- Usuário validou o teste da etapa 01. Base integrada em ebab41c9e68e04963eb3b684f950cdc90f241aeb, PR #57.
-- Primeiro lote da etapa 02 diferencia corridas por iniciativa, agilidade e preferência estável. Aceleração usa agilidade. Perfil inclui força e finalização para evolução posterior.
-- Teste individual e Quality Gate pendentes na ponta. Próximo lote deve medir decisões de passe e chute por atributos e função, preservando paridade rápido/ao vivo.
-- Saves v15 preservados. Publicar no site privado existente após validação. Reverter merge para desfazer.
+- 1E integrada em ebab41c; usuário confirmou validação. PR #58 integrado em d8f5fe4c4020f37cf987e30a04f5bfdfb4f3a91a, Quality Gate 51395425485 aprovado.
+- Lote atual diferencia escolha do finalizador por função atribuída, posição, técnica, finalização e desgaste. Uma única seleção aleatória preservada. O resultado coletivo permanece no motor compartilhado.
+- Validar testes específicos e Quality Gate na ponta. Próximo lote pode aprofundar passe e antecipação com evidência comparativa. Saves v15 preservados.
+- Site privado requer publicação e confirmação de conteúdo. Reverter merge do lote para desfazer.
