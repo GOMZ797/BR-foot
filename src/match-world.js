@@ -53,8 +53,12 @@ function matchMinute(home,away,minute,previousSide=null){
   const h=Math.max(25,home.atk*intensity(home)),a=Math.max(25,away.atk*intensity(away));
   const base=clamp(.5+.36*Math.log(h/a)+.025*edge+
     .018*((home.style==='control'?1:0)-(away.style==='control'?1:0)),.28,.72);
+  const inDuel=!!prev.side&&!prev.shot&&prev.progress>=55;
+  const possessionTeam=prev.side==='h'?home:away,pressingTeam=prev.side==='h'?away:home;
+  const duelEdge=clamp(((possessionTeam.profile?.creation||65)-
+    (pressingTeam.profile?.cover||65))/350,-.065,.065);
   const retain=clamp(.69+(prev.side==='h'?base-.5:.5-base)*.7+
-    (prev.progress<55?.045:-.05),.50,.84);
+    (prev.progress<55?.045:-.05)+(inDuel?duelEdge:0),.50,.84);
   const side=prev.side?(Math.random()<retain?prev.side:prev.side==='h'?'a':'h'):(Math.random()<base?'h':'a');
   const team=side==='h'?home:away,op=side==='h'?away:home;
   const same=side===prev.side&&!prev.shot;
@@ -76,7 +80,8 @@ function matchMinute(home,away,minute,previousSide=null){
   const goal=on&&Math.random()<clamp(quality/.40,.10,.72);
   const chanceType=progress>=77&&sequence<=1?'one_on_one':progress<53?'long':
     team.style==='direct'?'through_ball':progress>=85?'box':'combination';
-  return {side,phase,progress,sequence,shot,on,goal,chanceType,xg:shot?quality:0};
+  const duel=inDuel?(side===prev.side?'won':'lost'):null;
+  return {side,phase,progress,sequence,shot,on,goal,chanceType,duel,xg:shot?quality:0};
 }
 function resolveShot(side,attacker,minute,event,slot){
   priorResolveShot(side,attacker,minute,event,slot);
@@ -204,7 +209,7 @@ function buildVisualPlay(minute,events){
   const second=nearest((start.x+target.x)/2,(start.y+target.y)/2,first.id)||final;
   LV.visual={side,minute,path:[start,point(first),point(second),target,
     shot?{x:shot.x,y:shot.y,id:null}:target],playerId:final.id,shot:shot?.type||null,
-    phase:LV.lastPhase||'build',action:'',label:''};
+    phase:LV.lastPhase||'build',duel:LV.playState?.duel||null,action:'',label:''};
 }
 function advanceVisualPlay(){
   if(!LV?.visual)return;
@@ -217,13 +222,56 @@ function advanceVisualPlay(){
   LV.ballX=a.x+(b.x-a.x)*t;LV.ballY=a.y+(b.y-a.y)*t;
   const carrier=seg===3?v.path[3]:b;
   v.playerId=seg===3&&v.shot?null:carrier.id;
-  v.action=seg===3&&v.shot?'Finalização':seg===0?'Recuperação e apoio':
+  v.action=seg===3&&v.shot?'Finaliza\u00e7\u00e3o':seg===0&&v.duel==='lost'?'Desarme e recupera\u00e7\u00e3o':
+    seg===0&&v.duel==='won'?'Prote\u00e7\u00e3o da bola':seg===0?'Recupera\u00e7\u00e3o e apoio':
     seg===1?'Passe entre linhas':v.phase==='transition'?'Contra-ataque':'Entrada no ataque';
   v.label=S.clubs[LV[v.side]].abbr+' · '+(carrier.name||'Bola em disputa')+' · '+v.action;
   if(phase>=.82&&LV.stageEvents?.length)flushLiveEvents();
 }
+// Assign distinct opponents to defenders, prioritising threats near their own goal.
+function assignWorldMarks(defenders,opponents,home,pressers){
+  const marks={},used=new Set(),available=opponents.filter(p=>p.role!=='GK');
+  const pairs=[];
+  for(const d of defenders){
+    if(d.role==='GK'||pressers.includes(d.id))continue;
+    for(const o of available){
+      const distance=Math.hypot(d.x-o.x,d.y-o.y);
+      const danger=home?o.y:100-o.y;
+      const rolePenalty=d.role==='ATT'?5:d.role==='MID'?2:0;
+      pairs.push({d,o,cost:distance-danger*.06+rolePenalty});
+    }
+  }
+  pairs.sort((a,b)=>a.cost-b.cost);
+  for(const {d,o} of pairs){
+    if(marks[d.id]||used.has(o.id))continue;
+    marks[d.id]=o;used.add(o.id);
+  }
+  return marks;
+}
+// Velocity changes gradually and never overshoots the target, even after a slow frame.
+function steerWorldPlayer(p,tx,ty,pace,dt){
+  dt=clamp(Number(dt)||0,0,.1);
+  if(!dt)return;
+  tx=clamp(tx,4,96);ty=clamp(ty,4,96);
+  const dx=tx-p.x,dy=ty-p.y,dist=Math.hypot(dx,dy);
+  if(dist<.015){p.vx=0;p.vy=0;return;}
+  const speed=Math.min(pace,dist/dt,Math.sqrt(52*clamp(pace/10,.75,1.3)*dist));
+  const vx=dx/dist*speed,vy=dy/dist*speed;
+  const oldX=Number(p.vx)||0,oldY=Number(p.vy)||0;
+  const ax=vx-oldX,ay=vy-oldY,change=Math.hypot(ax,ay);
+  const mix=change?Math.min(1,26*clamp(pace/10,.75,1.3)*dt/change):1;
+  let nx=oldX+ax*mix,ny=oldY+ay*mix;
+  const magnitude=Math.hypot(nx,ny);
+  if(magnitude>pace){nx*=pace/magnitude;ny*=pace/magnitude;}
+  let mx=nx*dt,my=ny*dt;
+  if(mx*dx+my*dy>dist*dist){mx=dx;my=dy;nx=0;ny=0;}
+  p.x=clamp(p.x+mx,4,96);p.y=clamp(p.y+my,4,96);
+  p.vx=nx;p.vy=ny;
+}
 function updatePlayerMotion(dt){
   if(!LV)return;
+  dt=clamp(Number(dt)||0,0,.1);
+  if(!dt)return;
   LV.positions=LV.positions||{};LV.motionClock=(LV.motionClock||0)+dt;
   const attackingSide=LV.visual?.side||LV.possessionSide;
   const snapshot={h:[],a:[]};
@@ -237,43 +285,57 @@ function updatePlayerMotion(dt){
   for(const side of ['h','a']){
     const home=side==='h',dir=home?-1:1,attack=side===attackingSide;
     const opposition=snapshot[home?'a':'h'];
-    const pressure=snapshot[side].filter(p=>p.role!=='GK').sort((a,b)=>
+    const pressure=attack?[]:snapshot[side].filter(p=>p.role!=='GK').sort((a,b)=>
       Math.hypot(a.x-LV.ballX,a.y-LV.ballY)-Math.hypot(b.x-LV.ballX,b.y-LV.ballY)).slice(0,2).map(p=>p.id);
+    const marks=attack?{}:assignWorldMarks(snapshot[side],opposition,home,pressure);
     for(const item of LV[side+'Lineup']||[]){
-      const slot=item.slot,role=slot.r,positions=LV.positions[side],p=positions[item.id];
+      const slot=item.slot,role=slot.r,p=LV.positions[side][item.id];
       const trait=athleteProfile(item.player),clock=LV.motionClock;
       const wave=Math.sin(clock*(.65+trait.run*.6)+item.id*1.7);
       const carrier=LV.visual?.side===side&&LV.visual.playerId===item.id;
       let tx=slot.x,ty=slot.y;
       if(role==='GK'){
-        tx=50+(LV.ballX-50)*.23;ty=(home?94:6)+(home?-1:1)*Math.abs(LV.ballY-(home?94:6))*.035;
+        tx=50+(LV.ballX-50)*.23;ty=home?94:6;
         if(LV.visual?.shot&&LV.visual.side!==side&&LV.visual.playerId===null){
           tx=clamp(LV.ballX,37,63);ty=home?94:6;
         }
       }else if(carrier){tx=LV.ballX;ty=LV.ballY;}
       else if(attack){
-        const forward=role==='ATT'?12:role==='MID'?7:slot.x<30||slot.x>70?5:1;
-        tx=slot.x+(LV.ballX-50)*.18+trait.preferred*wave*(role==='ATT'?8:4);
-        ty=slot.y+(LV.ballY-50)*.16+dir*(forward+wave*4);
+        const forward=role==='ATT'?13:role==='MID'?8:slot.x<30||slot.x>70?5:1;
+        const run=trait.preferred*wave*(role==='ATT'?9:5);
+        tx=slot.x+(LV.ballX-50)*.18+run;
+        ty=slot.y+(LV.ballY-50)*.16+dir*(forward+wave*5);
         if(role==='ATT'&&slot.x!==50)tx+=Math.sign(slot.x-50)*3;
       }else if(pressure.includes(item.id)){
-        const chase=pressure[0]===item.id?.70:.43;
-        tx=slot.x*(1-chase)+LV.ballX*chase;
-        ty=slot.y*(1-chase)+LV.ballY*chase;
+        // First defender challenges. The second covers the inside lane toward goal.
+        const first=pressure[0]===item.id;
+        const contest=LV.visual?.duel && LV.curMin-Math.max(0,LV.visual.minute-1)<=.23;
+        const gap=first?(contest?1:2.4):7;
+        const length=Math.hypot(50-LV.ballX,(home?100:0)-LV.ballY)||1;
+        tx=LV.ballX+(50-LV.ballX)*gap/length;
+        ty=LV.ballY+((home?100:0)-LV.ballY)*gap/length;
+        if(!first)tx+=clamp((slot.x-LV.ballX)*.3,-5,5);
       }else{
-        const nearby=opposition.filter(o=>o.role!=='GK').sort((a,b)=>
-          Math.hypot(a.x-slot.x,a.y-slot.y)-Math.hypot(b.x-slot.x,b.y-slot.y))[0];
-        tx=slot.x+(LV.ballX-50)*.24+(nearby?clamp(nearby.x-slot.x,-8,8)*.45:0);
+        const mark=marks[item.id];
+        tx=slot.x+(LV.ballX-50)*.24;
         ty=slot.y+(LV.ballY-50)*.18-dir*3+wave*1.3;
+        if(mark){
+          tx=tx*.58+clamp(mark.x,slot.x-16,slot.x+16)*.42;
+          ty=ty*.58+clamp(mark.y-dir*3,slot.y-16,slot.y+16)*.42;
+        }
       }
-      tx=clamp(tx,4,96);ty=clamp(ty,4,96);
-      const dx=tx-p.x,dy=ty-p.y,dist=Math.hypot(dx,dy);
-      const pace=(carrier?12:role==='GK'?4:7.2)*trait.pace*
+      if(role!=='GK'&&!carrier){
+        let sx=0,sy=0;
+        for(const mate of snapshot[side]){
+          if(mate.id===item.id)continue;
+          const dx=p.x-mate.x,dy=p.y-mate.y,d=Math.hypot(dx,dy);
+          if(d>0&&d<3.8){const force=(3.8-d)/3.8*3;sx+=dx/d*force;sy+=dy/d*force;}
+        }
+        tx+=sx;ty+=sy;
+      }
+      const pace=(carrier?12:role==='GK'?4:pressure.includes(item.id)?9:7.2)*trait.pace*
         Math.max(.60,1-(item.player.fatigue||0)/220);
-      const step=Math.min(dist,pace*dt);
-      if(dist>.001){p.vx=dx/dist*step/Math.max(dt,.001);p.vy=dy/dist*step/Math.max(dt,.001);
-        p.x+=dx/dist*step;p.y+=dy/dist*step;}
-      else{p.vx=0;p.vy=0;}
+      steerWorldPlayer(p,tx,ty,pace,dt);
     }
   }
 }
