@@ -1,0 +1,13 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const s=fs.readFileSync('src/match-world.js','utf8');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const body=s.slice(s.indexOf('function worldHash('),s.indexOf('function teamMatchProfile('));
+const {profile,run}=new Function('clamp',body+';return {profile:athleteProfile,run:worldRunTarget}') (clamp);
+const a=profile({id:1,name:'A',pos:'ATA',fis:90,vel:70,tec:60,pas:60,fin:90});
+const b=profile({id:2,name:'B',pos:'ATA',fis:60,vel:90,tec:90,pas:85,fin:65});
+assert.equal(a.build,'forte');assert.equal(b.build,'leve');
+assert(b.pace>a.pace&&b.agility>a.agility&&a.strength>b.strength&&a.finishing>b.finishing);
+const line={x:50,y:35},slot={x:50,y:25};
+const x=run(slot,'ATT',a,line,50,50,-1,1,1),y=run(slot,'ATT',b,line,50,50,-1,1,2);
+assert.notDeepEqual(x,y);assert.deepEqual(x,run(slot,'ATT',a,line,50,50,-1,1,1));
+console.log('Individual profiles and runs passed.');
