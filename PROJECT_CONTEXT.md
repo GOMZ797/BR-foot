@@ -46,7 +46,7 @@ Os saves são locais no navegador via `localStorage`, com exportação/importaç
 Séries C/D, regulamentos estaduais completos e suspensão acumulada não estão implementados. Os participantes de 2026 de SP, RJ e RS estão documentados em src/game.js. Libertadores e outros sistemas ainda usam simplificações documentadas no código. A agenda compacta reúne os torneios em 72 datas. A carreira legada adota a agenda na primeira virada com abertura de janeiro ainda disponível.
 
 ## Regra de continuidade
-Ao terminar cada sessão, substituir o estado vigente em `PROJECT_CONTEXT.md`, `docs/HANDOFF.md`, `docs/ROADMAP.md` e `README.md`; manter documentos concisos. Não anexar diários repetitivos. Não registrar tokens, credenciais ou saves pessoais.
+Ao retomar, leia `docs/HANDOFF.md` e use `docs/CONTEXT_INDEX.md` por assunto. Ao terminar cada sessão, substituir o handoff; atualizar contexto, roadmap e README quando mudarem. Manter documentos concisos. Não anexar diários repetitivos. Não registrar tokens, credenciais ou saves pessoais.
 
 ## Mercado da v15
 

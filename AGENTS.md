@@ -1,14 +1,16 @@
 # BR Foot | Diretriz central para todos os chats
 
-## Consulta econômica
-Antes de ler arquivos grandes, consulte [o grafo Graphify](graphify-out/graph.json) e [o relatório](graphify-out/GRAPH_REPORT.md). Busca local: `graphify query "função ou assunto" --graph graphify-out/graph.json --budget 500`. Consulte somente os nós relevantes e confirme na fonte. O [visualizador privado](https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site) permite busca web sem modelo. O índice cobre src/game.js, não os saves. Após alterar o código, instale `graphifyy==0.9.132` em ambiente virtual e execute `python graphify-out/rebuild.py`. Atualize o visualizador quando publicar novo snapshot. Se o índice estiver desatualizado, a fonte prevalece.
+## Consulta econômica e retomada (primeiro passo)
 
-
-Comece pelo [handoff único](docs/HANDOFF.md). Leia o [prompt mestre integral](docs/PROMPT_MESTRE.md) como diretriz de engenharia, segurança, auditoria e design em todo o repositório. Em branches antigas, consulte estes três arquivos na main atual antes de agir. Use PROJECT_CONTEXT.md para regras, docs/ROADMAP.md para prioridades, docs/UX_REFERENCE.md para interface e docs/CALENDARIO.md para agenda. O histórico fica no Git.
+1. Leia somente [docs/HANDOFF.md](docs/HANDOFF.md) e confira main e PRs abertos.
+2. Escolha o assunto em [docs/CONTEXT_INDEX.md](docs/CONTEXT_INDEX.md): partidas, tatica, carreira, calendario, mercado, imersao ou evolucao. No checkout, `node scripts/context-index.cjs partidas` retorna apenas a seção escolhida, sem LLM. No GitHub, leia essa seção e consulte os símbolos com intervalos de linhas, não o arquivo gerado inteiro.
+3. Leia PROJECT_CONTEXT.md e docs/ROADMAP.md apenas quando a tarefa mudar regras ou escopo. Para nova auditoria, arquitetura, economia, dados, publicação ou segurança, leia também o [prompt mestre integral](docs/PROMPT_MESTRE.md). As regras centrais abaixo valem em toda tarefa.
+4. Confirme a fonte antes de editar. Não envie `index.html`, `src/game.js` inteiro, `graphify-out/graph.json` inteiro ou o histórico completo ao modelo por rotina.
+5. O [visualizador privado do grafo](https://br-foot-grafo-consulta.enchantingpatch32.chatgpt.site) é uma opção de navegação. O Graphify histórico está em graphify-out/; confira sua atualidade antes de usar. O índice novo aponta para as fontes modulares vigentes e é gerado sem dependência externa. Para navegação entre módulos e orçamento de contexto, use [docs/KNOWLEDGE_GRAPH.md](docs/KNOWLEDGE_GRAPH.md) sob demanda; não carregue esse mapa por rotina.
 
 ## Continuidade entre chats
 
-A fonte única de estado é docs/HANDOFF.md na main. Leia-a primeiro e confira o SHA e os PRs antes de agir. Ao concluir cada etapa, substitua o handoff no mesmo PR com decisões, testes, pendências, próxima ação e links privados. Reconstrua o grafo após mudanças em src/game.js. Registre separadamente merge e publicação. Nunca presuma acesso a outro chat ou a saves locais.
+A fonte única de estado é docs/HANDOFF.md na main. Leia-a primeiro e confira o SHA e os PRs antes de agir. Ao concluir cada etapa, substitua o handoff no mesmo PR com decisões, testes, pendências, próxima ação e links privados. Após mudanças em fontes, execute `node scripts/context-index.cjs --write` e `node scripts/context-index.cjs --check`; revise as relações do mapa de conhecimento se os contratos mudarem. Atualize os nove nós fixos no espelho Graphify somente quando a sincronização estiver disponível; registre o estado, sem presumir sucesso. Registre separadamente merge e publicação. Nunca presuma acesso a outro chat ou a saves locais.
 
 ## Aplicação ao jogo
 

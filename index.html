@@ -6359,11 +6359,11 @@ function steerWorldPlayer(p,tx,ty,pace,dt){
   tx=clamp(tx,4,96);ty=clamp(ty,4,96);
   const dx=tx-p.x,dy=ty-p.y,dist=Math.hypot(dx,dy);
   if(dist<.015){p.vx=0;p.vy=0;return;}
-  const speed=Math.min(pace,dist/dt);
+  const speed=Math.min(pace,dist/dt,Math.sqrt(52*clamp(pace/10,.75,1.3)*dist));
   const vx=dx/dist*speed,vy=dy/dist*speed;
   const oldX=Number(p.vx)||0,oldY=Number(p.vy)||0;
   const ax=vx-oldX,ay=vy-oldY,change=Math.hypot(ax,ay);
-  const mix=change?Math.min(1,26*dt/change):1;
+  const mix=change?Math.min(1,26*clamp(pace/10,.75,1.3)*dt/change):1;
   let nx=oldX+ax*mix,ny=oldY+ay*mix;
   const magnitude=Math.hypot(nx,ny);
   if(magnitude>pace){nx*=pace/magnitude;ny*=pace/magnitude;}
@@ -6411,16 +6411,21 @@ function updatePlayerMotion(dt){
         ty=slot.y+(LV.ballY-50)*.16+dir*(forward+wave*5);
         if(role==='ATT'&&slot.x!==50)tx+=Math.sign(slot.x-50)*3;
       }else if(pressure.includes(item.id)){
-        const chase=pressure[0]===item.id?.83:.56;
-        tx=slot.x*(1-chase)+LV.ballX*chase;
-        ty=slot.y*(1-chase)+LV.ballY*chase;
+        // First defender challenges. The second covers the inside lane toward goal.
+        const first=pressure[0]===item.id;
+        const contest=LV.visual?.duel && LV.curMin-Math.max(0,LV.visual.minute-1)<=.23;
+        const gap=first?(contest?1:2.4):7;
+        const length=Math.hypot(50-LV.ballX,(home?100:0)-LV.ballY)||1;
+        tx=LV.ballX+(50-LV.ballX)*gap/length;
+        ty=LV.ballY+((home?100:0)-LV.ballY)*gap/length;
+        if(!first)tx+=clamp((slot.x-LV.ballX)*.3,-5,5);
       }else{
         const mark=marks[item.id];
         tx=slot.x+(LV.ballX-50)*.24;
         ty=slot.y+(LV.ballY-50)*.18-dir*3+wave*1.3;
         if(mark){
           tx=tx*.58+clamp(mark.x,slot.x-16,slot.x+16)*.42;
-          ty=ty*.58+clamp(mark.y+dir*3,slot.y-16,slot.y+16)*.42;
+          ty=ty*.58+clamp(mark.y-dir*3,slot.y-16,slot.y+16)*.42;
         }
       }
       if(role!=='GK'&&!carrier){
