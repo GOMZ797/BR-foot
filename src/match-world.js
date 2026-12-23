@@ -198,14 +198,15 @@ function updateCohesion(club,lineup){
 function registerWorldInjury(item,side,minute){
   const club=S.clubs[LV[side]],p=item.player;
   if(p.injured||club.squad.filter(x=>!x.injured).length<=11)return;
-  const days=ri(3,9),slot=S.agenda&&SEASON_SLOTS[S.agenda.index];
-  p.injured=true;
-  p.fitOnDay=slot?slot.day+days:S.day+days*WORLD_DAY;
+  const days=ri(3,9)+(p.loadMemory>1.5?4:0),slot=S.agenda&&SEASON_SLOTS[S.agenda.index];
+  if(slot)physicalSetback(p,slot.day,days);
+  else{p.injured=true;p.fitOnDay=S.day+days*WORLD_DAY;}
   if(club.id===S.clubId)addNews({category:'injury',t:'Boletim médico · '+p.name,
     m:club.name+' informou uma lesão durante a partida aos '+minute+"'. Previsão de "+days+' dias fora.'});
 }
 function simulateMatch(h,a,day){
   const H=S.clubs[h],A=S.clubs[a];
+  if(day!=null){recoverClubForMatch(H,day);recoverClubForMatch(A,day);}
   const hl=pickLineup(H,H.formation||'4-3-3'),al=pickLineup(A,A.formation||'4-3-3');
   updateCohesion(H,hl);updateCohesion(A,al);
   const result=priorSimulateMatch(h,a,day);
