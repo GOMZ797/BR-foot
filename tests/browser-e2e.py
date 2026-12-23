@@ -396,6 +396,31 @@ ev("go('roster');void 0")
 ck('roster_energy_meters',ev("document.querySelectorAll('.roster-athlete .energy-meter').length>0") is True)
 ev("go('hub');void 0")
 
+# Contrast regression with the actual cascading styles and mobile viewport.
+for width,height in [(414,896),(896,414)]:
+ cmd('Emulation.setDeviceMetricsOverride',{'width':width,'height':height,'deviceScaleFactor':2,'mobile':True})
+ failures=ev("""(()=>{
+ const app=document.getElementById('app'),box=document.createElement('div'),errors=[];
+ const lum=c=>c.match(/[0-9.]+/g).slice(0,3).reduce((sum,n,i)=>{
+   const v=n/255;return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4);
+ },0);
+ box.className='screen-live';app.append(box);
+ for(const [group,state] of [['tabs','on'],['section-nav','selected'],['workspace-nav','current'],['nav live-dock','on'],['live-ctrl','on'],['world-desk','on'],['formation-grid','on'],['xi-list',''],['club-picker','active']]){
+  box.innerHTML='<div class="'+group+'"><button>Normal</button><button>Ativo<small style="opacity:.75">Detalhe</small></button></div>';
+  const [off,on]=box.querySelectorAll('button');
+  if(group==='club-picker'){off.className=on.className='choice-card';on.lastChild.className='meta'}
+  if(state)on.classList.add(state);else on.setAttribute('aria-pressed','true');
+  if(getComputedStyle(off).backgroundColor===getComputedStyle(on).backgroundColor)errors.push(group+' selection');
+  for(const el of [off,on,on.lastChild]){
+   const style=getComputedStyle(el),button=getComputedStyle(el.closest('button'));
+   const a=lum(style.color),b=lum(button.backgroundColor);
+   if((Math.max(a,b)+.05)/(Math.min(a,b)+.05)<4.5||style.opacity!=='1'||parseFloat(button.height)<44)errors.push(group+' '+el.tagName);
+  }
+ }
+ box.remove();return errors;
+})()""")
+ ck('contrast_'+str(width),not failures,failures)
+
 # runtime errors
 exc=[e for e in events if e['method']=='Runtime.exceptionThrown']
 console_errors=[e for e in events if e['method']=='Runtime.consoleAPICalled' and e.get('params',{}).get('type')=='error']

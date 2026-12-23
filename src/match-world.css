@@ -8,24 +8,35 @@
  linear-gradient(150deg,color-mix(in srgb,var(--world-a) 20%,#162b40),#20364a 65%,#183248)!important;
  color:var(--world-text);
 }
-#app .tabs button.on,#app .section-nav button.selected,#app .section-nav button.on,
-#app .workspace-nav button.active,#app .workspace-nav button.selected,#app .workspace-nav button.current,#app .nav button.on,
-#app button[aria-pressed="true"],#app .live-ctrl button.on,
-#app .world-desk button.on{
- color:#101f31!important;background:#9af2df!important;border-color:#9af2df!important;
- box-shadow:inset 0 -3px 0 #4bb5ad!important;text-shadow:none!important;
+/* 04A: Keep labels and surfaces paired across competition themes. */
+#app :is(.tabs,.section-nav,.workspace-nav,.nav,.live-ctrl,.world-desk,.formation-grid,.xi-list) button,
+#app button.choice-card,.xi-list button[data-choice]{
+ color:#f1f7ff!important;background:#203e55!important;border-color:#809eb4!important;
+ min-height:44px;text-shadow:none!important;
 }
-#app button:focus-visible,#app select:focus-visible,#app input:focus-visible,#app summary:focus-visible{
- outline:3px solid #ffe28a!important;outline-offset:3px!important;
+#app :is(.tabs,.section-nav,.workspace-nav,.nav,.live-ctrl,.world-desk,.formation-grid,.xi-list) button:is(.on,.active,.selected,.current,[aria-current="page"],[aria-pressed="true"]),
+#app button:is(.choice-card.active,[aria-pressed="true"]),.xi-list button[data-choice][aria-pressed="true"]{
+ color:#081e2c!important;background:#94f3de!important;border-color:#94f3de!important;
+ box-shadow:inset 0 -4px #14665d!important;text-shadow:none!important;
 }
-#app button:not(:disabled):hover{filter:brightness(1.12)}
-#app .tabs button:not(.on),#app .section-nav button:not(.selected):not(.on){
- color:#e1edf8!important;background:#29465c!important;
+#app :is(.tabs,.section-nav,.workspace-nav,.nav,.live-ctrl,.world-desk,.formation-grid) button :is(small,.ic),
+#app button.choice-card :is(.name,.meta,.strength,.strength b,.strength small),#app button[aria-pressed="true"] :is(small,strong,b){
+ color:inherit!important;opacity:1!important;text-shadow:none!important;
 }
+#app .tabs button small{font-size:12px!important;line-height:1.3;white-space:normal}
+#app :is(button,summary,select,input,textarea,a[href],[tabindex]):focus-visible,
+.xi-list button:focus-visible{
+ outline:3px solid #ffe28a!important;outline-offset:2px!important;
+ box-shadow:0 0 0 2px #071725,inset 0 0 0 2px #071725!important;
+}
+#app button:not(:disabled):active{outline:2px solid #fff;outline-offset:-3px}
+#app select,#app select option{color:#f5faff!important;background:#112739!important;color-scheme:dark}
+#app select option:checked{color:#081e2c!important;background:#94f3de!important}
+#app :is(input,textarea)::placeholder{color:#c6d6e5;opacity:1}
 #app .screen-content h1,#app .screen-content h2,#app .screen-content h3{color:#f4f8ff}
 #app .world-desk{display:flex;gap:7px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #516b80}
 #app .world-desk button{
- min-height:42px;padding:8px 12px;border:1px solid #648397;border-radius:6px;
+ min-height:44px;padding:8px 12px;border:1px solid #648397;border-radius:6px;
  color:#e4f1fa;background:#29465c;font-size:14px;font-weight:650;
 }
 #app .world-story{align-items:flex-start;padding:18px 0;gap:16px}
@@ -42,7 +53,7 @@
 }
 #app[data-competition="cup"] .live-competition,#app[data-competition="lib"] .live-competition,
 #app[data-competition="regional"] .live-competition{
- background:linear-gradient(110deg,var(--world-a),var(--world-b))!important;color:#102236!important;
+ background:linear-gradient(110deg,#101e32ee,#101e32cc),var(--world-a)!important;color:#fff!important;
 }
 #app .live-competition{border-left:4px solid var(--world-b);padding:9px 12px;font-weight:800}
 #app .screen-live #field{box-shadow:0 6px 24px #0d253855;border-radius:6px}
