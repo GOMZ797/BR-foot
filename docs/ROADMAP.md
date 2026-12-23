@@ -1,5 +1,7 @@
 # BR Foot — roadmap aprovado, v14 a v20
 
+A sequência atual de evolução segue [as 11 diretrizes](DIRETRIZES.md). Consulte o HANDOFF para o passo ativo. As versões anteriores são referência histórica.
+
 O jogo deve permitir avançar rapidamente na carreira e oferecer gestão detalhada a quem quiser. Consulte [a passagem de bastão](HANDOFF.md) para saber qual branch retomar. Consulte o handoff para a versão publicada.
 
 ## v14 — Gestão do elenco e calendário · integrada à main pelo PR #20

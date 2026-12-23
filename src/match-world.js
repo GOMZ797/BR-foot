@@ -187,6 +187,42 @@ function pickScorerSide(side){
   for(const v of weighted){n-=v.w;if(n<=0)return v.x;}
   return weighted[0]?.x||lineup[0]||null;
 }
+// At 4x a capped 100ms frame advances 0.12 minutes. Leave room for the last frame.
+const WORLD_SHOT_END=.875;
+// Replay the result picked by matchMinute without consuming simulation randomness.
+function planBreakaway(side,start,runner,shot){
+  const home=side==='h',other=home?'a':'h',depth=d=>home?d:100-d;
+  const keeper=LV[other+'Lineup']?.find(x=>x.slot.r==='GK');
+  if(!keeper)return null;
+  const k=LV.positions?.[other]?.[keeper.id]||keeper.slot;
+  const lane=clamp(runner.x,40,60),sign=shot.x<50?-1:1;
+  const receive={...runner,x:lane,y:depth(25)};
+  const hit={...runner,x:50+(lane-50)*.55,y:depth(13)};
+  const close={x:50+(hit.x-50)*.6,y:depth(8)};
+  const save=shot.type==='shot_save',miss=shot.type==='shot_miss';
+  const reach={x:close.x+sign*2,y:depth(7)};
+  const end=save?{...reach}:{x:50+sign*(miss?12:4),y:depth(0)};
+  return {path:[start,receive,hit,end,end],runner,other,keeperId:keeper.id,
+    origin:{x:k.x,y:k.y},close,reach};
+}
+function advanceBreakaway(v,phase){
+  const b=v.breakaway,[start,receive,hit,end]=v.path;
+  const blend=(a,z,t)=>{
+    t=clamp(t,0,1);
+    return {x:a.x+(z.x-a.x)*t,y:a.y+(z.y-a.y)*t};
+  };
+  const pass=phase<.46,dribble=phase<.70,flight=(phase-.70)/(WORLD_SHOT_END-.70);
+  const runner=pass?blend(b.runner,receive,phase/.46):blend(receive,hit,(phase-.46)/.24);
+  const keeper=dribble?blend(b.origin,b.close,phase/.70):blend(b.close,b.reach,flight);
+  const ball=pass?blend(start,receive,phase/.46):dribble?runner:blend(hit,end,flight);
+  LV.ballX=ball.x;LV.ballY=ball.y;
+  v.actors={runner,keeper};
+  v.playerId=!pass&&dribble?receive.id:null;
+  v.action=phase>=WORLD_SHOT_END?({shot_goal:'Gol',shot_save:'Defesa do goleiro',shot_miss:'Bola fora'})[v.shot]:
+    pass?'Passe em profundidade':dribble?'Cara a cara':'Finalização';
+  v.label=S.clubs[LV[v.side]].abbr+' · '+receive.name+' · '+v.action;
+  if(phase>=WORLD_SHOT_END&&LV.stageEvents?.length)flushLiveEvents();
+}
 function buildVisualPlay(minute,events){
   if(!LV)return;
   const shot=events.find(e=>e.type?.startsWith('shot_'));
@@ -198,6 +234,14 @@ function buildVisualPlay(minute,events){
     return {x:clamp(p.x,5,95),y:clamp(p.y,5,95),id:x.id,name:x.player.name};};
   const start={x:LV.ballX,y:LV.ballY,id:null};
   const target=point(final);
+  if(shot&&LV.playState?.chanceType==='one_on_one'&&shot.playerId===final.id){
+    const breakaway=planBreakaway(side,start,target,shot);
+    if(breakaway){
+      LV.visual={side,minute,breakaway,path:breakaway.path,playerId:null,shot:shot.type,
+        phase:LV.lastPhase||'transition',action:'',label:''};
+      return;
+    }
+  }
   if(shot){target.y=side==='h'?clamp(target.y,12,34):clamp(target.y,66,88);}
   else target.y=clamp(LV.targetY,7,93);
   const candidates=lineup.filter(x=>x.id!==final.id&&x.slot.r!=='GK');
@@ -214,7 +258,8 @@ function buildVisualPlay(minute,events){
 function advanceVisualPlay(){
   if(!LV?.visual)return;
   const v=LV.visual,phase=clamp(LV.curMin-Math.max(0,v.minute-1),0,1);
-  const times=[0,.23,.48,.73,1];let seg=0;
+  if(v.breakaway){advanceBreakaway(v,phase);return;}
+  const times=[0,.23,.48,.73,v.shot ? WORLD_SHOT_END : 1];let seg=0;
   while(seg<3&&phase>times[seg+1])seg++;
   const a=v.path[seg],b=v.path[seg+1];
   const raw=clamp((phase-times[seg])/(times[seg+1]-times[seg]),0,1);
@@ -226,7 +271,7 @@ function advanceVisualPlay(){
     seg===0&&v.duel==='won'?'Prote\u00e7\u00e3o da bola':seg===0?'Recupera\u00e7\u00e3o e apoio':
     seg===1?'Passe entre linhas':v.phase==='transition'?'Contra-ataque':'Entrada no ataque';
   v.label=S.clubs[LV[v.side]].abbr+' · '+(carrier.name||'Bola em disputa')+' · '+v.action;
-  if(phase>=.82&&LV.stageEvents?.length)flushLiveEvents();
+  if(phase>=(v.shot ? WORLD_SHOT_END : .82)&&LV.stageEvents?.length)flushLiveEvents();
 }
 // Assign distinct opponents to defenders, prioritising threats near their own goal.
 function assignWorldMarks(defenders,opponents,home,pressers){
@@ -290,6 +335,15 @@ function updatePlayerMotion(dt){
     const marks=attack?{}:assignWorldMarks(snapshot[side],opposition,home,pressure);
     for(const item of LV[side+'Lineup']||[]){
       const slot=item.slot,role=slot.r,p=LV.positions[side][item.id];
+      const v=LV.visual,b=v?.breakaway;
+      if(b&&v.actors){
+        const pose=side===v.side&&item.id===b.runner.id?v.actors.runner:
+          side===b.other&&item.id===b.keeperId?v.actors.keeper:null;
+        if(pose){
+          p.x=pose.x;p.y=pose.y;p.vx=0;p.vy=0;
+          continue;
+        }
+      }
       const trait=athleteProfile(item.player),clock=LV.motionClock;
       const wave=Math.sin(clock*(.65+trait.run*.6)+item.id*1.7);
       const carrier=LV.visual?.side===side&&LV.visual.playerId===item.id;

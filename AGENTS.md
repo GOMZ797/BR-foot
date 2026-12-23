@@ -2,7 +2,7 @@
 
 ## Consulta econômica e retomada (primeiro passo)
 
-1. Leia somente [docs/HANDOFF.md](docs/HANDOFF.md) e confira main e PRs abertos.
+1. Leia [docs/HANDOFF.md](docs/HANDOFF.md) e o passo ativo de [docs/DIRETRIZES.md](docs/DIRETRIZES.md) a cada retomada e confira main e PRs abertos.
 2. Escolha o assunto em [docs/CONTEXT_INDEX.md](docs/CONTEXT_INDEX.md): partidas, tatica, carreira, calendario, mercado, imersao ou evolucao. No checkout, `node scripts/context-index.cjs partidas` retorna apenas a seção escolhida, sem LLM. No GitHub, leia essa seção e consulte os símbolos com intervalos de linhas, não o arquivo gerado inteiro.
 3. Leia PROJECT_CONTEXT.md e docs/ROADMAP.md apenas quando a tarefa mudar regras ou escopo. Para nova auditoria, arquitetura, economia, dados, publicação ou segurança, leia também o [prompt mestre integral](docs/PROMPT_MESTRE.md). As regras centrais abaixo valem em toda tarefa.
 4. Confirme a fonte antes de editar. Não envie `index.html`, `src/game.js` inteiro, `graphify-out/graph.json` inteiro ou o histórico completo ao modelo por rotina.

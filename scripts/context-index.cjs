@@ -4,7 +4,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const sources = ['src/match-world.js','src/experience.js','src/game.js'];
 const topics = {
-  partidas: ['matchMinute','simulateMinute','buildVisualPlay','advanceVisualPlay','updatePlayerMotion','assignWorldMarks','steerWorldPlayer','resolveShot','drawField','liveLoop'],
+  partidas: ['matchMinute','simulateMinute','buildVisualPlay','advanceVisualPlay','planBreakaway','advanceBreakaway','updatePlayerMotion','assignWorldMarks','steerWorldPlayer','resolveShot','drawField','liveLoop'],
   tatica: ['aiReact','renderLiveTactics','setLiveFormation','pickLineup','applySuggestedLineup','openSquadSwap','scrSquad'],
   carreira: ['newGame','beginCareer','save','doLoad','deleteCareer','importSaveFile','newSeason'],
   calendario: ['advanceAgenda','advanceCopaBrasil','advanceLibKnockout','scrRegionais','scrTable','finishLive'],
@@ -13,7 +13,7 @@ const topics = {
   evolucao: ['updateCohesion','lineupContinuity','registerWorldInjury','checkOverload','recordClubMatchParticipation','newSeason']
 };
 const related = {
-  partidas:'tests/matchday-balance.js, tests/matchday-visual.js, tests/world.cjs, tests/world-motion.cjs',
+  partidas:'tests/matchday-balance.js, tests/matchday-visual.js, tests/breakaway.cjs, tests/world.cjs, tests/world-motion.cjs',
   tatica:'tests/tactical-balance.js, tests/rotation.js, tests/matchday-depth.js',
   carreira:'tests/career-slots.js, tests/migrations.js, tests/career-flow.js',
   calendario:'tests/calendar.js, tests/copa-brasil.js, tests/regionais-base.js',
