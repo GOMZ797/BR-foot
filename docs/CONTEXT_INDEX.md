@@ -6,77 +6,77 @@ Em alterações de fonte, regenere com node scripts/context-index.cjs --write e 
 
 ## partidas
 - matchMinute — src/match-world.js:134
-- simulateMinute — src/game.js:1539
-- buildVisualPlay — src/match-world.js:352
-- advanceVisualPlay — src/match-world.js:421
-- planBreakaway — src/match-world.js:319
-- advanceBreakaway — src/match-world.js:334
-- worldBody — src/match-world.js:518
-- updatePlayerMotion — src/match-world.js:532
+- simulateMinute — src/game.js:1557
+- buildVisualPlay — src/match-world.js:396
+- advanceVisualPlay — src/match-world.js:465
+- planBreakaway — src/match-world.js:363
+- advanceBreakaway — src/match-world.js:378
+- worldBody — src/match-world.js:562
+- updatePlayerMotion — src/match-world.js:576
 - worldRunTarget — src/match-world.js:103
 - worldMovementIntent — src/match-world.js:91
-- worldReceiverWeight — src/match-world.js:274
+- worldReceiverWeight — src/match-world.js:318
 - athleteProfile — src/match-world.js:77
-- worldSectorShape — src/match-world.js:500
-- assignWorldMarks — src/match-world.js:458
-- steerWorldPlayer — src/match-world.js:480
+- worldSectorShape — src/match-world.js:544
+- assignWorldMarks — src/match-world.js:502
+- steerWorldPlayer — src/match-world.js:524
 - resolveShot — src/match-world.js:176
-- worldTouch — src/match-world.js:684
-- drawField — src/match-world.js:703
-- liveLoop — src/game.js:2056
+- worldTouch — src/match-world.js:728
+- drawField — src/match-world.js:747
+- liveLoop — src/game.js:2075
 Verificar: tests/matchday-balance.js, tests/matchday-visual.js, tests/breakaway.cjs, tests/chance-creation.cjs, tests/shot-alignment.cjs, tests/world.cjs, tests/world-motion.cjs
 
 ## tatica
-- aiReact — src/game.js:1588
-- renderLiveTactics — src/game.js:1801
-- setLiveFormation — src/game.js:1893
-- pickLineup — src/game.js:1355
-- applySuggestedLineup — src/game.js:1381
-- openSquadSwap — src/game.js:4020
-- scrSquad — src/game.js:4083
+- aiReact — src/game.js:1607
+- renderLiveTactics — src/game.js:1820
+- setLiveFormation — src/game.js:1912
+- pickLineup — src/game.js:1371
+- applySuggestedLineup — src/game.js:1397
+- openSquadSwap — src/game.js:4039
+- scrSquad — src/game.js:4102
 Verificar: tests/tactical-balance.js, tests/rotation.js, tests/matchday-depth.js
 
 ## carreira
 - newGame — src/game.js:421
-- beginCareer — src/game.js:3870
+- beginCareer — src/game.js:3889
 - save — src/game.js:547
-- doLoad — src/game.js:4686
+- doLoad — src/game.js:4706
 - deleteCareer — src/game.js:402
-- importSaveFile — src/game.js:4666
-- newSeason — src/match-world.js:232
+- importSaveFile — src/game.js:4686
+- newSeason — src/match-world.js:276
 Verificar: tests/career-slots.js, tests/migrations.js, tests/career-flow.js
 
 ## calendario
-- advanceAgenda — src/game.js:3251
-- advanceCopaBrasil — src/game.js:2592
-- advanceLibKnockout — src/game.js:2971
-- scrRegionais — src/game.js:2903
+- advanceAgenda — src/game.js:3270
+- advanceCopaBrasil — src/game.js:2611
+- advanceLibKnockout — src/game.js:2990
+- scrRegionais — src/game.js:2922
 - scrTable — src/experience.js:34
-- finishLive — src/match-world.js:224
+- finishLive — src/match-world.js:268
 Verificar: tests/calendar.js, tests/copa-brasil.js, tests/regionais-base.js
 
 ## mercado
 - financeProjection — src/game.js:741
 - borrowPlayer — src/game.js:665
-- aiMarketCandidates — src/game.js:2250
-- acceptOffer — src/game.js:2450
+- aiMarketCandidates — src/game.js:2269
+- acceptOffer — src/game.js:2469
 - scrFinance — src/experience.js:104
 Verificar: tests/finance.js, tests/player-loans.js, tests/competing-offers.js
 
 ## imersao
-- matchKit — src/match-world.js:641
-- worldKitLegend — src/match-world.js:677
-- addNews — src/match-world.js:853
-- scrNews — src/match-world.js:933
-- render — src/match-world.js:949
-- editorialArt — src/match-world.js:877
+- matchKit — src/match-world.js:685
+- worldKitLegend — src/match-world.js:721
+- addNews — src/match-world.js:897
+- scrNews — src/match-world.js:977
+- render — src/match-world.js:993
+- editorialArt — src/match-world.js:921
 Verificar: src/match-world.css, src/experience.css, tests/experience.cjs, tests/world.cjs
 
 ## evolucao
-- updateCohesion — src/match-world.js:190
-- lineupContinuity — src/match-world.js:185
-- registerWorldInjury — src/match-world.js:198
-- checkOverload — src/game.js:1337
+- updateCohesion — src/match-world.js:229
+- lineupContinuity — src/match-world.js:224
+- registerWorldInjury — src/match-world.js:245
+- checkOverload — src/game.js:1353
 - recordClubMatchParticipation — src/game.js:1086
-- newSeason — src/match-world.js:232
+- newSeason — src/match-world.js:276
 Verificar: tests/rotation.js, tests/ten-year.js, tests/world.cjs

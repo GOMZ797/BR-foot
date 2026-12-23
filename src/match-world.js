@@ -182,17 +182,64 @@ function resolveShot(side,attacker,minute,event,slot){
   const detail=labels[event.chanceType];
   if(detail)entry.t=entry.t.replace(/\.$/,'')+' · '+detail+'.';
 }
+// Store only sector partnerships and tactics used in recent matches.
+function partnershipKeys(lineup){
+  const keys=[];
+  for(let i=0;i<lineup.length;i++)for(let j=i+1;j<lineup.length;j++){
+    const a=lineup[i],b=lineup[j],x=a.slot,y=b.slot;
+    if(x.r==='GK'||y.r==='GK')continue;
+    const flank=(x.x<35&&y.x<35)||(x.x>65&&y.x>65);
+    const group=flank?'wide':x.r===y.r?x.r:
+      (x.r==='MID'||y.r==='MID')&&Math.abs(x.x-y.x)<=20?
+        (x.r==='ATT'||y.r==='ATT'?'ATT':'MID'):null;
+    if(group)keys.push(group+':'+Math.min(a.id,b.id)+':'+Math.max(a.id,b.id));
+  }
+  return keys;
+}
+function tacticalKey(formation,style){return 'plan:'+formation+':'+style;}
+function chemistryReport(club,lineup,formation=club.formation,style=clubStyle(club)){
+  const book=club.partnerships||{},sum={DEF:0,wide:0,MID:0,ATT:0},n={};
+  const value=k=>clamp((Number(book[k])||0)/540,0,1);
+  for(const key of partnershipKeys(lineup)){
+    const sector=key.split(':')[0];sum[sector]+=value(key);n[sector]=(n[sector]||0)+1;
+  }
+  for(const k of Object.keys(sum))sum[k]=n[k]?sum[k]/n[k]:null;
+  const plan=value(tacticalKey(formation,style));
+  const rating=(k)=>sum[k]??.5;
+  const factor=k=>1+.04*(.5*rating(k)+.2*rating('wide')+.15*rating('MID')+.15*plan-.5);
+  return {...sum,plan,atk:factor('ATT'),def:factor('DEF')};
+}
+function recordPartnerships(tally,lineup,formation,style,minutes){
+  if(minutes<=0)return;
+  for(const key of [...partnershipKeys(lineup),tacticalKey(formation,style)])
+    tally[key]=(tally[key]||0)+minutes;
+}
+function chemistryLine(club,lineup){
+  const c=chemistryReport(club,lineup);
+  const pct=v=>v==null?'—':Math.round(v*100)+'%';
+  return '<details class="central-block"><summary>Entrosamento · '+esc(club.formation)+' · '+pct(c.plan)+' de adaptação</summary>'+
+    '<p class="hint">Zaga '+pct(c.DEF)+' · Corredores '+pct(c.wide)+' · Meio '+pct(c.MID)+' · Ataque '+pct(c.ATT)+'</p>'+
+    '<p class="hint">O esquema e o estilo de jogo ganham familiaridade com os minutos em campo. Cada dupla acumula experiência no seu setor. O traço indica que não há dupla nesse setor.</p></details>';
+}
 function lineupContinuity(club,lineup){
   const retained=Array.isArray(club.previousStarters)?
     lineup.filter(x=>club.previousStarters.includes(x.id)).length/Math.max(1,lineup.length):.5;
   return clamp(.55*retained+.45*((Number(club.cohesion)||50)/100),0,1);
 }
-function updateCohesion(club,lineup){
+function updateCohesion(club,lineup,tally={}){
   if(!club||!lineup?.length)return;
   const old=Number.isFinite(club.cohesion)?club.cohesion:50;
   const retained=Array.isArray(club.previousStarters)?
     lineup.filter(x=>club.previousStarters.includes(x.id)).length/lineup.length:.5;
   club.cohesion=clamp(old+1.8*retained-1.2,20,95);
+  const next={};
+  for(const [key,v] of Object.entries(club.partnerships||{})){
+    const prior=clamp(Number(v)||0,0,540);
+    if(prior>18&&!tally[key])next[key]=prior-18;
+  }
+  for(const [key,v] of Object.entries(tally))
+    next[key]=Math.min(540,(Number(club.partnerships?.[key])||0)+v);
+  club.partnerships=next;
   club.cohesionGames=(Number(club.cohesionGames)||0)+1;
 }
 function registerWorldInjury(item,side,minute){
@@ -206,9 +253,6 @@ function registerWorldInjury(item,side,minute){
 }
 function simulateMatch(h,a,day){
   const H=S.clubs[h],A=S.clubs[a];
-  if(day!=null){recoverClubForMatch(H,day);recoverClubForMatch(A,day);}
-  const hl=pickLineup(H,H.formation||'4-3-3'),al=pickLineup(A,A.formation||'4-3-3');
-  updateCohesion(H,hl);updateCohesion(A,al);
   const result=priorSimulateMatch(h,a,day);
   if(h===S.clubId||a===S.clubId){
     const slot=S.agenda&&SEASON_SLOTS[S.agenda.index],previous=WORLD_NEWS_CONTEXT;
@@ -224,7 +268,7 @@ function simulateMatch(h,a,day){
 function finishLive(){
   if(!LV||LV.finished)return;
   const live=LV;
-  for(const side of ['h','a'])updateCohesion(S.clubs[live[side]],live[side+'Lineup']);
+  for(const side of ['h','a'])updateCohesion(S.clubs[live[side]],live[side+'Starters']?.map(id=>({id}))||live[side+'Lineup'],live[side+'Shared']);
   WORLD_NEWS_CONTEXT={kind:'match',h:live.h,a:live.a,gh:live.gh,ga:live.ga,
     competition:live.competitionName,events:live.log||[],shots:{h:live.hShots,a:live.aShots},season:S.season};
   try{return priorFinishLive();}finally{WORLD_NEWS_CONTEXT=null;}
