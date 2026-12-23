@@ -1,5 +1,7 @@
 # BR Foot | Contexto vigente
 
+A sequência atual de evolução segue [as 11 diretrizes](docs/DIRETRIZES.md). Consulte o HANDOFF para o passo ativo. As versões anteriores são referência histórica.
+
 Atualizado em 22/12/2026. Este arquivo substitui a fotografia anterior do projeto. O histórico completo permanece nos commits e PRs do GitHub.
 
 ## Produto

@@ -1,13 +1,10 @@
-# BR Foot — retomada
+# BR Foot | Estado de retomada
 
-## Estado
-- [Repositório](https://github.com/GOMZ797/BR-foot). #51 integrado na main em a7315e1210150a5a67542f37f1b8b461aee94b0f (Quality Gate 51351011783 aprovado para b2ee178). Mapa em [KNOWLEDGE_GRAPH.md](KNOWLEDGE_GRAPH.md), rota partidas. Graphify externo sem sincronização por limite da conta.
-- [PR #52](https://github.com/GOMZ797/BR-foot/pull/52) parte de 3a165d1 e incorpora essa main. Conferir estado e Actions na ponta do PR antes de integrar. Reverter o merge do #52 para desfazer o lote. Sem mudança no formato de saves v15.
-- [Site privado](https://br-foot-xr.enchantingpatch32.chatgpt.site/) — última publicação registrada 1104fbada365846fc72816464c5986b883f42d48. Este lote não foi publicado.
+**Etapa 01 · 1A — conclusão do lance.** [Plano aprovado e critérios](DIRETRIZES.md) · [grafo](KNOWLEDGE_GRAPH.md) · [partidas](CONTEXT_INDEX.md#partidas). Graphify externo sem sincronização. Voltar sempre ao passo ativo.
 
-## Partidas
-- src/match-world.js compartilha matchMinute entre rápido e ao vivo. A partir de 55 de progressão, criação contra cobertura altera retenção salvo após chute. O duelo é coletivo. A animação não sorteia outro resultado.
-- Aceleração por ritmo, frenagem, marcações exclusivas pelo lado do gol, pressão curta na disputa e segundo defensor cobrindo por dentro. Limite de passo 100 ms. A posição visual ainda não determina o contato.
-- Editar a fonte modular, rodar npm run sync:html e node scripts/context-index.cjs --check. Índice inclui marcação, condução e tests/world-motion.cjs.
-- Nesta revisão em V8 com arquivos em memória, índice --write/--check e teste de movimento (300 quadros, aceleração, marcação e duelos) passaram. Clone bloqueado pela rede. npm test e navegador locais, iPhone físico e publicação NÃO EXECUTADOS. Conferir Quality Gate completo no SHA final, inclusive stress e navegadores.
-- Próxima ação após CI verde — observar inversões de posse em campo nos dois sentidos e validar se a cobertura mantém distância do primeiro marcador. Publicação exige autorização separada.
+- Base [#52](https://github.com/GOMZ797/BR-foot/pull/52) integrada em cc9e0c1f72c1256855603f755cc7a247d18b3cc9, CI 51356030301 verde em 58473e3. Marcação individual e cobertura. Duelo de retenção ainda coletivo.
+- Lote feature/etapa-1-finalizacao. Conferir SHA, integração e [Actions](https://github.com/GOMZ797/BR-foot/actions) antes de continuar. Reverter o merge deste lote para desfazer. Saves v15 inalterados.
+- Em src/match-world.js, cara a cara com passe, recepção, condução, saída do goleiro e chute conforme resultado de matchMinute. Resultado visual aos 87,5% do lance, com bola no destino. Sem novo sorteio ou ajuste de frequência. Trajetória dirigida pelo relógio, sem colisão física. Não inferir que todos os travamentos foram eliminados.
+- Testes V8 em memória no lote: tests/breakaway.cjs (seis desfechos, tempo, RNG), tests/matchday-visual.js e índice --write/--check passaram. npm test e navegador locais, aparelho físico e publicação NÃO EXECUTADOS. Validar CI completa na ponta.
+- Próxima ação: revisar 1A visualmente em velocidade normal e acelerada, incluindo intervalo e retomada. Só então 1B, medindo criação antes de alterar probabilidades. Não avançar para inteligência individual.
+- [Site privado](https://br-foot-xr.enchantingpatch32.chatgpt.site/) com última publicação registrada 1104fbada365846fc72816464c5986b883f42d48. #52 entregue em HTML separado por falha de conexão. Publicação exige autorização específica.
