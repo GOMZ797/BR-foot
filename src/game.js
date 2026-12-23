@@ -5272,18 +5272,21 @@ function steerWorldPlayer(p,tx,ty,pace,dt){
   p.vx=nx;p.vy=ny;
 }
 // Shared line targets keep the team compact while leaving individual movement to steering.
-function worldSectorShape(side,ballX,ballY,attack){
+function worldSectorShape(side,ballX,ballY,attack,style='balanced',mentality=0){
   const home=side==='h',dir=home?-1:1;
   const depth=home?100-ballY:ballY;
   const shift=clamp((depth-50)*.24,-12,12);
-  const width=attack?1.12:.82;
+  const risk=clamp(Number(mentality)||0,-1,1);
+  const width=(attack?1.12:.82)*(style==='control'&&attack ? .94:style==='direct'&&attack?1.07:1);
+  const posture=dir*risk*(attack?5:3);
+
   return (slot,role)=>{
     if(role==='GK')return {x:50+(ballX-50)*.23,y:home?94:6};
     const line=role==='DEF'?0:role==='MID'?1:2;
     const base=slot.y+dir*shift;
     const support=attack?line*2:-line*1.5;
     return {x:clamp(50+(slot.x-50)*width+(ballX-50)*.20,5,95),
-      y:clamp(base+dir*support,7,93)};
+      y:clamp(base+dir*support+posture,7,93)};
   };
 }
 function updatePlayerMotion(dt){
@@ -5302,7 +5305,7 @@ function updatePlayerMotion(dt){
   }
   for(const side of ['h','a']){
     const home=side==='h',dir=home?-1:1,attack=side===attackingSide;
-    const shape=worldSectorShape(side,LV.ballX,LV.ballY,attack);
+    const shape=worldSectorShape(side,LV.ballX,LV.ballY,attack,LV[side+'Style'],LV[side+'Mentality']);
     const opposition=snapshot[home?'a':'h'];
     const pressure=attack?[]:snapshot[side].filter(p=>p.role!=='GK').sort((a,b)=>
       Math.hypot(a.x-LV.ballX,a.y-LV.ballY)-Math.hypot(b.x-LV.ballX,b.y-LV.ballY)).slice(0,2).map(p=>p.id);

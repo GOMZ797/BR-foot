@@ -16,3 +16,13 @@ for(const ball of [10,30,50,70,90])for(const x of [10,50,90])for(const attack of
 const s={x:25,y:75};
 assert(shape('h',50,50,true)(s,'DEF').x<shape('h',50,50,false)(s,'DEF').x,'attack wider');
 console.log('Sector shape: 60 mirrored configurations passed.');
+
+for(const side of ['h','a']){
+ const slot={x:25,y:side==='h'?75:25};
+ const low=shape(side,50,50,true,'balanced',-1)(slot,'DEF');
+ const high=shape(side,50,50,true,'balanced',1)(slot,'DEF');
+ assert((high.y-low.y)*(side==='h'?-1:1)>0,'mentality advances line');
+ const direct=shape(side,50,50,true,'direct',0)(slot,'DEF');
+ const control=shape(side,50,50,true,'control',0)(slot,'DEF');
+ assert(Math.abs(direct.x-50)>Math.abs(control.x-50),'style changes width');
+}

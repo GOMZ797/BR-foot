@@ -11,12 +11,12 @@ Em alterações de fonte, regenere com node scripts/context-index.cjs --write e 
 - advanceVisualPlay — src/match-world.js:302
 - planBreakaway — src/match-world.js:200
 - advanceBreakaway — src/match-world.js:215
-- updatePlayerMotion — src/match-world.js:393
+- updatePlayerMotion — src/match-world.js:396
 - worldSectorShape — src/match-world.js:379
 - assignWorldMarks — src/match-world.js:339
 - steerWorldPlayer — src/match-world.js:359
 - resolveShot — src/match-world.js:90
-- drawField — src/match-world.js:498
+- drawField — src/match-world.js:501
 - liveLoop — src/game.js:2026
 Verificar: tests/matchday-balance.js, tests/matchday-visual.js, tests/breakaway.cjs, tests/chance-creation.cjs, tests/shot-alignment.cjs, tests/world.cjs, tests/world-motion.cjs
 
@@ -58,12 +58,12 @@ Verificar: tests/calendar.js, tests/copa-brasil.js, tests/regionais-base.js
 Verificar: tests/finance.js, tests/player-loans.js, tests/competing-offers.js
 
 ## imersao
-- matchKit — src/match-world.js:480
-- worldKitLegend — src/match-world.js:490
-- addNews — src/match-world.js:605
-- scrNews — src/match-world.js:685
-- render — src/match-world.js:701
-- editorialArt — src/match-world.js:629
+- matchKit — src/match-world.js:483
+- worldKitLegend — src/match-world.js:493
+- addNews — src/match-world.js:608
+- scrNews — src/match-world.js:688
+- render — src/match-world.js:704
+- editorialArt — src/match-world.js:632
 Verificar: src/match-world.css, src/experience.css, tests/experience.cjs, tests/world.cjs
 
 ## evolucao
