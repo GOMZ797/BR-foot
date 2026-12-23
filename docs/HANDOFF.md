@@ -1,8 +1,8 @@
 # BR Foot | Retomada
 
-**Etapa 01 · 1D — coordenação dos setores.** [Plano](DIRETRIZES.md) · [índice](CONTEXT_INDEX.md#partidas).
+**Etapa 01 · 1E — influência dos treinadores.** [Plano](DIRETRIZES.md) · [índice](CONTEXT_INDEX.md#partidas).
 
-- #55 integrado em f1a4c175aa04ce9c3552c343b826a71c5122b277. Quality Gate 51378004213 aprovado após regenerar índice. Testes de criação e alinhamento 1C passaram em V8.
-- 1C mantém trajetórias visuais dirigidas. Segunda bola e contato físico seguem simplificados, sem garantia visual em aparelho.
-- 1D introduz deslocamento conjunto por setor, largura ofensiva e compactação defensiva em worldSectorShape. Pressão e cobertura individuais continuam ativas. Teste de simetria em 10.201 pares de coordenadas passou em memória. CI do lote pendente.
-- Próxima ação após CI completa, observar bloco em transições e avaliar no dispositivo. Depois 1E, influência dos treinadores. Saves v15 preservados. Publicação NÃO EXECUTADA. Reverter merge do lote para desfazer.
+- Base 1D integrada em b82e0aa48f9b9d26e9b0cd614eccd2ae672cbbc5, PR #56. Quality Gate 51383266099 verde após corrigir seleção de reserva no E2E.
+- 1E liga postura e estilo à largura e avanço dos setores ao vivo. O motor de resultado já usa estilo, força e postura. Validar efeitos e paridade com simulação rápida no Quality Gate.
+- Site privado existente solicitado para atualização. Preparação do repositório de publicação falhou. Publicação pendente até confirmação do serviço.
+- Próxima ação após CI e avaliação visual, revisar paridade e decidir entrada em 02. Saves v15 preservados. Reverter merge para desfazer.
