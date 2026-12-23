@@ -25,8 +25,9 @@
 Campo em canvas 2.5D, sem física 3D completa. Uniformes alternativos têm cobertura parcial. Notícias e reações são ficcionais, com ilustrações locais. Regulamentos simplificados. WebKit emulado não substitui teste em iPhone físico.
 
 ## Retomada
-Conferir main e PRs abertos. Usar docs/CONTEXT_INDEX.md ou `node scripts/context-index.cjs partidas` para localizar a tarefa. Consultar documentação adicional por necessidade, trabalhar em branch e integrar após os testes. O grafo Graphify anterior está desatualizado; o índice modular é verificável com `--check`.
+Conferir main e PRs abertos. Usar docs/CONTEXT_INDEX.md ou `node scripts/context-index.cjs partidas` para localizar a tarefa. Consultar documentação adicional por necessidade, trabalhar em branch e integrar após os testes. O grafo Graphify anterior está desatualizado; o índice modular é verificável com `--check`. O [mapa de conhecimento](KNOWLEDGE_GRAPH.md) reúne nove nós fixos, com rotas e orçamento de consulta, sem dependência do Graphify.
 
 ## Trabalho pendente
 - A branch `feat/world-steering-duels` contém a proposta de aceleração, marcação individual e duelos de posse (commit b014d11). Os testes locais de movimento, mundo, equilíbrio e apresentação passaram em uma sessão anterior. Ainda não integrada, não publicada. A próxima etapa de jogo é revisar a branch, atualizar o índice, abrir PR, validar o Quality Gate completo e publicar somente após aprovação dos testes.
-- Graphify web é uma integração de Notion. O login pessoal e a seleção de páginas BR Foot ainda precisam ser concluídos; não compartilhar páginas do trabalho.
+- Graphify web: login e autorização restrita à central BR Foot concluídos, porém a cota gratuita permanece ocupada (250 páginas); a UI bloqueia outro grafo personalizado e não encontra BR Foot. Grafo existente preservado. Não compartilhar páginas do trabalho, nem tratar espelhamento como ativo. Próximo passo de memória: liberar capacidade por via suportada e espelhar os nove nós fixos; não bloqueia desenvolvimento pelo índice GitHub.
+- Entrega de memória: mapa conceitual e política de orçamento em docs/KNOWLEDGE_GRAPH.md. Somente documentação; nenhum runtime ou Site alterado. Testes de jogo NÃO EXECUTADOS nesta etapa.
