@@ -36,7 +36,7 @@
 #app .screen-content h1,#app .screen-content h2,#app .screen-content h3{color:#f4f8ff}
 #app .world-desk{display:flex;gap:7px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #516b80}
 #app .world-desk button{
- min-height:42px;padding:8px 12px;border:1px solid #648397;border-radius:6px;
+ min-height:44px;padding:8px 12px;border:1px solid #648397;border-radius:6px;
  color:#e4f1fa;background:#29465c;font-size:14px;font-weight:650;
 }
 #app .world-story{align-items:flex-start;padding:18px 0;gap:16px}
