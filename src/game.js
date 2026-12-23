@@ -1473,16 +1473,10 @@ function doMatch(){
 }
 
 function chooseLiveCarrier(side,progress){
-  const lineup=side==='h'?LV.hLineup:LV.aLineup;
-  const weights=lineup.map(item=>{
-    const pos=item.player.pos;let w=1;
-    if(progress<22)w=({GK:1.8,ZAG:4,LAT:3,VOL:2.5,MEI:1.5,PON:0.7,ATA:0.5}[pos]||1);
-    else if(progress<62)w=({GK:0.1,ZAG:1.3,LAT:2.4,VOL:3.5,MEI:4,PON:2.5,ATA:1.5}[pos]||1);
-    else w=({GK:0.05,ZAG:0.4,LAT:1.3,VOL:1.8,MEI:2.8,PON:4,ATA:4.5}[pos]||1);
-    w*=1-Math.max(0,Number(item.player.fatigue)||0)/220;
-    return {item,w:Math.max(0.05,w)};
-  });
-  const total=weights.reduce((sum,x)=>sum+x.w,0);let roll=Math.random()*total;
+  const lineup=LV[side+'Lineup']||[];
+  const ball={x:LV.ballX,y:LV.ballY};
+  const weights=lineup.map(item=>({item,w:worldReceiverWeight(item,side,progress,ball,LV.positions?.[side]?.[item.id])}));
+  let roll=Math.random()*weights.reduce((sum,x)=>sum+x.w,0);
   for(const x of weights){roll-=x.w;if(roll<=0)return x.item;}
   return weights[0]?.item||null;
 }
@@ -5091,6 +5085,20 @@ function updateLivePossession(minute,homePossessionChance,countMinute=true,event
   return carrier;
 }
 // Finishing selection uses the assigned role, location and individual attributes.
+// Receiver preference depends on the phase, passing skill and space from the ball.
+function worldReceiverWeight(item,side,progress,ball,position){
+  const p=item.player,role=item.slot.r;
+  const weights=progress<22?{GK:1.8,DEF:4,MID:2.5,ATT:.5}:
+    progress<62?{GK:.1,DEF:1.5,MID:4,ATT:2}:
+    {GK:.03,DEF:.5,MID:3,ATT:4.5};
+  const skill=clamp((Number(p.tec)||65)/75,.65,1.35);
+  const vision=clamp((Number(p.pas)||65)/75,.65,1.35);
+  const fatigue=clamp(1-(Number(p.fatigue)||0)/220,.5,1);
+  const pos=position||item.slot;
+  const distance=ball?Math.hypot(pos.x-ball.x,pos.y-ball.y):12;
+  const proximity=clamp(1.15-distance/100,.65,1.15);
+  return (weights[role]||.1)*skill*vision*fatigue*proximity;
+}
 function worldFinisherWeight(item,side,position){
   const p=item.player,role=item.slot.r;
   if(role==='GK')return 0;
@@ -5257,7 +5265,9 @@ function assignWorldMarks(defenders,opponents,home,pressers){
   for(const d of defenders){
     if(d.role==='GK'||pressers.includes(d.id))continue;
     for(const o of available){
-      const distance=Math.hypot(d.x-o.x,d.y-o.y);
+      const horizon=clamp((d.vision||1)*.45,.2,.7);
+      const ox=clamp(o.x+(o.vx||0)*horizon,4,96),oy=clamp(o.y+(o.vy||0)*horizon,4,96);
+      const distance=Math.hypot(d.x-ox,d.y-oy);
       const danger=home?o.y:100-o.y;
       const rolePenalty=d.role==='ATT'?5:d.role==='MID'?2:0;
       pairs.push({d,o,cost:distance-danger*.06+rolePenalty});
@@ -5319,7 +5329,7 @@ function updatePlayerMotion(dt){
     const positions=LV.positions[side]||(LV.positions[side]={});
     for(const item of LV[side+'Lineup']||[]){
       const p=positions[item.id]||(positions[item.id]={x:item.slot.x,y:item.slot.y});
-      snapshot[side].push({id:item.id,x:p.x,y:p.y,role:item.slot.r});
+      snapshot[side].push({id:item.id,x:p.x,y:p.y,vx:p.vx||0,vy:p.vy||0,vision:clamp((Number(item.player.pas)||65)/75,.65,1.35),role:item.slot.r});
     }
   }
   for(const side of ['h','a']){
