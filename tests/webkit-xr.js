@@ -54,7 +54,14 @@ async function run(){
   fs.mkdirSync('tests/artifacts',{recursive:true});
   await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
   await open('career');
-  await check('menu');
+  for(const [width,height] of [[896,414],[375,812],[414,896]]){
+    await page.setViewportSize({width,height});
+    await check('menu-'+width);
+    for(const selector of ['.v3-primary','.v3-slot']){
+      const box=await page.locator(selector).first().boundingBox();
+      assert.ok(box.width>=width*.73 && Math.abs(box.x+box.width/2-width/2)<24,selector+' compressed');
+    }
+  }
   await tap('startSetup()');
   await tap("chooseDivision('A')");
   await tap('chooseClub(0)');
@@ -156,6 +163,10 @@ async function run(){
   await check('result');
   await page.locator('.route-bar button').first().tap();
   await tap('doMatch()');
+  await page.waitForTimeout(400);
+  assert.ok(await page.evaluate(()=>!LV.playing&&LV.curMin===0&&LV.lastSimMin===0));
+  await page.locator('#btnPlay').tap();
+  await page.waitForFunction(()=>LV.curMin>0);
   await tap('showSubs()');
   assert.equal(await page.evaluate(()=>LV.playing),false);
   await check('live-substitutions');

@@ -251,6 +251,8 @@ except Exception as e:ck('save_load_flow',False,str(e))
 # Live: real controls, tactical changes, substitution, halftime and final whistle
 try:
  ev("go('hub');void 0");click('button[onclick="doMatch()"]');time.sleep(.1)
+ ck('kickoff_waits',ev('!LV.playing && LV.curMin===0 && LV.lastSimMin===0') and 'Iniciar partida' in body(),body()[:180])
+ click('button[onclick="toggleLive()"]')
  ck('live_ui_started','Pausar' in body(),body()[:180])
  ck('live_possession_visible','POSSE DA BOLA' in body(),body()[:250])
  ck('live_possession_identifies_player',ev("!!LV.possessionPlayerName && document.getElementById('livePossession').innerText.includes(LV.possessionPlayerName)") is True,body()[:250])

@@ -5,7 +5,7 @@ const math=Object.create(Math);let seed=993;
 math.random=()=>((seed=(Math.imul(seed,1664525)+1013904223)>>>0)/4294967296);
 const game=new Function('Math','document','window','localStorage','requestAnimationFrame','cancelAnimationFrame',src+`
  render=()=>{};
- return {newGame,doMatch,liveLoop,startSecondHalf,coachDecision,advanceVisualPlay,
+ return {newGame,toggleLive,doMatch,liveLoop,startSecondHalf,coachDecision,advanceVisualPlay,
   updatePlayerMotion,live:()=>LV,state:()=>S};
 `)(math,doc,{scrollTo(){}},{setItem(){},getItem(){return null}},()=>1,()=>{});
 game.newGame(0,'A','Teste',false);
@@ -14,6 +14,8 @@ s.fixturesA=[{h:'A0',a:'A1',r:0,played:false}];
 game.doMatch();
 const live=game.live();live.rafId=1;live.lastTime=0;
 game.liveLoop(16);
+assert.equal(live.curMin,0);assert.equal(live.lastSimMin,0);
+game.toggleLive();live.lastTime=0;game.liveLoop(16);
 assert.equal(live.lastSimMin,1);
 assert(live.visibleScore&&live.staging,'events must wait for the play animation');
 assert(live.visual?.path.length===5,'play has a visible route');

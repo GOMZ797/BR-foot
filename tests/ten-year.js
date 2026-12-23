@@ -65,6 +65,10 @@ function run(){
   for(let y=0;y<10;y++){
    season(division,y);totalSeasons++;totalMatches+=760;
    const world=A.getS();
+   const trends=Object.values(world.clubs).filter(c=>['A','B'].includes(c.div)).map(c=>c.memory.history.at(-1).progress);
+   assert(trends.length===40&&trends.every(p=>p&&Math.abs(p.after-p.before)<=3.001),'invalid annual strength');
+   assert(trends.filter(p=>p.movement===1).length===4&&trends.filter(p=>p.movement===-1).length===4,'division changes');
+   assert(trends.some(p=>p.after>p.before)&&trends.some(p=>p.after<p.before),'static league');
    assert(world.manager.careerYears===y+1,`manager career years mismatch ${world.manager.careerYears}`);
    assert(world.scenarioState.history.length<=100,'scenario history overflow');
    assert(world.scenarioState.processedMonths.length<=36,'scenario month ledger overflow');

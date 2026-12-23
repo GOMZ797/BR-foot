@@ -283,9 +283,26 @@ function newSeason(){
     const squad=[...club.squad].sort((a,b)=>b.ovr-a.ovr).slice(0,16);
     if(squad.length){
       const quality=squad.reduce((n,p)=>n+p.ovr,0)/squad.length;
-      const last=club.memory?.history?.at(-1);
-      const momentum=last?clamp((last.expectedPosition-last.position)*.15,-1,1):0;
-      club.s=clamp(Math.round((club.s*.80+quality*.20+momentum)*10)/10,45,93);
+      const history=club.memory?.history||[],last=history.at(-1);
+      if(!last||last.season!==old){
+        club.s=clamp(Math.round((club.s*.8+quality*.2)*10)/10,45,93);
+        continue;
+      }
+      // Recent finishes count more. Reward exceeding expectations, never force rotation.
+      const recent=history.slice(-3).reverse();
+      let form=0,weight=0;
+      for(const [i,row] of recent.entries()){
+        const gap=row.expectedPosition-row.position;
+        if(!Number.isFinite(gap))continue;
+        form+=clamp(gap*.2,-1.5,1.5)*(3-i);weight+=3-i;
+      }
+      const movement=last.division===club.div?0:club.div==='A'?1:-1;
+      const debt=(Number(club.finance?.wageArrears)||0)+(Number(club.finance?.operatingArrears)||0);
+      const pressure=clamp((debt+Math.max(0,-club.money||0))/12000000,0,.8);
+      const before=club.s;
+      const delta=clamp((quality-before)*.18+form/(weight||1)+movement*.8-pressure,-3,3);
+      club.s=clamp(Math.round((before+delta)*10)/10,45,93);
+      last.progress={before,after:club.s,movement,pressure:Math.round(pressure*10)/10};
     }
   }
   save();

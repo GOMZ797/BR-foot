@@ -1246,6 +1246,20 @@ body{background:radial-gradient(ellipse at 95% 6%,#642b64 0,transparent 32%),rad
 #app .kit-swatch{display:inline-block;vertical-align:middle;margin:0 4px;border:1px solid #c4d5e4;border-radius:3px}
 #app .mini-pitch-legend{color:#edf6ff;align-items:center;flex-wrap:wrap;gap:4px}
 #app .mini-pitch-legend small{color:#c4d5e4;font-size:11px}
+
+@media(max-width:930px){
+ #app.landing.launch-v3{display:block!important;width:100%!important;box-sizing:border-box;padding:16px 12px 32px!important;padding-left:max(12px,env(safe-area-inset-left))!important;padding-right:max(12px,env(safe-area-inset-right))!important}
+ #app.launch-v3 .v3-launch,#app.launch-v3 .v3-feature,#app.launch-v3 .v3-saves .career-list{display:block;width:100%;min-width:0}
+ #app.launch-v3 .v3-feature{min-height:0}
+ #app.launch-v3 .v3-feature-copy{position:relative;padding:20px 16px}
+ #app.launch-v3 .v3-field{position:absolute;right:-20%;top:2%;width:52%;opacity:.24}
+ #app.launch-v3 .v3-saves{margin-top:18px}
+ #app.launch-v3 .career-list>*{width:100%;margin-bottom:8px;min-width:0}
+ #app.launch-v3 .career-resume div{min-width:0;overflow-wrap:anywhere}
+ #app.launch-v3 .v3-primary,#app.launch-v3 .v3-test{width:100%;max-width:none}
+ #app .screen-live .live-ctrl{grid-template-columns:repeat(4,minmax(0,1fr))}
+ #app .screen-live #btnPlay{grid-column:1/-1;min-height:46px}
+}
 </style>
 </head>
 <body>
@@ -2752,7 +2766,7 @@ function doMatch(){
     stoppage:2+ri(0,3),
     ballX:50,ballY:50,targetX:50,targetY:50,attackSide:'h',possessionPlayerId:null,possessionSide:null,attackProgress:8,hStyle:clubStyle(homeClub),aStyle:clubStyle(awayClub),
     shotActive:false,shotTimer:0,goalFlash:0,trail:[],
-    playing:true,speed:1,rafId:null,lastTime:0,fixture:nm,
+    started:false,playing:false,speed:1,rafId:null,lastTime:0,fixture:nm,
     hFormation:homeClub.formation,aFormation:awayClub.formation,
     hMentality:homeClub.mentality,aMentality:awayClub.mentality,
     hLineup:pickLineup(homeClub,homeClub.formation),
@@ -2779,7 +2793,7 @@ function doMatch(){
   UI.screen='live';UI.liveTab='events';SUB_STATE=null;
   const kickoffH=getLiveSide('h'),kickoffA=getLiveSide('a');
   updateLivePossession(0,clamp(0.5+(kickoffH.atk-kickoffA.atk)*0.004+(LV.hMentality-LV.aMentality)*0.06,0.30,0.70),false);
-  pushLog(0,`🔔 Apita o árbitro! ${homeClub.name} x ${awayClub.name} começou.`);
+  pushLog(0,'Equipes prontas. Toque em Iniciar partida.');
   render();
   if(typeof window!=='undefined')window?.scrollTo?.(0,0);
 }
@@ -3041,7 +3055,7 @@ function scrLive(){
     <div class="possession-bar"><div class="h" id="livePossHBar" style="width:${posH}%"></div><div class="a" id="livePossABar" style="width:${100-posH}%"></div></div>
     <div style="display:flex;justify-content:space-between;font-size:10px;color:#91a4ba;margin-top:5px"><span id="livePossHText">Posse ${esc(H.abbr)} ${posH}%</span><span id="livePossAText">${100-posH}% ${esc(A.abbr)}</span></div>
     <div class="live-ctrl">
-      <button id="btnPlay" onclick="toggleLive()">${LV.playing?'Ⅱ Pausar':'▶ Continuar'}</button>
+      <button id="btnPlay" onclick="toggleLive()">${!LV.started?'Iniciar partida':LV.playing?'Ⅱ Pausar':'▶ Continuar'}</button>
       <button data-speed="0.5" onclick="setSpeed(0.5)" class="${LV.speed===0.5?'on':''}">0,5x</button>
       <button data-speed="1" onclick="setSpeed(1)" class="${LV.speed===1?'on':''}">1x</button>
       <button data-speed="2" onclick="setSpeed(2)" class="${LV.speed===2?'on':''}">2x</button>
@@ -3214,6 +3228,7 @@ function pickIn(playerId){
 function toggleLive(){
   if(!LV||LV.halftime)return;
   if(SUB_STATE){SUB_STATE=null;render();}
+  if(!LV.started){LV.started=true;pushLog(0,'Apita o árbitro! Começa a partida.');}
   LV.playing=!LV.playing;
   const dock=document.getElementById('dockPlay');
   if(dock)dock.textContent=LV.playing?'Pausar':'Continuar';
@@ -5012,7 +5027,7 @@ function nav(){
   if(UI.screen==='live'&&LV)return `<div class="nav live-dock">
     <button onclick="window.scrollTo(0,0)">Campo</button>
     <button onclick="showSubs()">Trocas · ${LV[(LV.h===S.clubId?'h':'a')+'SubsLeft']}</button>
-    <button class="on" id="dockPlay" onclick="resumeFromDock()">${LV.halftime?'2º tempo':LV.playing?'Pausar':'Continuar'}</button>
+    <button class="on" id="dockPlay" onclick="resumeFromDock()">${LV.halftime?'2º tempo':!LV.started?'Iniciar partida':LV.playing?'Pausar':'Continuar'}</button>
   </div>`;
   const groups=[['hub','⌂','Início',['hub','match']],['squad','▦','Elenco',['squad','roster','tactics','academy']],
     ['competitions','◇','Competições',['competitions','table','fixtures','copa','regionais','libertadores']],
@@ -5855,7 +5870,7 @@ function scrBoard(){
     <div class="st"><span>Objetivos cumpridos</span><b>${project.successes||0} de ${project.seasonsEvaluated||0}</b></div>
     <div class="st"><span>Temporada</span><b>${S.season}</b></div>
   </div>
-  <div class="card"><h3>Memória do clube</h3>${history.length?history.map(x=>`<div class="st"><span>${x.season} · ${x.division==='A'?'Série A':'Série B'} · ${x.position}º</span><b>${x.objectiveMet?'Meta cumprida':'Meta não cumprida'}</b></div>`).join(''):'<p class="hint">O clube ainda não tem temporadas registradas.</p>'}</div>
+  <div class="card"><h3>Memória do clube</h3>${history.length?history.map(x=>`<div class="st"><span>${x.season} · ${x.division==='A'?'Série A':'Série B'} · ${x.position}º</span><b>${x.objectiveMet?'Meta cumprida':'Meta não cumprida'}</b></div>${x.progress?`<p class="hint">Força do clube · ${Number(x.progress.before).toFixed(1)} → ${Number(x.progress.after).toFixed(1)}${x.progress.movement===1?' · Acesso':x.progress.movement===-1?' · Rebaixamento':''}${x.progress.pressure?' · Pressão financeira':''}</p>`:''}`).join(''):'<p class="hint">O clube ainda não tem temporadas registradas.</p>'}</div>
   <div class="card"><h3>Treinador atual</h3><div class="st"><span>${esc(me.coach?.name||S.managerName)}</span><b>${esc(me.coach?.personality?.label||'Equilibrado')}</b></div><div class="st"><span>Filosofia</span><b>${esc(me.coach?.philosophy||'Equilíbrio e gestão')}</b></div><div class="st"><span>Reputação</span><b>${me.coach?.reputation||55}/100</b></div><div class="st"><span>Temporadas no clube</span><b>${me.coach?.seasonsAtClub||0}</b></div></div>`;
 }
 
@@ -6489,9 +6504,26 @@ function newSeason(){
     const squad=[...club.squad].sort((a,b)=>b.ovr-a.ovr).slice(0,16);
     if(squad.length){
       const quality=squad.reduce((n,p)=>n+p.ovr,0)/squad.length;
-      const last=club.memory?.history?.at(-1);
-      const momentum=last?clamp((last.expectedPosition-last.position)*.15,-1,1):0;
-      club.s=clamp(Math.round((club.s*.80+quality*.20+momentum)*10)/10,45,93);
+      const history=club.memory?.history||[],last=history.at(-1);
+      if(!last||last.season!==old){
+        club.s=clamp(Math.round((club.s*.8+quality*.2)*10)/10,45,93);
+        continue;
+      }
+      // Recent finishes count more. Reward exceeding expectations, never force rotation.
+      const recent=history.slice(-3).reverse();
+      let form=0,weight=0;
+      for(const [i,row] of recent.entries()){
+        const gap=row.expectedPosition-row.position;
+        if(!Number.isFinite(gap))continue;
+        form+=clamp(gap*.2,-1.5,1.5)*(3-i);weight+=3-i;
+      }
+      const movement=last.division===club.div?0:club.div==='A'?1:-1;
+      const debt=(Number(club.finance?.wageArrears)||0)+(Number(club.finance?.operatingArrears)||0);
+      const pressure=clamp((debt+Math.max(0,-club.money||0))/12000000,0,.8);
+      const before=club.s;
+      const delta=clamp((quality-before)*.18+form/(weight||1)+movement*.8-pressure,-3,3);
+      club.s=clamp(Math.round((before+delta)*10)/10,45,93);
+      last.progress={before,after:club.s,movement,pressure:Math.round(pressure*10)/10};
     }
   }
   save();
