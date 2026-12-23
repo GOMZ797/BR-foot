@@ -1203,6 +1203,45 @@ body{background:radial-gradient(ellipse at 95% 6%,#642b64 0,transparent 32%),rad
  #app .world-story .world-art{width:92px}
  #app .world-desk{gap:5px}
 }
+
+/* 04B: readable surfaces. Competition and standings colors remain accents. */
+#app :is(.hint,.section-intro,.ps,.hdr .sb,.standings-head small,.world-story small,.sub-section-title,.sub-status){
+ color:#d6e5f3;opacity:1;line-height:1.45;font-size:13px;
+}
+#app .world-story small,#app .standings-head small{color:var(--world-ink,#effaff)}
+#app .standings-scroll{max-width:100%;border-radius:7px;background:#142b40;overscroll-behavior-x:contain}
+#app table{font-variant-numeric:tabular-nums}
+#app table th{background:#102437;color:#dfedf9;font-size:12px;letter-spacing:.02em;border-bottom:2px solid var(--world-b,#67dbcd)}
+#app .standings-table td{font-size:13px;color:#f3f8ff;background:#1c344b}
+#app .standings-table tr:nth-child(even) td{background:#213c53}
+#app .zone-table .standings-table tbody tr td:first-child{background:#142b40!important}
+#app .zone-table .rank-cell span{color:#f4fbff!important}
+#app .standings-table .table-club{color:inherit;font-weight:650}
+#app .standings-table tbody tr:is(.my-row,.me) td{
+ background:#164f55!important;color:#fff!important;font-weight:800;
+ box-shadow:inset 0 2px #87e5d6,inset 0 -2px #87e5d6;
+}
+#app .lib-group-row td{font-size:13px;font-variant-numeric:tabular-nums}
+#app #xiSwap,.deal-overlay .deal-dialog{
+ background:#142b40;color:#f5faff;border:1px solid #7396af;border-top:4px solid var(--world-b,#87e5d6);
+ max-height:calc(100dvh - 36px);overflow:auto;overscroll-behavior:contain;overflow-wrap:anywhere;
+ line-height:1.45;font-size:15px;color-scheme:dark;
+}
+.deal-overlay{grid-template-columns:minmax(0,1fr);background:#05121fd9}
+.deal-dialog #dealTitle{padding-right:42px;font-size:20px;line-height:1.25}
+.deal-dialog :is(p,label,#marketImpact),#app #xiSwap p{color:#dfedf9;font-size:14px}
+.deal-dialog .eyebrow,#app #xiSwap .xi-tag{color:#9cebdd;font-size:13px}
+.deal-dialog input{min-width:0;width:100%;color:#fff;background:#0c2032;border-color:#90b6ce}
+.deal-dialog .deal-risk{color:#ffb6be!important}
+.deal-dialog .deal-ok,#app #xiSwap [role=status]{color:#9cf4d0!important}
+#app #xiSwap .xi-close,.deal-dialog .deal-close{color:#fff;background:#28475f;border-radius:8px;min-height:44px;min-width:44px}
+#app #xiSwap .green:disabled,.deal-dialog .deal-confirm:disabled{
+ opacity:1;color:#e1eaf2;background:#364d61;border:1px dashed #adc5d7;cursor:not-allowed;
+}
+.deal-dialog :is(input,button):focus-visible{outline:3px solid #ffe28a;outline-offset:2px}
+#app .standings-table .zone-label{color:#d4e8f7;font-size:12px;line-height:1.35}
+#app .standings-table .my-row .zone-label{color:#d7fff7}
+#app .standings-table .table-club>span:last-child{white-space:normal;overflow-wrap:anywhere;min-width:74px}
 </style>
 </head>
 <body>

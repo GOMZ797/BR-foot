@@ -1,8 +1,8 @@
 # BR Foot | Retomada
 
-**04A — Contraste de seleção** · [Plano](DIRETRIZES.md) · [Site privado](https://br-foot-teste-atual.enchantingpatch32.chatgpt.site)
+**04B — Legibilidade** · [Plano](DIRETRIZES.md) · [Site privado](https://br-foot-teste-atual.enchantingpatch32.chatgpt.site)
 
-- Rodrigo encerrou 03 após notar melhora gradual e ainda discreta. PR #65 integrado, implantação appgdep_6b2c35a62b508191914e9d2e2f7a7cca confirmada.
-- 04A centraliza texto, seleção, foco e toque nos menus. Teste Chromium compara nove grupos em 414×896 e 896×414. Sem mudança de simulação ou saves.
-- Consultar PR 04A para CI, integração e publicação. XR físico e Graphify não verificados. Reverter PR e restaurar versão anterior se necessário.
-- Próximo lote 04B revisar textos secundários, tabelas e modais em cada tema e orientação.
+- Base #66 publicada, implantação appgdep_6b2c399f81cc81919bbc730a350e8222 confirmada.
+- Textos auxiliares, classificação, zonas, grupos, negociação e troca de titular. Cores das zonas mantidas nas bordas. Sem mudança de saves ou motor.
+- Casos sintéticos Chromium em 414×896 e 896×414 com as paletas de WORLD_THEMES. Consultar PR 04B para CI, merge e publicação. XR físico e Graphify não verificados.
+- Conferir visualmente a etapa 04 antes de 05 (uniformes). Reversão pelo PR e versão anterior do site.

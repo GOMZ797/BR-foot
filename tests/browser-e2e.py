@@ -421,6 +421,30 @@ for width,height in [(414,896),(896,414)]:
 })()""")
  ck('contrast_'+str(width),not failures,failures)
 
+ failures=ev("""(()=>{
+ const root=document.querySelector('#app'),orig=root.getAttribute('style'),kind=root.dataset.competition;
+ const sample=document.createElement('section'),overlay=document.createElement('div'),errors=[];
+ sample.innerHTML='<div class="hint">Calendário</div><section class="standings-panel zone-table"><div class="standings-head"><small>Classificação</small></div><div class="standings-scroll"><table class="standings-table"><thead><tr><th>Pos</th><th>Clube</th></tr></thead><tbody><tr class="my-row" style="--zone:#e55555"><td class="rank-cell"><span>18º</span></td><td><div class="table-club"><span>Atlético Mineiro<small class="zone-label">Rebaixamento</small></span></div></td></tr></tbody></table></div></section><dialog open id="xiSwap"><p>Jogadores</p><button class="xi-close">Fechar</button></dialog>';
+ overlay.className='deal-overlay';overlay.innerHTML='<section class="deal-dialog"><h2 id="dealTitle">Negociação com atleta de nome longo</h2><p class="deal-risk">Saldo insuficiente</p><label>Oferta<input type="number"></label><button disabled class="deal-confirm">Confirmar</button></section>';
+ root.append(sample);document.body.append(overlay);
+ const lum=c=>c.match(/[0-9.]+/g).slice(0,3).reduce((sum,n,i)=>{
+ const v=n/255;return sum+[.2126,.7152,.0722][i]*(v<=.04045?v/12.92:((v+.055)/1.055)**2.4)},0);
+ for(const [key,theme] of Object.entries(WORLD_THEMES)){
+ root.dataset.competition=key;['a','b','ink'].forEach((name,i)=>root.style.setProperty('--world-'+name,theme[i]));
+ for(const el of [...sample.querySelectorAll('.hint,small,th,td,.rank-cell span,dialog p,button'),...overlay.querySelectorAll('h2,p,label,input,button')]){
+ let surface=el;
+ while(surface&&getComputedStyle(surface).backgroundColor==='rgba(0, 0, 0, 0)')surface=surface.parentElement;
+ const a=lum(getComputedStyle(el).color),b=lum(surface?getComputedStyle(surface).backgroundColor:'rgb(32,54,74)');
+ if((Math.max(a,b)+.05)/(Math.min(a,b)+.05)<4.5)errors.push([key,el.className,el.tagName]);
+ }
+ for(const pane of [overlay.firstChild,sample.querySelector('dialog')])if(pane.scrollWidth>pane.clientWidth+1||pane.offsetHeight>innerHeight)errors.push([key,'overflow']);
+ }
+ sample.remove();overlay.remove();if(orig===null)root.removeAttribute('style');else root.setAttribute('style',orig);
+ if(kind===undefined)delete root.dataset.competition;else root.dataset.competition=kind;
+ return errors;
+})()""")
+ ck('theme_contrast_'+str(width),not failures,failures)
+
 # runtime errors
 exc=[e for e in events if e['method']=='Runtime.exceptionThrown']
 console_errors=[e for e in events if e['method']=='Runtime.consoleAPICalled' and e.get('params',{}).get('type')=='error']
