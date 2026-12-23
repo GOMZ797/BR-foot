@@ -592,6 +592,26 @@ function worldKitLegend(){
     <span><i class="kit-swatch" style="--kit:${hk[0]};--trim:${hk[1]}"></i>${esc(h.abbr)}</span>
     <span>⚽ Bola</span><span><i class="kit-swatch" style="--kit:${ak[0]};--trim:${ak[1]}"></i>${esc(a.abbr)}</span></div>`;
 }
+// Screen-space touches never change the simulation or its shot endpoints.
+function worldTouch(v,phase,trait,body,dx,dy,owner,challenger){
+  const near=clamp((10-Math.hypot(dx,dy))/6,0,1);
+  const pulse=(at,width)=>clamp(1-Math.abs(phase-at)/width,0,1);
+  const duel=v?.duel&&phase<.23?near*pulse(.12,.11):0;
+  const active=owner&&v&&!v.outlet&&phase>=0&&phase<=(v.breakaway ? .70 : .73);
+  const receive=active?near*(v.breakaway?pulse(.46,.065):
+    Math.max(pulse(.23,.065),pulse(.48,.065),pulse(.73,.065))):0;
+  const carry=active&&(v.route==='carry'||v.breakaway&&phase>=.46);
+  const t=carry?clamp((phase-(v.breakaway ? .46 : 0))/(v.breakaway ? .24 : .73),0,1):0;
+  const cut=near*Math.sin(Math.PI*t)*Math.sin(4*Math.PI*t)*trait.preferred*trait.touch;
+  const tap=carry?near*Math.sin(Math.PI*t)*(.6+.4*Math.cos(body.phase*2)):0;
+  const shield=owner?duel:0,tackle=challenger?duel:0;
+  const pass=active&&!carry?near*Math.max(pulse(.23,.04),pulse(.48,.04)):0;
+  const weight=Math.max(receive,tap,shield,tackle,pass);
+  const foot=Math.abs(dx)>1?Math.sign(dx):trait.preferred;
+  return {foot,weight,cut,shield,tackle,pass,
+    x:cut*2.1+tap*Math.cos(body.angle)*2.4,
+    y:tap*Math.sin(body.angle)*1.7-receive*.8};
+}
 function drawField(){
   const c=document.getElementById('field');if(!c||!LV)return;
   const ctx=c.getContext('2d');if(!ctx)return;
@@ -616,6 +636,10 @@ function drawField(){
     players.push({side,item,pos,p:P(pos.x,pos.y)});
   }
   players.sort((a,b)=>a.p.y-b.p.y);
+  const ball=P(LV.ballX,LV.ballY);
+  const rival=LV.visual?.duel?players.filter(q=>q.side!==LV.visual.side&&q.item.slot.r!=='GK')
+    .sort((a,b)=>Math.hypot(a.p.x-ball.x,a.p.y-ball.y)-Math.hypot(b.p.x-ball.x,b.p.y-ball.y))[0]:null;
+  let offsetX=0,offsetY=0;
   for(const {side,item,pos,p} of players){
     const carrier=LV.visual?LV.visual.side===side&&LV.visual.playerId===item.id:LV.possessionPlayerId===item.id;
     const s=p.scale*Math.max(.75,Math.min(1.28,W/440)),x=p.x,y=p.y;
@@ -627,10 +651,15 @@ function drawField(){
     const v=LV.visual,phase=v?LV.curMin-Math.max(0,v.minute-1):0;
     const hit=v?.breakaway?.runner.id??v?.finish?.runner.id??v?.path?.[3]?.id;
     const kick=v?.shot&&side===v.side&&item.id===hit?clamp(1-Math.abs(phase-(v.breakaway ? .70 : .73))/.105,0,1):0;
-    const sway=Math.cos(body.phase)*moving*.75;
-    const hip=x+s*(sway+body.brace),chest=hip+s*(fx*body.lean*2.2-body.turn*fy*1.9+body.brace);
-    const lift=s*(Math.abs(gait)*.85-Math.abs(body.turn)*.8-Math.abs(body.brace)-kick*.6);
-    const shoulder=y-15*s-lift,twist=s*(gait*.7+body.turn+kick);
+    const dx=(ball.x-x)/s,dy=(ball.y-y)/s;
+    const releasing=v?.side===side&&!v.breakaway&&!v.outlet&&
+      ((phase>.23&&phase<.27&&v.path?.[1]?.id===item.id)||(phase>.48&&phase<.52&&v.path?.[2]?.id===item.id));
+    const touch=worldTouch(v,phase,trait,body,dx,dy,carrier||releasing,rival?.item===item);
+    if(carrier&&v&&phase<(v.breakaway ? .70 : .73)){offsetX=s*touch.x;offsetY=s*touch.y;}
+    const sway=Math.cos(body.phase)*moving*.75+touch.cut-touch.foot*touch.weight*.8;
+    const hip=x+s*(sway+body.brace),chest=hip+s*(fx*body.lean*2.2-body.turn*fy*1.9+body.brace+touch.foot*(touch.tackle*2-touch.shield*1.6)-touch.cut*1.25);
+    const lift=s*(Math.abs(gait)*.85-Math.abs(body.turn)*.8-Math.abs(body.brace)-kick*.6-touch.tackle*2-touch.shield);
+    const shoulder=y-15*s-lift,twist=s*(gait*.7+body.turn+kick+touch.foot*touch.pass);
     ctx.fillStyle='rgba(0,25,26,.38)';ctx.beginPath();ctx.ellipse(x+2*s,y+2*s,8*s*bulk,3.4*s,0,0,Math.PI*2);ctx.fill();
     if(carrier){ctx.strokeStyle='#ffeb83';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(x,y,10*s,4.7*s,0,0,Math.PI*2);ctx.stroke();}
     const limb=(color,width,pts)=>{ctx.strokeStyle=color;ctx.lineWidth=width*s;ctx.lineCap='round';ctx.lineJoin='round';
@@ -638,8 +667,11 @@ function drawField(){
     const skin=['#e7b38a','#c88a5d','#955d3e','#75452f'][worldHash(item.player.name)%4];
     for(const sign of [-1,1]){
       const strike=sign===trait.preferred?kick:0;
-      const reach=sign*gait*3.7,foot=x+s*(sign*(3.1-Math.abs(fx))+fx*reach+strike*sign*2);
-      const ground=y+s*(fy*reach*.65-Math.max(0,sign*Math.cos(body.phase))*moving*2-strike*3.6);
+      const blend=sign===touch.foot?touch.weight*(1-kick):0;
+      const reach=sign*gait*3.7,baseFoot=x+s*(sign*(3.1-Math.abs(fx))+fx*reach+strike*sign*2);
+      const baseGround=y+s*(fy*reach*.65-Math.max(0,sign*Math.cos(body.phase))*moving*2-strike*3.6);
+      const foot=baseFoot+blend*(x+s*clamp(dx+touch.x,-6,6)-baseFoot);
+      const ground=baseGround+blend*(y+s*clamp(dy+touch.y,-4,3)-baseGround);
       limb('#e9e4d6',2.8,[[hip+sign*2*s,y-7*s-lift],[(hip+foot)/2+s*(sign+fx*moving),ground-3.4*s],[foot,ground]]);
       limb('#172937',2.2,[[foot,ground],[foot+s*(fx*2+sign),ground+s*fy]]);
       const arm=chest+sign*4*s*bulk;
@@ -659,7 +691,8 @@ function drawField(){
     if(carrier){ctx.font='bold '+Math.max(10,11*s)+'px system-ui';ctx.textAlign='center';
       ctx.fillStyle='#fff5bf';ctx.fillText(item.player.name.split(' ').pop(),hip,Math.max(12,y-27*s));}
   }
-  const ball=P(LV.ballX,LV.ballY),r=Math.max(3,4*ball.scale);
+  ball.x+=offsetX;ball.y+=offsetY;
+  const r=Math.max(3,4*ball.scale);
   ctx.fillStyle='#162c35';ctx.beginPath();ctx.ellipse(ball.x,ball.y+2,r+1,r*.5,0,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(ball.x,ball.y-r*.6,r,0,Math.PI*2);ctx.fill();
   ctx.fillStyle='#263c4a';ctx.beginPath();ctx.arc(ball.x,ball.y-r*.6,r*.35,0,Math.PI*2);ctx.fill();
