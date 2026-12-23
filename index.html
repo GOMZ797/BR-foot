@@ -2437,7 +2437,8 @@ function priorSimulateMatch(h,a,day){
     const fatigue=lineup.reduce((sum,x)=>sum+x.player.fatigue,0)/Math.max(1,lineup.length);
     rating.atk*=(1+0.11*club.mentality)*(1-fatigue/1200);
     rating.def*=(1-0.10*club.mentality)*(1-fatigue/1200);
-    club.previousStarters=lineup.map(x=>x.id);
+    const chemistry=chemistryReport(club,lineup);
+    rating.atk*=chemistry.atk;rating.def*=chemistry.def;
   }
   const hForm=0.90+Math.random()*0.20;
   const aForm=0.90+Math.random()*0.20;
@@ -2476,6 +2477,9 @@ function priorSimulateMatch(h,a,day){
   };
   const end=90+ri(2,5);
   const plans={h:{last:0,formation:H.formation},a:{last:0,formation:A.formation}};
+  for(const [side,lineup] of [['h',hParticipants],['a',aParticipants]]){
+    Object.assign(plans[side],{from:1,shared:{},starters:lineup.map(x=>({id:x.id}))});
+  }
   let previousSide=null;
   for(let minute=1;minute<=end;minute++){
     if(COACH_CHECKPOINTS.includes(minute)){
@@ -2487,6 +2491,10 @@ function priorSimulateMatch(h,a,day){
           opponent:styles[side==='h'?'a':'h'],shotsFor,shotsAgainst,
           coach:club.coach?.personality||COACH_ARCHETYPES[0],last:plans[side].last});
         if(!plan)continue;
+        const segment=plans[side];
+        recordPartnerships(segment.shared,lineup,segment.formation,team.style,minute-segment.from);
+        segment.from=minute;
+        const priorFit=chemistryReport(club,lineup,segment.formation,team.style);
         team.atk*=(1+0.11*plan.mentality)/(1+0.11*team.mentality);
         team.def*=(1-0.10*plan.mentality)/(1-0.10*team.mentality);
         team.mentality=plan.mentality;team.style=plan.style;plans[side].last=minute;
@@ -2497,6 +2505,8 @@ function priorSimulateMatch(h,a,day){
           team.atk*=after.atk/before.atk;team.def*=after.def/before.def;
           lineup.splice(0,lineup.length,...reassigned);plans[side].formation=plan.formation;
         }
+        const newFit=chemistryReport(club,lineup,segment.formation,team.style);
+        team.atk*=newFit.atk/priorFit.atk;team.def*=newFit.def/priorFit.def;
         push(minute,club.abbr+' '+plan.reason+' · '+MATCH_STYLES[plan.style]+'.','tactical');
       }
     }
@@ -2540,6 +2550,12 @@ function priorSimulateMatch(h,a,day){
     for(const {player} of lineup){
       player.fatigue=clamp(player.fatigue+physicalCost(player,end,team.pressMinutes,team===away?travelLoad(H,A):0),0,100);
     }
+  }
+  for(const [side,club,lineup,team] of [['h',Hc,hParticipants,home],['a',Ac,aParticipants,away]]){
+    const seg=plans[side];
+    recordPartnerships(seg.shared,lineup,seg.formation,team.style,end+1-seg.from);
+    updateCohesion(club,seg.starters,seg.shared);
+    club.previousStarters=seg.starters.map(x=>x.id);
   }
   recordClubMatchParticipation(Hc,hParticipants);recordClubMatchParticipation(Ac,aParticipants);
   return result;
@@ -2675,6 +2691,8 @@ function getLiveSide(side){
   const form=isH?LV.hForm:LV.aForm;
   const red=isH?LV.hRed:LV.aRed;
   let {atk,def}=lineupStrength(lineup,LV[side+'Continuity']);
+  const chemistry=chemistryReport(club,lineup,LV[side+'Formation'],LV[side+'Style']);
+  atk*=chemistry.atk;def*=chemistry.def;
   atk*=1+0.11*mentality;def*=1-0.10*mentality;
   const coach=club.coach?.personality||COACH_ARCHETYPES[0];
   const coachFit=coachClubFit(club.coach,club),coachCompatibility=1+(coachFit-65)/1600;
@@ -2801,6 +2819,7 @@ function updateLivePossession(minute,homePossessionChance,countMinute=true,event
 function simulateMinute(m){
   if(!LV||m<1||m>90+LV.stoppage) return;
   if(COACH_CHECKPOINTS.includes(m)) aiReact(m);
+  for(const side of ['h','a'])recordPartnerships(LV[side+'Shared']??={},LV[side+'Lineup'],LV[side+'Formation'],LV[side+'Style'],1);
   const h=getLiveSide('h'),a=getLiveSide('a');
   const edge=STYLE_COUNTER[h.style]===a.style?1:STYLE_COUNTER[a.style]===h.style?-1:0;
   const homeChance=clamp(0.5+0.65*(h.atk-a.atk)/(h.atk+a.atk)+0.035*edge,0.22,0.78);
@@ -5369,6 +5388,7 @@ function scrSquad(){
     </select>
     <p class="hint">${LINEUP_PLANS[lineupPlan(me)].description}</p>
     <p class="hint"><b>Comissão técnica</b> · ${rotationAdvice(me,activeLineup)}</p>
+    ${chemistryLine(me,activeLineup)}
     ${savedFormationMatches?`<p class="hint">O XI salvo tem prioridade. A sugestão troca ${suggested.filter(x=>!activeLineup.some(a=>a.id===x.id)).length} atleta(s).</p>
     <details><summary>Ver sugestão antes de aplicar</summary>${suggested.map(x=>esc(x.player.name)).join(' · ')}</details>`:''}
     <p class="hint">Formação ${esc(formation)}. A sugestão considera posição, overall, moral, forma, desgaste e lesões. Jogadores lesionados não entram.</p>
@@ -6368,17 +6388,64 @@ function resolveShot(side,attacker,minute,event,slot){
   const detail=labels[event.chanceType];
   if(detail)entry.t=entry.t.replace(/\.$/,'')+' · '+detail+'.';
 }
+// Store only sector partnerships and tactics used in recent matches.
+function partnershipKeys(lineup){
+  const keys=[];
+  for(let i=0;i<lineup.length;i++)for(let j=i+1;j<lineup.length;j++){
+    const a=lineup[i],b=lineup[j],x=a.slot,y=b.slot;
+    if(x.r==='GK'||y.r==='GK')continue;
+    const flank=(x.x<35&&y.x<35)||(x.x>65&&y.x>65);
+    const group=flank?'wide':x.r===y.r?x.r:
+      (x.r==='MID'||y.r==='MID')&&Math.abs(x.x-y.x)<=20?
+        (x.r==='ATT'||y.r==='ATT'?'ATT':'MID'):null;
+    if(group)keys.push(group+':'+Math.min(a.id,b.id)+':'+Math.max(a.id,b.id));
+  }
+  return keys;
+}
+function tacticalKey(formation,style){return 'plan:'+formation+':'+style;}
+function chemistryReport(club,lineup,formation=club.formation,style=clubStyle(club)){
+  const book=club.partnerships||{},sum={DEF:0,wide:0,MID:0,ATT:0},n={};
+  const value=k=>clamp((Number(book[k])||0)/540,0,1);
+  for(const key of partnershipKeys(lineup)){
+    const sector=key.split(':')[0];sum[sector]+=value(key);n[sector]=(n[sector]||0)+1;
+  }
+  for(const k of Object.keys(sum))sum[k]=n[k]?sum[k]/n[k]:null;
+  const plan=value(tacticalKey(formation,style));
+  const rating=(k)=>sum[k]??.5;
+  const factor=k=>1+.04*(.5*rating(k)+.2*rating('wide')+.15*rating('MID')+.15*plan-.5);
+  return {...sum,plan,atk:factor('ATT'),def:factor('DEF')};
+}
+function recordPartnerships(tally,lineup,formation,style,minutes){
+  if(minutes<=0)return;
+  for(const key of [...partnershipKeys(lineup),tacticalKey(formation,style)])
+    tally[key]=(tally[key]||0)+minutes;
+}
+function chemistryLine(club,lineup){
+  const c=chemistryReport(club,lineup);
+  const pct=v=>v==null?'—':Math.round(v*100)+'%';
+  return '<details class="central-block"><summary>Entrosamento · '+esc(club.formation)+' · '+pct(c.plan)+' de adaptação</summary>'+
+    '<p class="hint">Zaga '+pct(c.DEF)+' · Corredores '+pct(c.wide)+' · Meio '+pct(c.MID)+' · Ataque '+pct(c.ATT)+'</p>'+
+    '<p class="hint">O esquema e o estilo de jogo ganham familiaridade com os minutos em campo. Cada dupla acumula experiência no seu setor. O traço indica que não há dupla nesse setor.</p></details>';
+}
 function lineupContinuity(club,lineup){
   const retained=Array.isArray(club.previousStarters)?
     lineup.filter(x=>club.previousStarters.includes(x.id)).length/Math.max(1,lineup.length):.5;
   return clamp(.55*retained+.45*((Number(club.cohesion)||50)/100),0,1);
 }
-function updateCohesion(club,lineup){
+function updateCohesion(club,lineup,tally={}){
   if(!club||!lineup?.length)return;
   const old=Number.isFinite(club.cohesion)?club.cohesion:50;
   const retained=Array.isArray(club.previousStarters)?
     lineup.filter(x=>club.previousStarters.includes(x.id)).length/lineup.length:.5;
   club.cohesion=clamp(old+1.8*retained-1.2,20,95);
+  const next={};
+  for(const [key,v] of Object.entries(club.partnerships||{})){
+    const prior=clamp(Number(v)||0,0,540);
+    if(prior>18&&!tally[key])next[key]=prior-18;
+  }
+  for(const [key,v] of Object.entries(tally))
+    next[key]=Math.min(540,(Number(club.partnerships?.[key])||0)+v);
+  club.partnerships=next;
   club.cohesionGames=(Number(club.cohesionGames)||0)+1;
 }
 function registerWorldInjury(item,side,minute){
@@ -6392,9 +6459,6 @@ function registerWorldInjury(item,side,minute){
 }
 function simulateMatch(h,a,day){
   const H=S.clubs[h],A=S.clubs[a];
-  if(day!=null){recoverClubForMatch(H,day);recoverClubForMatch(A,day);}
-  const hl=pickLineup(H,H.formation||'4-3-3'),al=pickLineup(A,A.formation||'4-3-3');
-  updateCohesion(H,hl);updateCohesion(A,al);
   const result=priorSimulateMatch(h,a,day);
   if(h===S.clubId||a===S.clubId){
     const slot=S.agenda&&SEASON_SLOTS[S.agenda.index],previous=WORLD_NEWS_CONTEXT;
@@ -6410,7 +6474,7 @@ function simulateMatch(h,a,day){
 function finishLive(){
   if(!LV||LV.finished)return;
   const live=LV;
-  for(const side of ['h','a'])updateCohesion(S.clubs[live[side]],live[side+'Lineup']);
+  for(const side of ['h','a'])updateCohesion(S.clubs[live[side]],live[side+'Starters']?.map(id=>({id}))||live[side+'Lineup'],live[side+'Shared']);
   WORLD_NEWS_CONTEXT={kind:'match',h:live.h,a:live.a,gh:live.gh,ga:live.ga,
     competition:live.competitionName,events:live.log||[],shots:{h:live.hShots,a:live.aShots},season:S.season};
   try{return priorFinishLive();}finally{WORLD_NEWS_CONTEXT=null;}
