@@ -6298,17 +6298,24 @@ function updateLivePossession(minute,homePossessionChance,countMinute=true,event
   else if(minute%5===0)pushLog(minute,carrier.player.name+' participa da construção.');
   return carrier;
 }
+// Finishing selection uses the assigned role, location and individual attributes.
+function worldFinisherWeight(item,side,position){
+  const p=item.player,role=item.slot.r;
+  if(role==='GK')return 0;
+  const natural=({ATA:'ATT',PON:'ATT',MEI:'MID',VOL:'MID',LAT:'DEF',ZAG:'DEF'})[p.pos]||'MID';
+  const roleWeight=({ATT:8,MID:3,DEF:1})[role]||1;
+  const y=position?.y??item.slot.y,depth=clamp(side==='h'?100-y:y,0,100);
+  const finish=clamp((Number(p.fin)||65)/75,.65,1.35);
+  const touch=clamp((Number(p.tec)||65)/75,.65,1.35);
+  const fatigue=clamp(1-(Number(p.fatigue)||0)/220,.5,1);
+  return roleWeight*(natural===role?1:.82)*(.55+depth/100)*finish*finish*touch*fatigue;
+}
 function pickScorerSide(side){
   const lineup=LV[side+'Lineup']||[];
-  const weighted=lineup.filter(x=>x.slot.r!=='GK').map(x=>{
-    const p=x.player,role=({ATA:9,PON:6,MEI:3.5,VOL:1.1,LAT:.7,ZAG:.5})[p.pos]||.3;
-    const y=LV.positions?.[side]?.[x.id]?.y??x.slot.y;
-    const depth=side==='h'?100-y:y;
-    return {x,w:role*(.6+depth/100)*(0.6+(Number(p.fin)||65)/100)*(1-(p.fatigue||0)/220)};
-  });
+  const weighted=lineup.map(x=>({x,w:worldFinisherWeight(x,side,LV.positions?.[side]?.[x.id])}));
   let n=Math.random()*weighted.reduce((a,b)=>a+b.w,0);
-  for(const v of weighted){n-=v.w;if(n<=0)return v.x;}
-  return weighted[0]?.x||lineup[0]||null;
+  for(const v of weighted){if(v.w>0&&(n-=v.w)<=0)return v.x;}
+  return weighted.find(v=>v.w>0)?.x||lineup[0]||null;
 }
 // At 4x a capped 100ms frame advances 0.12 minutes. Leave room for the last frame.
 const WORLD_SHOT_END=.875;

@@ -1,0 +1,12 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const s=fs.readFileSync('src/match-world.js','utf8');
+const body=s.slice(s.indexOf('function worldFinisherWeight'),s.indexOf('function pickScorerSide'));
+const weight=new Function('clamp',body+';return worldFinisherWeight;')((v,a,b)=>Math.max(a,Math.min(b,v)));
+const a={slot:{r:'ATT',y:20},player:{pos:'ATA',fin:90,tec:75,fatigue:0}};
+const b={slot:{r:'ATT',y:20},player:{pos:'ATA',fin:60,tec:75,fatigue:0}};
+assert(weight(a,'h')>weight(b,'h'));
+assert(weight(a,'h',{y:10})>weight(a,'h',{y:80}));
+assert(Math.abs(weight(a,'h',{y:20})-weight(a,'a',{y:80}))<1e-9);
+assert(weight({...a,slot:{r:'GK',y:20}},'h')===0);
+assert(weight({...a,player:{...a.player,fatigue:90}},'h')<weight(a,'h'));
+console.log('Finisher weights passed.');

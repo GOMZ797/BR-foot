@@ -7,18 +7,18 @@ Em alterações de fonte, regenere com node scripts/context-index.cjs --write e 
 ## partidas
 - matchMinute — src/match-world.js:60
 - simulateMinute — src/game.js:1511
-- buildVisualPlay — src/match-world.js:245
-- advanceVisualPlay — src/match-world.js:314
-- planBreakaway — src/match-world.js:212
-- advanceBreakaway — src/match-world.js:227
-- updatePlayerMotion — src/match-world.js:408
+- buildVisualPlay — src/match-world.js:252
+- advanceVisualPlay — src/match-world.js:321
+- planBreakaway — src/match-world.js:219
+- advanceBreakaway — src/match-world.js:234
+- updatePlayerMotion — src/match-world.js:415
 - worldRunTarget — src/match-world.js:37
 - athleteProfile — src/match-world.js:24
-- worldSectorShape — src/match-world.js:391
-- assignWorldMarks — src/match-world.js:351
-- steerWorldPlayer — src/match-world.js:371
+- worldSectorShape — src/match-world.js:398
+- assignWorldMarks — src/match-world.js:358
+- steerWorldPlayer — src/match-world.js:378
 - resolveShot — src/match-world.js:102
-- drawField — src/match-world.js:511
+- drawField — src/match-world.js:518
 - liveLoop — src/game.js:2026
 Verificar: tests/matchday-balance.js, tests/matchday-visual.js, tests/breakaway.cjs, tests/chance-creation.cjs, tests/shot-alignment.cjs, tests/world.cjs, tests/world-motion.cjs
 
@@ -60,12 +60,12 @@ Verificar: tests/calendar.js, tests/copa-brasil.js, tests/regionais-base.js
 Verificar: tests/finance.js, tests/player-loans.js, tests/competing-offers.js
 
 ## imersao
-- matchKit — src/match-world.js:493
-- worldKitLegend — src/match-world.js:503
-- addNews — src/match-world.js:618
-- scrNews — src/match-world.js:698
-- render — src/match-world.js:714
-- editorialArt — src/match-world.js:642
+- matchKit — src/match-world.js:500
+- worldKitLegend — src/match-world.js:510
+- addNews — src/match-world.js:625
+- scrNews — src/match-world.js:705
+- render — src/match-world.js:721
+- editorialArt — src/match-world.js:649
 Verificar: src/match-world.css, src/experience.css, tests/experience.cjs, tests/world.cjs
 
 ## evolucao
