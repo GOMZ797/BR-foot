@@ -28,7 +28,19 @@ function athleteProfile(p){
   const role=p.pos==='GK'?'goleiro':p.pos==='ZAG'?'zagueiro':p.pos==='LAT'?'lateral':
     p.pos==='VOL'?'volante':p.pos==='MEI'?'criador':p.pos==='PON'?'ponta':'finalizador';
   return {build,role,pace:clamp(vel/70,.72,1.35),touch:clamp(tec/75,.65,1.3),
-    preferred:n%2?1:-1,run:(n%101)/100};
+    preferred:n%2?1:-1,run:(n%101)/100,
+    strength:clamp(fis/75,.65,1.35),agility:clamp(tec/75,.65,1.35),
+    initiative:clamp(.35*(n%101)/100+.65*(Number(p.pas)||65)/100,.2,1),
+    finishing:clamp((Number(p.fin)||65)/75,.65,1.35)};
+}
+// Individual movement within the sector shape. The same athlete keeps the same preferences.
+function worldRunTarget(slot,role,trait,line,ballX,ballY,dir,clock,id){
+  const wave=Math.sin(clock*(.65+trait.run*.6)+id*1.7);
+  const movement=role==='ATT'?8:role==='MID'?5:2.5;
+  const channel=trait.preferred*wave*movement*trait.agility;
+  const depth=role==='ATT'?7+trait.initiative*4:role==='MID'?4+trait.initiative*3:1.5;
+  return {x:clamp(line.x+channel,5,95),
+    y:clamp(line.y+dir*(depth+wave*2.5),7,93)};
 }
 function teamMatchProfile(lineup){
   const out={finish:0,pace:0,creation:0,cover:0},groups={finish:0,pace:0,creation:0,cover:0};
@@ -356,7 +368,7 @@ function assignWorldMarks(defenders,opponents,home,pressers){
   return marks;
 }
 // Velocity changes gradually and never overshoots the target, even after a slow frame.
-function steerWorldPlayer(p,tx,ty,pace,dt){
+function steerWorldPlayer(p,tx,ty,pace,dt,agility=1){
   dt=clamp(Number(dt)||0,0,.1);
   if(!dt)return;
   tx=clamp(tx,4,96);ty=clamp(ty,4,96);
@@ -366,7 +378,7 @@ function steerWorldPlayer(p,tx,ty,pace,dt){
   const vx=dx/dist*speed,vy=dy/dist*speed;
   const oldX=Number(p.vx)||0,oldY=Number(p.vy)||0;
   const ax=vx-oldX,ay=vy-oldY,change=Math.hypot(ax,ay);
-  const mix=change?Math.min(1,26*clamp(pace/10,.75,1.3)*dt/change):1;
+  const mix=change?Math.min(1,26*clamp(pace/10,.75,1.3)*clamp(agility,.65,1.35)*dt/change):1;
   let nx=oldX+ax*mix,ny=oldY+ay*mix;
   const magnitude=Math.hypot(nx,ny);
   if(magnitude>pace){nx*=pace/magnitude;ny*=pace/magnitude;}
@@ -440,11 +452,9 @@ function updatePlayerMotion(dt){
         }
       }else if(carrier){tx=LV.ballX;ty=LV.ballY;}
       else if(attack){
-        const forward=role==='ATT'?13:role==='MID'?8:slot.x<30||slot.x>70?5:1;
-        const run=trait.preferred*wave*(role==='ATT'?9:5);
         const line=shape(slot,role);
-        tx=line.x+run;
-        ty=line.y+dir*(forward*.45+wave*3);
+        const runTarget=worldRunTarget(slot,role,trait,line,LV.ballX,LV.ballY,dir,clock,item.id);
+        tx=runTarget.x;ty=runTarget.y;
         if(role==='ATT'&&slot.x!==50)tx+=Math.sign(slot.x-50)*3;
       }else if(pressure.includes(item.id)){
         // First defender challenges. The second covers the inside lane toward goal.
@@ -476,7 +486,7 @@ function updatePlayerMotion(dt){
       }
       const pace=(carrier?12:role==='GK'?4:pressure.includes(item.id)?9:7.2)*trait.pace*
         Math.max(.60,1-(item.player.fatigue||0)/220);
-      steerWorldPlayer(p,tx,ty,pace,dt);
+      steerWorldPlayer(p,tx,ty,pace,dt,trait.agility);
     }
   }
 }
