@@ -13,7 +13,7 @@ const topics = {
   evolucao: ['updateCohesion','lineupContinuity','registerWorldInjury','checkOverload','recordClubMatchParticipation','newSeason']
 };
 const related = {
-  partidas:'tests/matchday-balance.js, tests/matchday-visual.js, tests/breakaway.cjs, tests/world.cjs, tests/world-motion.cjs',
+  partidas:'tests/matchday-balance.js, tests/matchday-visual.js, tests/breakaway.cjs, tests/chance-creation.cjs, tests/shot-alignment.cjs, tests/world.cjs, tests/world-motion.cjs',
   tatica:'tests/tactical-balance.js, tests/rotation.js, tests/matchday-depth.js',
   carreira:'tests/career-slots.js, tests/migrations.js, tests/career-flow.js',
   calendario:'tests/calendar.js, tests/copa-brasil.js, tests/regionais-base.js',

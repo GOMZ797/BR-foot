@@ -20,7 +20,7 @@
     "test:match-stress": "node tests/match-engine-stress.js",
     "test:combination-matrix": "node tests/combination-matrix.js",
     "test:balance": "node tests/tactical-balance.js",
-    "test:matchday": "node tests/matchday-balance.js && node tests/matchday-visual.js && node tests/breakaway.cjs",
+    "test:matchday": "node tests/matchday-balance.js && node tests/matchday-visual.js && node tests/breakaway.cjs && node tests/chance-creation.cjs && node tests/shot-alignment.cjs",
     "sync:html": "node scripts/world-assemble.cjs && node scripts/context-index.cjs --write",
     "test:experience": "node tests/experience.cjs",
     "test:world": "node tests/world.cjs && node tests/world-motion.cjs"

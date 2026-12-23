@@ -4961,14 +4961,18 @@ function matchMinute(home,away,minute,previousSide=null){
   const sequence=same?(prev.sequence||0)+1:0;
   const profile=team.profile||{},cover=op.profile?.cover||65;
   const direct=team.style==='direct',press=op.style==='press';
-  const progress=same?clamp((prev.progress||38)+rnd(18,36)+(direct?5:0),0,100):
+  // Recycle a crowded attack instead of repeating 100% progress at the goal line.
+  const recycle=same&&prev.progress>=95;
+  const progress=recycle?rnd(64,72):same?clamp((prev.progress||38)+rnd(18,36)+(direct?5:0),0,100):
     clamp(rnd(38,62)+(direct?6:0)+(press?3:0),0,80);
   const phase=(!same&&progress>=50)||(same&&prev.phase==='transition'&&sequence<=1)?
     'transition':progress>=73?'final_third':progress<35?'build':'advance';
   const ratio=clamp(team.atk/Math.max(25,op.def),.62,1.55);
   const shotChance=progress<50?.035:clamp((.19+(progress-50)/100)*
     Math.pow(ratio,.8)*(team.style==='block'?.85:1),.05,.65);
-  const shot=Math.random()<shotChance*.65;
+  const space=clamp(((profile.creation||65)-cover)/160,-.12,.12);
+  const opening=progress>=73?clamp((progress-73)/22,0,1):0;
+  const shot=Math.random()<(recycle?0:shotChance*.65+opening*(.085+space));
   const quality=clamp(.80*(.095+(progress-65)*.0017+(phase==='transition'?.025:0))*
     Math.pow(ratio,.35)*(1+((profile.finish||65)-65)/350)*
     (1-(cover-65)/500),.045,.32);
@@ -4977,7 +4981,7 @@ function matchMinute(home,away,minute,previousSide=null){
   const chanceType=progress>=77&&sequence<=1?'one_on_one':progress<53?'long':
     team.style==='direct'?'through_ball':progress>=85?'box':'combination';
   const duel=inDuel?(side===prev.side?'won':'lost'):null;
-  return {side,phase,progress,sequence,shot,on,goal,chanceType,duel,xg:shot?quality:0};
+  return {side,phase,progress,sequence,shot,on,goal,chanceType,duel,recycle,xg:shot?quality:0};
 }
 function resolveShot(side,attacker,minute,event,slot){
   priorResolveShot(side,attacker,minute,event,slot);
@@ -5058,7 +5062,10 @@ function updateLivePossession(minute,homePossessionChance,countMinute=true,event
   LV.possessionSide=side;LV.attackSide=side;
   if(countMinute&&side==='h')LV.hPoss++;
   LV.attackProgress=event?.progress??(previous===side?35:15);
-  const carrier=event?.shot?pickScorerSide(side):chooseLiveCarrier(side,LV.attackProgress);
+  const support=event?.recycle&&LV[side+'Lineup']?.filter(x=>x.slot.r==='MID')
+    .sort((a,b)=>Math.abs((LV.positions?.[side]?.[a.id]||a.slot).y-(side==='h'?35:65))-
+      Math.abs((LV.positions?.[side]?.[b.id]||b.slot).y-(side==='h'?35:65)))[0];
+  const carrier=support||(event?.shot?pickScorerSide(side):chooseLiveCarrier(side,LV.attackProgress));
   if(!carrier)return;
   LV.possessionPlayerId=carrier.id;LV.possessionPlayerName=carrier.player.name;
   const club=S.clubs[LV[side]];
@@ -5138,8 +5145,24 @@ function buildVisualPlay(minute,events){
       return;
     }
   }
-  if(shot){target.y=side==='h'?clamp(target.y,12,34):clamp(target.y,66,88);}
-  else target.y=clamp(LV.targetY,7,93);
+  let finish=null;
+  if(shot){
+    const home=side==='h',other=home?'a':'h',depth=d=>home?d:100-d;
+    const keeper=LV[other+'Lineup']?.find(x=>x.slot.r==='GK');
+    const distant=LV.playState?.chanceType==='long';
+    const distance=distant?31:clamp(45-(LV.playState?.progress??70)*.34,11,27);
+    const origin={...target};
+    target.x=clamp(origin.x,32,68);target.y=depth(distance);
+    if(keeper&&shot.playerId===final.id){
+      const k=LV.positions?.[other]?.[keeper.id]||keeper.slot;
+      const sign=shot.x<50?-1:1,save=shot.type==='shot_save';
+      const reach={x:50+sign*3,y:depth(5)};
+      const end=save?{...reach}:{x:50+sign*(shot.type==='shot_miss'?12:5),y:depth(0)};
+      finish={runner:origin,other,keeperId:keeper.id,origin:{x:k.x,y:k.y},reach,end};
+    }
+  }
+  const outlet=!shot&&LV.playState?.recycle?{...target}:null;
+  if(!shot)target.y=clamp(LV.targetY,7,93);
   const candidates=lineup.filter(x=>x.id!==final.id&&x.slot.r!=='GK');
   const nearest=(x,y,skip)=>candidates.filter(v=>v.id!==skip).sort((a,b)=>{
     const A=point(a),B=point(b);
@@ -5147,25 +5170,44 @@ function buildVisualPlay(minute,events){
   })[0];
   const first=nearest(start.x,start.y)||final;
   const second=nearest((start.x+target.x)/2,(start.y+target.y)/2,first.id)||final;
-  LV.visual={side,minute,path:[start,point(first),point(second),target,
-    shot?{x:shot.x,y:shot.y,id:null}:target],playerId:final.id,shot:shot?.type||null,
+  const support=point(second);
+  LV.visual={side,minute,finish,outlet,path:[start,point(first),support,target,
+    finish?finish.end:shot?{x:shot.x,y:shot.y,id:null}:target],playerId:final.id,shot:shot?.type||null,
     phase:LV.lastPhase||'build',duel:LV.playState?.duel||null,action:'',label:''};
 }
 function advanceVisualPlay(){
   if(!LV?.visual)return;
   const v=LV.visual,phase=clamp(LV.curMin-Math.max(0,v.minute-1),0,1);
   if(v.breakaway){advanceBreakaway(v,phase);return;}
+  if(v.outlet){
+    const start=v.path[0],target=v.path[3],k=clamp(phase/.85,0,1);
+    const t=k*k*(3-2*k);
+    LV.ballX=start.x+(target.x-start.x)*t;LV.ballY=start.y+(target.y-start.y)*t;
+    v.receiver={x:v.outlet.x+(target.x-v.outlet.x)*k,y:v.outlet.y+(target.y-v.outlet.y)*k};
+    v.playerId=k===1?target.id:null;
+    v.action='Recuo para reorganizar';
+    v.label=S.clubs[LV[v.side]].abbr+' · '+target.name+' · '+v.action;
+    if(phase>=.85&&LV.stageEvents?.length)flushLiveEvents();
+    return;
+  }
   const times=[0,.23,.48,.73,v.shot ? WORLD_SHOT_END : 1];let seg=0;
   while(seg<3&&phase>times[seg+1])seg++;
   const a=v.path[seg],b=v.path[seg+1];
   const raw=clamp((phase-times[seg])/(times[seg+1]-times[seg]),0,1);
   const t=raw*raw*(3-2*raw);
   LV.ballX=a.x+(b.x-a.x)*t;LV.ballY=a.y+(b.y-a.y)*t;
+  if(v.finish){
+    const f=v.finish,hit=v.path[3],run=clamp(phase/.73,0,1);
+    const move=(from,to,k)=>({x:from.x+(to.x-from.x)*k,y:from.y+(to.y-from.y)*k});
+    v.actors={runner:move(f.runner,hit,run),keeper:move(f.origin,f.reach,seg===3?t:0)};
+  }
   const carrier=seg===3?v.path[3]:b;
-  v.playerId=seg===3&&v.shot?null:carrier.id;
+  v.playerId=(seg===3&&v.shot)||(v.finish&&seg===2&&raw<.96)?null:carrier.id;
   v.action=seg===3&&v.shot?'Finaliza\u00e7\u00e3o':seg===0&&v.duel==='lost'?'Desarme e recupera\u00e7\u00e3o':
     seg===0&&v.duel==='won'?'Prote\u00e7\u00e3o da bola':seg===0?'Recupera\u00e7\u00e3o e apoio':
     seg===1?'Passe entre linhas':v.phase==='transition'?'Contra-ataque':'Entrada no ataque';
+  if(v.finish&&seg===2)v.action='Passe para finalizar';
+  if(v.shot&&phase>=WORLD_SHOT_END)v.action=({shot_goal:'Gol',shot_save:'Defesa do goleiro',shot_miss:'Bola fora'})[v.shot];
   v.label=S.clubs[LV[v.side]].abbr+' · '+(carrier.name||'Bola em disputa')+' · '+v.action;
   if(phase>=(v.shot ? WORLD_SHOT_END : .82)&&LV.stageEvents?.length)flushLiveEvents();
 }
@@ -5231,7 +5273,11 @@ function updatePlayerMotion(dt){
     const marks=attack?{}:assignWorldMarks(snapshot[side],opposition,home,pressure);
     for(const item of LV[side+'Lineup']||[]){
       const slot=item.slot,role=slot.r,p=LV.positions[side][item.id];
-      const v=LV.visual,b=v?.breakaway;
+      const v=LV.visual,b=v?.breakaway||v?.finish;
+      if(v?.receiver&&side===v.side&&item.id===v.outlet.id){
+        Object.assign(p,v.receiver,{vx:0,vy:0});
+        continue;
+      }
       if(b&&v.actors){
         const pose=side===v.side&&item.id===b.runner.id?v.actors.runner:
           side===b.other&&item.id===b.keeperId?v.actors.keeper:null;
