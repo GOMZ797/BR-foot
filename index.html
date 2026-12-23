@@ -2291,6 +2291,32 @@ const isDerby=(hId,aId)=>DERBIES.some(([x,y])=>{
 });
 
 /* ================= MOTOR RÁPIDO (IA vs IA) ================= */
+// Simulation units. Travel uses home city/state, never estimated kilometres.
+function travelLoad(home,away){
+  if(!home?.uf||!away?.uf||home.uf==='?'||away.uf==='?')return 0;
+  if(home.uf!==away.uf)return 2;
+  return home.city&&away.city&&home.city!==away.city?1:0;
+}
+function physicalCost(p,minutes,press,travel,heat=false){
+  const effort=clamp(1+(70-(Number(p.fis)||70))/220,.85,1.15);
+  const role=p.pos==='GK'?.52:1;
+  return (minutes*(.16+travel/90+(heat?.055:0))+.075*press)*role*effort;
+}
+function physicalSetback(p,day,days){
+  p.injured=true;p.fitOnDay=day+days;
+  p.injuryGrade=days>=12?'grave':days>=7?'moderada':'leve';
+  p.returnUntil=p.fitOnDay+Math.ceil(days/2);
+}
+function physicalStatus(p){
+  const day=S.agenda&&SEASON_SLOTS[S.agenda.index]?.day;
+  if(p.injured){
+    const left=Number.isFinite(day)&&Number.isFinite(p.fitOnDay)?Math.max(0,p.fitOnDay-day):0;
+    return ' · Lesionado'+(p.injuryGrade?' ('+esc(p.injuryGrade)+')':'')+(left?' · '+left+' d restantes':'');
+  }
+  if(Number.isFinite(day)&&p.returnUntil>day)return ' · Retorno gradual';
+  if(p.fatigue>60)return ' · Sobrecarga';
+  return '';
+}
 function recoveryPoints(days){
   return Math.floor(20*clamp(days,0,7)/7);
 }
@@ -2305,11 +2331,17 @@ function recoverClubForMatch(club,day){
   for(const p of club.squad){
     if(day!=null&&Number.isFinite(p.fitOnDay)&&day>=p.fitOnDay){
       p.injured=false;
-      delete p.fitOnDay;
+      delete p.fitOnDay;delete p.injuryGrade;
+    }
+    if(day!=null&&p.returnUntil<=day){
+      delete p.returnUntil;
     }
     const load=day==null||previous==null?0:clamp((p.lastMinutes||0)/90,0,1);
-    const penalty=Math.round(load*Math.max(0,7-days));
-    p.fatigue=clamp((Number(p.fatigue)||0)-recovery+penalty,0,100);
+    p.loadMemory=clamp(((p.loadMemory||0)+load)*(1-days/7),0,3);
+    const penalty=Math.min(recovery,Math.round(load*Math.max(0,7-days)));
+    const remaining=p.returnUntil>day?clamp((p.returnUntil-day)/5,0,1):0;
+    const current=Number(p.fatigue)||0;
+    p.fatigue=clamp(current-recovery+penalty,Math.min(current,35*remaining),100);
     p.lastMinutes=0;
   }
 }
@@ -2506,7 +2538,7 @@ function priorSimulateMatch(h,a,day){
   Ac.morale=clamp(Ac.morale+(dh<0?6:dh>0?-6:1),20,99);
   for(const [lineup,team] of [[hParticipants,home],[aParticipants,away]]){
     for(const {player} of lineup){
-      player.fatigue=clamp(player.fatigue+ri(10,18)+team.pressMinutes*0.075,0,100);
+      player.fatigue=clamp(player.fatigue+physicalCost(player,end,team.pressMinutes,team===away?travelLoad(H,A):0),0,100);
     }
   }
   recordClubMatchParticipation(Hc,hParticipants);recordClubMatchParticipation(Ac,aParticipants);
@@ -2560,20 +2592,20 @@ function selectionAdjustments(club){
       (Number(p.fatigue)||0)*fatigueWeight;
   });
 }
-function overloadRisk(player){
-  return clamp((player.fatigue-60)/500,0,0.08);
+function overloadRisk(player,day){
+  const exposure=player.loadMemory||0;
+  return clamp((player.fatigue-60+exposure*6+(player.returnUntil>day?10:0))/500,0,.10);
 }
 function checkOverload(club,day){
   for(const p of club.squad){
     const exposure=Math.min(1,(p.lastMinutes||0)/90);
-    const risk=overloadRisk(p)*exposure;
+    const risk=overloadRisk(p,day)*exposure;
     if(!risk||p.injured||Math.random()>=risk)continue;
     if(club.squad.filter(other=>!other.injured).length<=11)break;
     if(p.pos==='GK'&&!club.squad.some(other=>other!==p&&other.pos==='GK'&&!other.injured))continue;
-    p.injured=true;
-    const days=ri(4,10);
-    p.fitOnDay=day+days;
-    if(club.id===S.clubId)addNews({t:'Lesão por sobrecarga',m:p.name+' precisa de '+days+' dias de recuperação.'});
+    const days=ri(4,10)+(p.fatigue>=85?3:0)+(p.loadMemory>1.5?3:0);
+    physicalSetback(p,day,days);
+    if(club.id===S.clubId)addNews({category:'injury',t:'Lesão por sobrecarga · '+p.injuryGrade,m:p.name+' precisa de '+days+' dias de recuperação.'});
   }
 }
 function rotationAdvice(club,lineup){
@@ -2802,8 +2834,10 @@ function simulateMinute(m){
     }
   }
   for(const side of ['h','a']){
-    const cost=(LV.weather==='heat'?0.22:0.15)*(LV[side+'Style']==='press'?1.5:1);
-    LV[side+'Lineup'].forEach(x=>x.player.fatigue=clamp(x.player.fatigue+cost,0,100));
+    const travel=side==='a'?travelLoad(S.clubs[LV.h],S.clubs[LV.a]):0;
+    const press=LV[side+'Style']==='press'?1:0;
+    for(const {player:p} of LV[side+'Lineup'])
+      p.fatigue=clamp(p.fatigue+physicalCost(p,1,press,travel,LV.weather==='heat'),0,100);
   }
 }
 
@@ -3417,8 +3451,6 @@ function priorFinishLive(){
   const wasHome=nm.h===S.clubId;
   const gf=wasHome?LV.gh:LV.ga,gc=wasHome?LV.ga:LV.gh;
   me.morale=clamp(me.morale+(gf>gc?6:gf<gc?-6:1),20,99);
-  LV.hLineup.forEach(x=>x.player.fatigue=clamp(x.player.fatigue+ri(0,8),0,100));
-  LV.aLineup.forEach(x=>x.player.fatigue=clamp(x.player.fatigue+ri(0,8),0,100));
   const slot=S.agenda&&SEASON_SLOTS[S.agenda.index];
   if(slot)advanceAgenda(S.agenda.index+1);
   else{
@@ -4861,7 +4893,7 @@ function priorNewSeason(){
         p.ovr=clamp(Math.min(ceiling,p.ovr+growth),45,93);
       }
       else if(p.age<28)p.ovr=clamp(Math.min(ceiling,p.ovr+ri(0,1)),45,93);
-      delete p.fitOnDay;p.lastMinutes=0;
+      delete p.fitOnDay;delete p.returnUntil;delete p.injuryGrade;p.loadMemory=0;p.lastMinutes=0;
       p.age++;p.fatigue=0;p.morale=ri(55,90);p.injured=false;
       ensurePlayerBehavior(p);p.seasonAppearances=0;p.seasonStarts=0;p.seasonMinutes=0;p.unhappyMonths=Math.max(0,p.unhappyMonths-1);p.requestRecoveryMonths=0;
       p.value=Math.round(Math.pow(Math.max(p.ovr-45,3),2.35)*1300*(p.age<24?1.5:p.age<29?1:0.35));
@@ -5383,7 +5415,7 @@ function scrRoster(){
   </header>
   <div class="roster-list">${sq.map(p=>`<details class="roster-athlete">
     <summary><span class="roster-kit pos-${p.pos}">${kitGlyph(p.pos)}</span>
-      <span class="roster-name"><b>${esc(p.name)}</b><small>${esc(p.pos)} · ${xi.has(p.id)?'Titular':'Reserva'} · ${p.age} anos${p.injured?' · Lesionado':''}</small></span>
+      <span class="roster-name"><b>${esc(p.name)}</b><small>${esc(p.pos)} · ${xi.has(p.id)?'Titular':'Reserva'} · ${p.age} anos${physicalStatus(p)}</small></span>
       ${energyMeter(p,true)}<span class="roster-ovr ${ovrCls(p.ovr)}"><b>${p.ovr}</b><small>OVR</small></span><span class="roster-chevron">⌄</span>
     </summary>
     <div class="athlete-detail"><div class="attribute-grid">
@@ -6352,14 +6384,15 @@ function updateCohesion(club,lineup){
 function registerWorldInjury(item,side,minute){
   const club=S.clubs[LV[side]],p=item.player;
   if(p.injured||club.squad.filter(x=>!x.injured).length<=11)return;
-  const days=ri(3,9),slot=S.agenda&&SEASON_SLOTS[S.agenda.index];
-  p.injured=true;
-  p.fitOnDay=slot?slot.day+days:S.day+days*WORLD_DAY;
+  const days=ri(3,9)+(p.loadMemory>1.5?4:0),slot=S.agenda&&SEASON_SLOTS[S.agenda.index];
+  if(slot)physicalSetback(p,slot.day,days);
+  else{p.injured=true;p.fitOnDay=S.day+days*WORLD_DAY;}
   if(club.id===S.clubId)addNews({category:'injury',t:'Boletim médico · '+p.name,
     m:club.name+' informou uma lesão durante a partida aos '+minute+"'. Previsão de "+days+' dias fora.'});
 }
 function simulateMatch(h,a,day){
   const H=S.clubs[h],A=S.clubs[a];
+  if(day!=null){recoverClubForMatch(H,day);recoverClubForMatch(A,day);}
   const hl=pickLineup(H,H.formation||'4-3-3'),al=pickLineup(A,A.formation||'4-3-3');
   updateCohesion(H,hl);updateCohesion(A,al);
   const result=priorSimulateMatch(h,a,day);
