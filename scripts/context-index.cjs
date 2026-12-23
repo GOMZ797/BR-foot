@@ -4,7 +4,7 @@ const path = require('node:path');
 const root = path.resolve(__dirname, '..');
 const sources = ['src/match-world.js','src/experience.js','src/game.js'];
 const topics = {
-  partidas: ['matchMinute','simulateMinute','buildVisualPlay','advanceVisualPlay','planBreakaway','advanceBreakaway','updatePlayerMotion','assignWorldMarks','steerWorldPlayer','resolveShot','drawField','liveLoop'],
+  partidas: ['matchMinute','simulateMinute','buildVisualPlay','advanceVisualPlay','planBreakaway','advanceBreakaway','updatePlayerMotion','worldSectorShape','assignWorldMarks','steerWorldPlayer','resolveShot','drawField','liveLoop'],
   tatica: ['aiReact','renderLiveTactics','setLiveFormation','pickLineup','applySuggestedLineup','openSquadSwap','scrSquad'],
   carreira: ['newGame','beginCareer','save','doLoad','deleteCareer','importSaveFile','newSeason'],
   calendario: ['advanceAgenda','advanceCopaBrasil','advanceLibKnockout','scrRegionais','scrTable','finishLive'],

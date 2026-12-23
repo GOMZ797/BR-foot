@@ -269,7 +269,11 @@ try:
  outs=ev('[...document.querySelectorAll("[onclick^=\\\"pickOut(\\\"]")].map(e=>e.getAttribute("onclick"))')
  ck('substitution_candidates',len(outs)>0,outs[:2])
  if outs:
-  click('[onclick^="pickOut("]')
+  eligible=ev("""(() => {const side=LV.h===S.clubId?'h':'a', club=S.clubs[LV[side]];return LV[side+'Lineup'].findIndex(x=>x.slot.r!=='GK'&&getSubstitutionCandidates(x,club,LV[side+'Lineup']).length>0)})()""")
+  if eligible>=0:
+   click(f'[onclick="pickOut({eligible})"]')
+  else:
+   ck('substitution_eligible_outfield',False,'No eligible reserve')
   ck('reserve_list_labeled','RESERVAS DISPONÍVEIS' in body(),body()[:240])
   ins=ev('[...document.querySelectorAll("[onclick^=\\\"pickIn(\\\"]")].map(e=>e.getAttribute("onclick"))')
   ck('substitution_bench',len(ins)>0,ins[:2])
