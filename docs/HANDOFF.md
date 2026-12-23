@@ -1,9 +1,8 @@
 # BR Foot | Retomada
 
-**Etapa 02 — Diferenciação individual por posição.** [Plano](DIRETRIZES.md) · [índice](CONTEXT_INDEX.md#partidas).
+**03A — Mobilidade corporal** · [Plano](DIRETRIZES.md) · [Partidas](CONTEXT_INDEX.md#partidas)
 
-- Base #60 integrada e publicada no site privado. Implantação anterior appgdep_6b2c243d65608191ba558d5663a27e64 succeeded.
-- Movimentação ao vivo escolhe apoio, infiltração ou amplitude por atributos, função e posição da bola. Seleção de receptor considera espaço, linha de passe e direção. Marcação e pressão consideram capacidade defensiva e ritmo.
-- Teste individual-decisions compara atletas da mesma posição e identidade, com atributos diferentes, e verifica bloqueio de passe e simetria.
-- Check e npm test aprovados localmente. Quality Gate aprovado em e35369d3b62099faf687be0a0d3484bfd0c5b047 (funcional, stress, Chromium e WebKit). PR #62 integrado em 689a2e80682c75ac2b566a91f0fdd9de86fa7d88.
-- Saves v15 preservados. Se necessário, reverter o PR deste lote. Próxima ação validar visualmente o lote com o jogador antes de avançar para mobilidade corporal.
+- Base #62 publicada. Correção do registro anterior, implantação appgdep_6b2c2a7e9e04819198e5b0bbeefa0ad0 confirmada.
+- Passada por distância, rotação limitada, inclinação, apoio em contato e chute. Estado visual transitório, sem alterar resultados nem formato v15.
+- tests/body.cjs, world-motion e npm run check aprovados localmente. Conferir CI, merge e publicação no PR. Graphify e aparelho físico não verificados.
+- Próximo passo observar contato e gesto de chute no XR em velocidade normal e acelerada antes de ampliar gestos técnicos. Reversão pelo PR e versão anterior do site.
