@@ -1,0 +1,20 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const s=fs.readFileSync('src/match-world.js','utf8');
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const profileBlock=s.slice(s.indexOf('function worldHash('),s.indexOf('function teamMatchProfile('));
+const {profile,intent,run}=new Function('clamp',profileBlock+';return {profile:athleteProfile,intent:worldMovementIntent,run:worldRunTarget}')(clamp);
+const passer=profile({id:1,name:'A',pos:'MEI',pas:96,tec:92,vel:58,fin:55,fis:60});
+const runner=profile({id:1,name:'A',pos:'MEI',pas:58,tec:65,vel:96,fin:93,fis:60});
+const slot={x:48,y:45},line={x:48,y:40};
+assert.equal(intent(slot,'MID',passer,line,55,55,-1),'support');
+assert.equal(intent(slot,'MID',runner,line,55,55,-1),'run');
+assert.notDeepEqual(run(slot,'MID',passer,line,55,55,-1,1,1),run(slot,'MID',runner,line,55,55,-1,1,1));
+assert.deepEqual(run(slot,'MID',passer,line,55,55,-1,1,1),run(slot,'MID',passer,line,55,55,-1,1,1));
+const receiverBlock=s.slice(s.indexOf('function worldReceiverWeight('),s.indexOf('function worldFinisherWeight('));
+const weight=new Function('clamp',receiverBlock+';return worldReceiverWeight')(clamp);
+const item={slot:{r:'MID',x:50,y:40},player:{tec:80,pas:80}};
+const ball={x:50,y:70},pos={x:50,y:40};
+assert(weight(item,'h',50,ball,pos,[{x:10,y:55}])>weight(item,'h',50,ball,pos,[{x:50,y:55}]),'blocked lane lowers preference');
+assert.equal(weight(item,'h',50,ball,pos,[]),weight(item,'a',50,{x:50,y:30},{x:50,y:60},[]),'mirrored progression');
+console.log('Individual decisions and pass lanes passed.');
+
