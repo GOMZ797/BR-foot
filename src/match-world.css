@@ -105,3 +105,7 @@
 #app .standings-table .zone-label{color:#d4e8f7;font-size:12px;line-height:1.35}
 #app .standings-table .my-row .zone-label{color:#d7fff7}
 #app .standings-table .table-club>span:last-child{white-space:normal;overflow-wrap:anywhere;min-width:74px}
+
+#app .kit-swatch{display:inline-block;vertical-align:middle;margin:0 4px;border:1px solid #c4d5e4;border-radius:3px}
+#app .mini-pitch-legend{color:#edf6ff;align-items:center;flex-wrap:wrap;gap:4px}
+#app .mini-pitch-legend small{color:#c4d5e4;font-size:11px}
