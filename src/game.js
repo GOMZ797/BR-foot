@@ -5170,8 +5170,28 @@ function buildVisualPlay(minute,events){
   })[0];
   const first=nearest(start.x,start.y)||final;
   const second=nearest((start.x+target.x)/2,(start.y+target.y)/2,first.id)||final;
-  const support=point(second);
-  LV.visual={side,minute,finish,outlet,path:[start,point(first),support,target,
+  const support=point(second),lead=point(first);
+  const phase=LV.playState?.phase,home=side==='h',dir=home?-1:1;
+  // Select a route from the available space without changing simulation randomness.
+  const width=Math.abs(target.x-50),advance=dir*(target.y-start.y);
+  const route=outlet?'recycle':width>17&&advance>8?'cross':
+    phase==='transition'&&advance>12?'through':
+    Math.abs(lead.x-target.x)<16&&advance>5?'give_go':'carry';
+  if(route==='cross'){
+    lead.x=clamp(start.x+(start.x<50?-4:4),6,94);
+    support.x=clamp((lead.x+target.x)/2,8,92);
+    support.y=clamp(target.y-dir*4,6,94);
+  }else if(route==='through'){
+    support.x=target.x;
+    support.y=clamp(target.y-dir*5,6,94);
+  }else if(route==='give_go'){
+    support.x=target.x;
+    support.y=target.y;
+  }else if(route==='carry'){
+    lead.x=target.x;lead.y=target.y;lead.id=target.id;lead.name=target.name;
+    support.x=target.x;support.y=target.y;support.id=target.id;support.name=target.name;
+  }
+  LV.visual={side,minute,finish,outlet,route,path:[start,lead,support,target,
     finish?finish.end:shot?{x:shot.x,y:shot.y,id:null}:target],playerId:final.id,shot:shot?.type||null,
     phase:LV.lastPhase||'build',duel:LV.playState?.duel||null,action:'',label:''};
 }
@@ -5206,7 +5226,7 @@ function advanceVisualPlay(){
   v.action=seg===3&&v.shot?'Finaliza\u00e7\u00e3o':seg===0&&v.duel==='lost'?'Desarme e recupera\u00e7\u00e3o':
     seg===0&&v.duel==='won'?'Prote\u00e7\u00e3o da bola':seg===0?'Recupera\u00e7\u00e3o e apoio':
     seg===1?'Passe entre linhas':v.phase==='transition'?'Contra-ataque':'Entrada no ataque';
-  if(v.finish&&seg===2)v.action='Passe para finalizar';
+  if(v.finish&&seg===2)v.action=({cross:'Cruzamento',through:'Passe em profundidade',give_go:'Tabela',carry:'Condução'})[v.route]||'Passe para finalizar';
   if(v.shot&&phase>=WORLD_SHOT_END)v.action=({shot_goal:'Gol',shot_save:'Defesa do goleiro',shot_miss:'Bola fora'})[v.shot];
   v.label=S.clubs[LV[v.side]].abbr+' · '+(carrier.name||'Bola em disputa')+' · '+v.action;
   if(phase>=(v.shot ? WORLD_SHOT_END : .82)&&LV.stageEvents?.length)flushLiveEvents();
