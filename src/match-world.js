@@ -375,6 +375,21 @@ function steerWorldPlayer(p,tx,ty,pace,dt){
   p.x=clamp(p.x+mx,4,96);p.y=clamp(p.y+my,4,96);
   p.vx=nx;p.vy=ny;
 }
+// Shared line targets keep the team compact while leaving individual movement to steering.
+function worldSectorShape(side,ballX,ballY,attack){
+  const home=side==='h',dir=home?-1:1;
+  const depth=home?100-ballY:ballY;
+  const shift=clamp((depth-50)*.24,-12,12);
+  const width=attack?1.12:.82;
+  return (slot,role)=>{
+    if(role==='GK')return {x:50+(ballX-50)*.23,y:home?94:6};
+    const line=role==='DEF'?0:role==='MID'?1:2;
+    const base=slot.y+dir*shift;
+    const support=attack?line*2:-line*1.5;
+    return {x:clamp(50+(slot.x-50)*width+(ballX-50)*.20,5,95),
+      y:clamp(base+dir*support,7,93)};
+  };
+}
 function updatePlayerMotion(dt){
   if(!LV)return;
   dt=clamp(Number(dt)||0,0,.1);
@@ -391,6 +406,7 @@ function updatePlayerMotion(dt){
   }
   for(const side of ['h','a']){
     const home=side==='h',dir=home?-1:1,attack=side===attackingSide;
+    const shape=worldSectorShape(side,LV.ballX,LV.ballY,attack);
     const opposition=snapshot[home?'a':'h'];
     const pressure=attack?[]:snapshot[side].filter(p=>p.role!=='GK').sort((a,b)=>
       Math.hypot(a.x-LV.ballX,a.y-LV.ballY)-Math.hypot(b.x-LV.ballX,b.y-LV.ballY)).slice(0,2).map(p=>p.id);
@@ -423,8 +439,9 @@ function updatePlayerMotion(dt){
       else if(attack){
         const forward=role==='ATT'?13:role==='MID'?8:slot.x<30||slot.x>70?5:1;
         const run=trait.preferred*wave*(role==='ATT'?9:5);
-        tx=slot.x+(LV.ballX-50)*.18+run;
-        ty=slot.y+(LV.ballY-50)*.16+dir*(forward+wave*5);
+        const line=shape(slot,role);
+        tx=line.x+run;
+        ty=line.y+dir*(forward*.45+wave*3);
         if(role==='ATT'&&slot.x!==50)tx+=Math.sign(slot.x-50)*3;
       }else if(pressure.includes(item.id)){
         // First defender challenges. The second covers the inside lane toward goal.
@@ -437,8 +454,9 @@ function updatePlayerMotion(dt){
         if(!first)tx+=clamp((slot.x-LV.ballX)*.3,-5,5);
       }else{
         const mark=marks[item.id];
-        tx=slot.x+(LV.ballX-50)*.24;
-        ty=slot.y+(LV.ballY-50)*.18-dir*3+wave*1.3;
+        const line=shape(slot,role);
+        tx=line.x;
+        ty=line.y-dir*3+wave*1.3;
         if(mark){
           tx=tx*.58+clamp(mark.x,slot.x-16,slot.x+16)*.42;
           ty=ty*.58+clamp(mark.y-dir*3,slot.y-16,slot.y+16)*.42;
